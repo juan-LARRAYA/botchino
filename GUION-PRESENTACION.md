@@ -8,15 +8,15 @@ Somos Bochino. Llevamos tu cartera de IOL a WhatsApp. Son las diez y media. Ante
 
 ## 2 · Perfil de inversión — 15 segundos
 
-En la web le contás a Bochino que querés sumar Mercado Libre de a poco, sin pasar el treinta por ciento de tu cartera ni gastar más de cincuenta mil pesos por compra. Con esas reglas, te propone comprar dos CEDEARs de MELI.
+En la web le pedís a Bochino que, si Mercado Libre sube más de un uno por ciento, te muestre otra empresa de comercio electrónico. También le fijás un presupuesto de cincuenta mil pesos, comisión incluida.
 
 ## 3 · Análisis y opciones — 20 segundos
 
-¿Por qué dos? Bochino cruza la cotización de IOL con tu cartera y tus límites. Mercado Libre pasaría del 24 al 29,6 por ciento de lo invertido. Con la comisión incluida, los dos cuestan menos de los cincuenta mil pesos que fijaste.
+Bochino compara CEDEARs del mismo sector en IOL. Mercado Libre subió un 1,05% y Amazon un 0,10%. Eso cumple tu regla de búsqueda, aunque no alcanza para saber cuál conviene. Te muestra cuánto costarían dieciséis de Amazon y te pregunta si preferís esperar.
 
 ## 4 · Decisión — 16 segundos
 
-Le respondés como a una persona. “Sí, dale, pero mejor comprá uno solo”. Bochino recalcula el total y te pide confirmación. En este ejemplo, después de confirmar, ves la carga y la validación de la orden con el importe final.
+Le decís “Dale, pero mejor comprá la mitad”. Bochino recalcula el total para ocho CEDEARs de Amazon. Recién cuando confirmás, ves la carga y la validación de la orden.
 
 ## 5 · Prueba — 10 segundos
 

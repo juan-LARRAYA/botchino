@@ -37,11 +37,17 @@ footer button:disabled{opacity:.42;cursor:default;color:white}
 small{display:block;font-size:.81em;color:var(--mut);font-weight:430}
 .chat{flex:1;overflow:auto;scrollbar-width:none;padding:.98em 1em;background:#0a0d0e url(patron.svg);font-size:.925em;line-height:1.26;letter-spacing:-.018em}
 .out,.in{display:flow-root;position:relative;border-radius:.86em;background:#212526;width:fit-content;max-width:93%;padding:.68em .85em;margin-bottom:.7em;white-space:normal}
-.out{background:#005c4b;margin-left:auto;border-top-right:0}
-.in{border-top-left:0}.out:after,.in:after{content:"";position:absolute;top:0;left:-.45em;border:.35em solid transparent;border-top-color:#212526;border-right-color:#212526}
-.out:after{left:auto;right:-.45em;border-color:#005c4b transparent transparent #005c4b}
+.out{background:#005c4b;margin-left:auto}
+.in:not(.in + .in){border-top-left-radius:0}
+.out:not(.out + .out){border-top-right-radius:0}
+.in:not(.in + .in)::after,.out:not(.out + .out)::after{
+  content:"";position:absolute;top:0;width:.58em;height:.72em;
+  background:inherit;left:calc(-.58em + 1px);
+  clip-path:polygon(0 0,100% 0,100% 100%,9% 25%,0 13%)
+}
+.out:not(.out + .out)::after{left:auto;right:calc(-.58em + 1px);transform:scaleX(-1)}
 time{display:inline-block;font-size:.68em;color:#c2cbca;float:right;margin:.45em 0 0 .9em}time b{color:#83d5fd;letter-spacing:-.22em}
-.negative{color:#ff92a0}.analysis .in{width:100%;max-width:100%;margin-bottom:.55em}.analysis dl{margin:.62em 0}.analysis .chat{font-size:.89em}.analysis .in:last-child{margin-bottom:0}
+.analysis .in{width:97%;max-width:97%;margin-bottom:.5em;padding:.57em .78em}.analysis dl{margin:.52em 0 .1em}.analysis dd{color:#62ed95;font-weight:650}.analysis .chat{font-size:.89em}.analysis .in:last-child{margin-bottom:0}
 .in:has(.bars){width:96%;max-width:96%}
 .bars{margin-top:.85em;font-variant-numeric:tabular-nums}
 .bars div{display:grid;grid-template-columns:3.2em 1fr 4.3em;gap:.38em;align-items:center;font-size:.95em;padding:.18em 0}
@@ -51,7 +57,7 @@ time{display:inline-block;font-size:.68em;color:#c2cbca;float:right;margin:.45em
 .loss i:after{left:auto;right:50%;background:#ff7383}
 .bars b{text-align:right;color:#55ea91}.bars .loss b{color:#ff92a0}.gain{color:#55ea91}
 dl{display:grid;grid-template-columns:1fr auto;gap:.44em .6em;margin:.85em 0;font-size:.91em}
-dd{text-align:right}dt{color:#ccc}dd:last-child{color:#62ed95;font-weight:650}
+dd{text-align:right}dt{color:#ccc}
 .capture{display:block;justify-self:center;width:min(100%,73dvh);border-radius:1.5em;overflow:hidden;border:1px solid #454545;cursor:zoom-in}
 .capture img{display:block;width:100%}
 .proof h1{font-size:calc(6.8 * var(--u))}
