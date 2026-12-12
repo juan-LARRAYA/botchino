@@ -1,20 +1,9 @@
 // Cartera del usuario para el panel: qué tiene, cuándo lo compró y por qué.
 //   GET /api/cartera  (con sesión) -> { papeles: [...], insights: [...] }
 // Contrato y lugar para extenderlo: docs/CARTERA.md
-import crypto from "node:crypto";
-import { iol, hoy, resumenCuenta } from "../bot/iol.mjs";
+import { sesion } from "../bot/codigo.mjs";
+import { iol, hoy, resumenCuenta, carteraResumida } from "../bot/iol.mjs";
 import { sql, preparar } from "../bot/db.mjs";
-import { carteraResumida } from "./datos.mjs";
-
-// misma cookie de sesión que /api/cuenta
-const SECRETO = () => process.env.SESION_SECRETO || process.env.WA_APP_SECRET || "botchino";
-function sesion(request) {
-  const c = (request.headers.get("cookie") ?? "").match(/(?:^|;\s*)bc=([^;]+)/)?.[1];
-  if (!c) return null;
-  const [tel, vence, firma] = decodeURIComponent(c).split(".");
-  const ok = firma === crypto.createHmac("sha256", SECRETO()).update(`${tel}.${vence}`).digest("base64url");
-  return tel && Number(vence) > Date.now() && ok ? tel : null;
-}
 
 // El porqué de cada compra sale de la propuesta que Botchino mandó por WhatsApp (el texto antes de "*Comprar").
 async function porques() {

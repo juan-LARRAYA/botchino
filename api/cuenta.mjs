@@ -1,4 +1,4 @@
-import { generarCodigo } from "../bot/codigo.mjs";
+import { generarCodigo, firmar, hash, sesion, cookie } from "../bot/codigo.mjs";
 // Cuenta de Botchino: entrar con un código por WhatsApp, guardar la estrategia y administrar los permisos del conector.
 //   POST /api/cuenta?accion=codigo     {telefono}          -> manda un código de 6 dígitos por WhatsApp
 //   POST /api/cuenta?accion=verificar  {telefono, codigo}  -> abre la sesión (cookie) y habilita el número
@@ -7,14 +7,10 @@ import { generarCodigo } from "../bot/codigo.mjs";
 //   POST /api/cuenta?accion=permiso    {clave, activo}
 //   POST /api/cuenta?accion=numero     {telefono, habilitado}
 //   POST /api/cuenta?accion=salir
-import crypto from "node:crypto";
 import { PERFIL, resumenPerfil } from "../comun/estrategia.js";
 import { sql, preparar, PERMISOS, permisos, PREGUNTAS, estrategiaEnTexto } from "../bot/db.mjs";
-import { enviar, canon } from "../bot/whatsapp.mjs";
+import { enviar } from "../bot/whatsapp.mjs";
 
-const SECRETO = () => process.env.SESION_SECRETO || process.env.WA_APP_SECRET || "botchino";
-const firmar = (v) => crypto.createHmac("sha256", SECRETO()).update(v).digest("base64url");
-const hash = (s) => crypto.createHash("sha256").update(SECRETO() + s).digest("hex");
 const normal = (t) => {
   let d = String(t ?? "").replace(/\D/g, "");
   if (!d.startsWith("54")) d = "54" + d.replace(/^0/, "");
@@ -23,17 +19,6 @@ const normal = (t) => {
 };
 const mascara = (d) => `+${d.slice(0, 2)} ${d.slice(2, 3)} ··· ${d.slice(-4)}`;
 
-function sesion(request) {
-  const c = (request.headers.get("cookie") ?? "").match(/(?:^|;\s*)bc=([^;]+)/)?.[1];
-  if (!c) return null;
-  const [tel, vence, firma] = decodeURIComponent(c).split(".");
-  if (!tel || Number(vence) < Date.now() || firma !== firmar(`${tel}.${vence}`)) return null;
-  return tel;
-}
-const cookie = (tel) => {
-  const vence = Date.now() + 30 * 86400e3;
-  return `bc=${encodeURIComponent(`${tel}.${vence}.${firmar(`${tel}.${vence}`)}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}`;
-};
 const json = (o, status = 200, extra = {}) => Response.json(o, { status, headers: { "Cache-Control": "no-store", ...extra } });
 
 async function yo(tel) {
