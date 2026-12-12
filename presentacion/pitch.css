@@ -10,7 +10,9 @@ header,footer,footer div,nav,.status,.person,.quote,.award div{display:flex;alig
 header,footer{gap:2vw;justify-content:space-between;z-index:2}
 header a{font-size:max(22px,calc(3.05 * var(--u)));font-weight:720;letter-spacing:-.06em}
 header i{height:1px;flex:1;background:var(--line)}
-.hack{width:max(100px,calc(13 * var(--u)));height:auto}.iol{color:#00ffb3}
+.hack{display:block;width:max(106px,calc(14 * var(--u)));aspect-ratio:438/116;background:#211959 url(hackaiol.png) 35.63% 48.5% / 119.87% auto no-repeat;border-radius:.3em}
+.award .hack{width:6.25em;margin-bottom:.25em}
+.iol{display:inline-block;width:1.17em;height:1.17em;vertical-align:-.225em;background:url(iol.svg) left center/auto 100% no-repeat;border-radius:50%;margin:0 .01em 0 .04em}
 #full svg{width:max(24px,calc(2.6 * var(--u)))}
 main{min-height:0}
 section{height:100%;display:grid;grid-template-columns:1.07fr 1fr;gap:3vw;align-items:center;max-width:calc(164dvh);margin:auto}
