@@ -75,19 +75,70 @@
   .permisos-iol li { position:relative; padding-left:24px; font-size:16px; color:var(--fg); }
   .permisos-iol li::before { content:"✓"; position:absolute; left:2px; color:var(--wa); font-size:16px; }
   .pedido { border:1px solid var(--line); border-radius:6px; padding:16px; font-size:16px; color:var(--fg); line-height:1.6; white-space:pre-line; max-height:320px; overflow:auto; }
+  header.ancho, main.inicial { max-width:1140px; }
+  header.ancho { height:76px; border-bottom:1px solid #252525; }
+  header b { font-size:21px; letter-spacing:-.045em; }
+  header nav { display:flex; align-items:center; gap:22px; }
+  main.ancho { padding-block:46px 72px; }
+  .config { min-width:0; }
+  .inicial { display:grid; grid-template-columns:1.14fr 1fr; gap:clamp(36px,6vw,88px); }
+  .inicial .config { padding:30px; background:#0b0b0b; border:1px solid #303030; border-radius:18px; align-self:start; }
+  .etiqueta,.n { font:500 13px/1.6 "Geist Mono",monospace; letter-spacing:.05em; color:var(--wa); }
+  .rapido { margin:0; border:0; min-width:0; }
+  .rapido h2 { margin-top:12px; font-size:clamp(32px,3.7vw,46px); letter-spacing:-.05em; }
+  .rapido details { border-bottom:1px solid var(--hair); padding-block:5px; }
+  .atajo { color:#64e398; display:inline-block; margin-top:10px; font-weight:500; text-underline-offset:4px; }
+  .atajo:hover { text-decoration:underline; }
+  .rapido summary { list-style:none; }
+  .rapido summary::-webkit-details-marker { display:none; }
+  .rapido summary::after { float:right; content:"+"; color:var(--wa); font-size:22px; line-height:1; }
+  .rapido details[open] summary::after { content:"−"; }
+  #buscar { margin-top:22px; }
+  #buscar .btn { margin:0; width:auto; }
+  #simbolo { font-weight:500; text-transform:uppercase; }
+  #sugeridos { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 18px; }
+  #sugeridos button { font:500 14px "Geist Mono",monospace; border-radius:22px; padding:8px 14px; background:#101010; color:#ddd; border:1px solid #525252; cursor:pointer; }
+  #sugeridos button[aria-pressed=true] { background:#0e2818; border-color:var(--wa); color:#7beda6; }
+  .vista { border:1px solid #313538; border-radius:16px; background:#0b1012; display:grid; place-items:center; overflow:hidden; min-height:140px; }
+  .vista img { width:100%; height:auto; display:block; }
+  .vista [hidden] { display:none; }
+  .vista p { margin:16px; color:var(--mut); }
+  .solo-lector { position:absolute; width:1px; height:1px; clip-path:inset(100%); overflow:hidden; }
+  .piloto { border-left:2px solid var(--wa); padding-left:14px; color:var(--mut); margin:20px 0 0; font-size:15px; }
+  .btn { border-radius:9px; }
+  .btn.wa { font-weight:600; }
+  .progreso { margin-bottom:22px; }
+  @media(max-width:840px) {
+    main.inicial { display:flex; flex-direction:column; max-width:600px; gap:12px; }
+    main.ancho { padding-block:24px 50px; }
+    .inicial .config { width:100%; padding:22px 18px; }
+    header.ancho { height:62px; }
+    header nav { gap:14px; }
+    header a.d { font-size:15px; }
+    #sugeridos button { padding:8px 11px; }
+  }
 </style>
 </head>
 <body>
-<header class="ancho"><a href="/"><b>botchino</b></a><a class="d" href="/panel">Entrar</a></header>
+<header class="ancho"><a href="/"><b>botchino</b></a><nav><a class="d" href="/dashboard">Dashboard</a><a class="d" href="/panel">Panel</a></nav></header>
 
-<main class="ancho">
+<main class="ancho inicial">
   <aside class="rapido" id="rapido" aria-label="Acceso rápido a WhatsApp">
-    <h2>Empezá por una pregunta</h2>
-    <p class="baj">Mandá <strong>«Hola»</strong> y Botchino te muestra qué podés consultar en el simulador de IOL. Necesitás un número habilitado para la prueba.</p>
-    <a class="btn wa" href="https://wa.me/15551815844?text=Hola" target="_blank" rel="noopener">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 11.5A9 9 0 0 1 7.6 19.4L3 21l1.4-4.5A9 9 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg>
-      Abrir WhatsApp
-    </a>
+    <div class="etiqueta">SIMULADOR IOL · SIN REGISTRO</div>
+    <h2>Explorá el mercado</h2>
+    <a class="atajo" href="https://wa.me/15551815844?text=Hola" target="_blank" rel="noopener">Ir directo a WhatsApp ↗</a>
+    <p class="baj">Consultá una acción por su símbolo y mirá cómo se movió el precio durante la rueda.</p>
+    <form id="buscar" class="fila">
+      <input id="simbolo" aria-label="Símbolo de la acción" maxlength="10" required value="GGAL" autocapitalize="characters" autocomplete="off">
+      <button class="btn claro">Consultar</button>
+    </form>
+    <div id="sugeridos" aria-label="Símbolos frecuentes"><button>GGAL</button><button>YPFD</button><button>PAMP</button><button>ALUA</button></div>
+    <div class="vista"><p role="status" id="resultado">Consultando IOL…</p><img id="grafico" width="1080" height="710" hidden alt=""></div>
+    <details id="demoPerfil">
+      <summary>Conocé tu perfil de inversión</summary>
+      <div id="prueba"></div>
+      <p class="ayuda">Estas respuestas quedan en esta pestaña. Para guardarlas, verificá tu número y completá la configuración.</p>
+    </details>
     <details>
       <summary>¿Cómo se compra una acción?</summary>
       <ol class="inst">
@@ -98,26 +149,26 @@
       <a class="ejemplo" href="https://wa.me/15551815844?text=GGAL" target="_blank" rel="noopener">Consultar el precio de GGAL en WhatsApp ↗</a>
     </details>
   </aside>
+  <div class="config">
   <div class="progreso" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
   <!-- 1. WhatsApp -->
   <section class="paso on" data-p="1">
     <p class="n">1 de 5</p>
-    <h1>Configurá Claude para invertir</h1>
-    <p class="baj">Claude puede revisar tus inversiones y mandarte propuestas por WhatsApp. <strong>Vos decidís si comprás.</strong> Verificá tu número con un código de 6 dígitos.</p>
-    <form id="fTel">
+    <h1>Conectá tu WhatsApp</h1>
+    <p class="baj">Usá Botchino para consultar el simulador y conectá Claude para recibir propuestas. <strong>Vos decidís si comprás.</strong></p>
+    <p class="piloto">El piloto de WhatsApp requiere un número habilitado por Meta. La prueba web está abierta a todos.</p>
+    <a class="btn wa" id="pedir" href="https://wa.me/15551815844?text=c%C3%B3digo" target="_blank" rel="noopener">Pedir código por WhatsApp ↗</a>
+    <p class="ayuda">Enviá la palabra <strong>código</strong> en el chat. Volvé acá con los 6 dígitos que te responda el bot.</p>
+    <form id="fCod">
       <label for="tel">Tu número de WhatsApp</label>
       <div class="fila"><span class="pre">+54</span><input id="tel" inputmode="tel" autocomplete="tel-national" placeholder="9 11 2345 6789" required /></div>
       <p class="ayuda">Incluí el 9 y el código de área, sin el 0 ni el 15.</p>
-      <p role="status" class="msg" id="mTel"></p>
-      <button class="btn claro" id="bTel">Mandarme el código</button>
-    </form>
-    <form id="fCod" hidden>
-      <label for="cod">Código que te llegó por WhatsApp</label>
+      <label style="margin-top:18px" for="cod">Código que te llegó por WhatsApp</label>
       <input id="cod" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required />
       <p role="status" class="msg" id="mCod"></p>
       <button class="btn claro" id="bCod">Entrar</button>
-      <button type="button" class="link" id="otro">Usar otro número</button>
+      <a class="link" href="https://wa.me/15551815844?text=Hola" target="_blank" rel="noopener">Solo quiero chatear con Botchino ↗</a>
     </form>
   </section>
 
@@ -136,6 +187,7 @@
       </ol>
       <a class="btn borde" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Abrir conectores de Claude</a>
       <button type="button" class="btn claro" data-ir="3">Listo, sigo</button>
+      <a class="link" href="/empezar#1" id="volverDemo">Volver al simulador</a>
     </div>
   </section>
   <section class="paso" data-p="3">
@@ -184,13 +236,59 @@
       <a class="link" href="/panel">Ir a tu panel →</a>
     </div>
   </section>
+  </div>
 </main>
 
 <script type="module">
-import { armarEstrategia, pedidoClaude } from "/comun/estrategia.js";
+import { armarEstrategia, pedidoClaude, PERFIL, resumenPerfil } from "/comun/estrategia.js";
 const $ = (id) => document.getElementById(id);
 const URL_MCP = location.origin + "/api/mcp";
 $("url").textContent = URL_MCP;
+const prueba = $("prueba");
+for (const [key,pregunta,opciones] of PERFIL) {
+  const label = document.createElement("label");
+  label.textContent = pregunta;
+  const select = document.createElement("select");
+  select.name = key;
+  select.add(new Option("Elegí una opción",""));
+  for (const [v,n] of Object.entries(opciones)) select.add(new Option(n,v));
+  label.append(select);
+  prueba.append(label);
+}
+prueba.className = "est-perfil";
+const salida = document.createElement("output");
+salida.setAttribute("aria-live","polite");
+prueba.append(salida);
+const perfilDemo = () => Object.fromEntries([...prueba.querySelectorAll("select")].map(s=>[s.name,s.value]).filter(([,v])=>v));
+prueba.onchange = () => { salida.textContent = resumenPerfil(perfilDemo()); };
+let consulta = 0;
+async function consultar() {
+  const turno = ++consulta;
+  const s = $("simbolo").value.trim().toUpperCase();
+  $("grafico").hidden = true;
+  $("resultado").className = "";
+  $("resultado").textContent = "Consultando IOL…";
+  for (const b of document.querySelectorAll("#sugeridos button")) b.setAttribute("aria-pressed",b.textContent === s);
+  try {
+    if (!/^[A-Z0-9]{1,10}$/.test(s)) throw Error();
+    const r = await fetch("/api/grafico?simbolo="+s);
+    if (!r.ok) throw Error();
+    const blob = await r.blob();
+    if (turno !== consulta) return;
+    const img = $("grafico");
+    if (img.src) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(blob);
+    img.alt = decodeURIComponent(r.headers.get("X-Resumen") || s);
+    img.hidden = false;
+    $("resultado").textContent = img.alt;
+    $("resultado").className = "solo-lector";
+  } catch {
+    if (turno === consulta) $("resultado").textContent = "No hay cotización disponible. Revisá el símbolo o probá otra acción.";
+  }
+}
+$("buscar").onsubmit = e => { e.preventDefault(); consultar(); };
+for (const b of document.querySelectorAll("#sugeridos button")) b.onclick = () => { $("simbolo").value=b.textContent; consultar(); };
+consultar();
 let leerEst = armarEstrategia($("est"));
 function pedido(pref) {
   const p = pedidoClaude(pref ?? {});
@@ -213,7 +311,8 @@ for (const paso of document.querySelectorAll(".paso")) {
 function ir(n) {
   document.querySelectorAll(".paso").forEach((s) => s.classList.toggle("on", s.dataset.p == n));
   document.querySelectorAll(".progreso i").forEach((i, k) => i.classList.toggle("on", k < n));
-  $("rapido").hidden = n != 1 && n != 2 && n != 5;
+  $("rapido").hidden = n != 1;
+  document.querySelector("main").classList.toggle("inicial", Number(n)===1);
   const titulo = document.querySelector(".paso.on h1");
   titulo.tabIndex = -1;
   if (iniciado) titulo.focus({ preventScroll:true });
@@ -221,6 +320,7 @@ function ir(n) {
   history.replaceState(null, "", "#" + n);
   window.scrollTo(0, 0);
 }
+$("volverDemo").onclick = e => { e.preventDefault(); ir(1); };
 document.querySelectorAll("[data-ir]").forEach((b) => (b.onclick = () => ir(b.dataset.ir)));
 document.querySelectorAll("[data-copiar]").forEach((b) => (b.onclick = async () => {
   try { await navigator.clipboard.writeText($(b.dataset.copiar).textContent); }
@@ -243,19 +343,12 @@ async function api(accion, cuerpo) {
 }
 const numero = () => $("tel").value.replace(/\D/g, "");
 
-$("fTel").onsubmit = async (e) => {
-  e.preventDefault(); $("bTel").disabled = true; $("mTel").textContent = "";
-  try { await api("codigo", { telefono: numero() }); $("fTel").hidden = true; $("fCod").hidden = false; $("cod").focus(); }
-  catch (x) { $("mTel").textContent = x.message; }
-  $("bTel").disabled = false;
-};
 $("fCod").onsubmit = async (e) => {
   e.preventDefault(); $("bCod").disabled = true; $("mCod").textContent = "";
-  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); leerEst = armarEstrategia($("est"), y.usuario.preferencias); ir(2); }
+  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); leerEst = armarEstrategia($("est"), { ...perfilDemo(), ...y.usuario.preferencias }); ir(2); }
   catch (x) { $("mCod").textContent = x.message; }
   $("bCod").disabled = false;
 };
-$("otro").onclick = () => { $("fCod").hidden = true; $("fTel").hidden = false; $("cod").value = ""; };
 $("fEst").onsubmit = async (e) => {
   e.preventDefault(); $("bEst").disabled = true; $("mEst").textContent = "";
   try { const e = leerEst(); await api("estrategia", e); pedido({ ...e.preferencias, notas: e.notas }); ir(5); }
@@ -266,7 +359,7 @@ $("fEst").onsubmit = async (e) => {
 // si ya hay sesión, arranca en el paso 2 (o en el que diga el #)
 (async () => {
   const paso = Number(location.hash.slice(1)) || 0;
-  try { const y = await api("yo"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(Number.isInteger(paso) && paso >= 2 && paso <= 5 ? paso : 2); }
+  try { const y = await api("yo"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(Number.isInteger(paso) && paso >= 1 && paso <= 5 ? paso : 2); }
   catch { ir(1); }
 })();
 </script>

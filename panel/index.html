@@ -9,54 +9,80 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
-  :root { --fg:#ededed; --mut:#8f8f8f; --dim:#666; --line:#333; --hair:#1f1f1f; --wa:#25d366; }
+  :root { --fg:#ededed; --mut:#d1d1d1; --dim:#b6b6b6; --line:#707070; --hair:#363636; --wa:#25d366; }
   * { box-sizing:border-box; }
   html { color-scheme:dark; background:#000; }
-  body { margin:0; background:#000; color:var(--fg); font:15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
-  ::selection { background:#ededed; color:#000; }
-  :focus-visible { outline:1px solid #ededed; outline-offset:3px; border-radius:4px; }
+  body { margin:0; color:var(--fg); font:16px/1.5 "Geist",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  ::selection { background:var(--fg); color:#000; }
+  :focus-visible { outline:3px solid var(--wa); outline-offset:4px; border-radius:4px; }
   a { color:inherit; text-decoration:none; }
-  .ancho { max-width:640px; margin:0 auto; padding:0 24px; }
-  header { height:64px; display:flex; align-items:center; justify-content:space-between; }
-  header b { font-weight:600; letter-spacing:-.02em; color:#fff; }
-  header button { background:none; border:0; color:var(--mut); font:14px "Geist", sans-serif; cursor:pointer; } header button:hover { color:#fff; }
-  main { padding:64px 0 96px; }
-  h1 { font-size:28px; font-weight:600; letter-spacing:-.04em; color:#fff; margin:0; }
-  .baj { margin:10px 0 0; font-size:16px; color:var(--mut); line-height:1.6; }
-  section { border-top:1px solid var(--line); margin-top:56px; padding-top:28px; }
-  section:first-of-type { margin-top:48px; }
-  h2 { font-size:15px; font-weight:500; color:#fff; margin:0 0 4px; letter-spacing:-.01em; }
-  .sub { font-size:14px; color:var(--dim); margin:0 0 16px; }
-  .fila { display:grid; grid-template-columns:1fr auto; gap:24px; align-items:center; padding:16px 0; border-bottom:1px solid var(--hair); }
-  .fila:last-child { border-bottom:0; }
-  .fila b { display:block; font-weight:500; color:#fff; }
-  .fila p { margin:2px 0 0; font-size:14px; color:var(--mut); }
-  .num { font-family:"Geist Mono", monospace; font-variant-numeric:tabular-nums; }
-  .vos { font:11px "Geist Mono", monospace; color:var(--dim); margin-left:8px; }
-  /* interruptor */
-  .sw { position:relative; width:40px; height:22px; border-radius:999px; background:var(--line); border:0; cursor:pointer; transition:background .15s; flex:none; }
-  .sw::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#000; transition:transform .15s; }
-  .sw[aria-checked="true"] { background:var(--wa); }
-  .sw[aria-checked="true"]::after { transform:translateX(18px); }
-  .sw:disabled { opacity:.5; cursor:default; }
-  textarea { width:100%; min-height:120px; background:#000; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:12px 14px; font:15px/1.5 "Geist", sans-serif; resize:vertical; }
-  textarea:focus { outline:none; border-color:var(--fg); }
-  .acciones { display:flex; align-items:center; gap:16px; margin-top:12px; }
-  .btn { display:inline-flex; height:40px; align-items:center; justify-content:center; border-radius:6px; padding:0 20px; font:500 14px "Geist", sans-serif; border:0; cursor:pointer; transition:opacity .15s; }
-  .btn:hover { opacity:.85; }
-  .btn.claro { background:var(--fg); color:#000; }
-  .btn.wa { background:var(--wa); color:#000; }
-  .ok { font-size:13px; color:var(--dim); }
-  .copia { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:6px; padding:4px 4px 4px 14px; }
-  .copia code { flex:1; font:14px "Geist Mono", monospace; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .copia button { height:34px; padding:0 14px; border-radius:4px; border:0; background:var(--hair); color:var(--fg); font:500 13px "Geist", sans-serif; cursor:pointer; }
-  .centro { text-align:center; padding-top:96px; }
-  .centro .btn { margin-top:32px; }
+  button, textarea { color:inherit; font:inherit; }
+  button { cursor:pointer; border:0; background:none; padding:0; min-height:44px; }
+  .ancho { width:min(960px,100% - clamp(36px,8vw,80px)); margin-inline:auto; }
+  header { min-height:68px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--hair); }
+  header b { font-weight:600; font-size:19px; letter-spacing:-.04em; color:#fff; }
+  header button { color:var(--mut); }
+  header button:hover { color:white; text-decoration:underline; }
+  main { padding:clamp(32px,5vw,60px) 0 84px; }
+  h1,h2 { color:white; margin:0; line-height:1.2; font-weight:600; }
+  h1 { font-size:clamp(32px,5vw,44px); letter-spacing:-.045em; }
+  h2 { font-size:22px; letter-spacing:-.03em; }
+  .baj { max-width:54ch; margin:12px 0 0; font-size:17px; color:var(--mut); line-height:1.55; }
+  section { border-top:1px solid var(--hair); margin-top:36px; padding-top:36px; display:grid; grid-template-columns:minmax(220px,1fr) minmax(0,2fr); column-gap:clamp(36px,6vw,80px); align-items:start; }
+  .intro { grid-row:span 2; }
+  .sub { color:var(--mut); margin:10px 0 0; }
+  .sub a { display:inline-block; text-decoration:underline; text-underline-offset:4px; color:var(--wa); margin-top:6px; }
+  .fila { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center; padding:18px 0; border-bottom:1px solid #292929; overflow-wrap:anywhere; }
+  .fila:first-child { padding-top:0; }
+  .fila:last-child { border:0; padding-bottom:0; }
+  .fila b { display:block; font-weight:500; color:white; font-size:17px; }
+  .fila p { margin:3px 0 0; color:var(--dim); }
+  .num { font-family:"Geist Mono",monospace; font-variant-numeric:tabular-nums; }
+  .vos { color:var(--wa); margin-left:10px; font:500 14px Geist,system-ui,sans-serif; }
+  .sw { position:relative; width:48px; }
+  .sw::before,.sw::after { content:""; position:absolute; border-radius:999px; transition:background .15s, transform .15s; }
+  .sw::before { inset:9px 0; background:#444; border:1px solid #888; }
+  .sw::after { top:13px; left:4px; width:18px; height:18px; background:#fff; }
+  .sw[aria-checked="true"]::before { background:var(--wa); border-color:var(--wa); }
+  .sw[aria-checked="true"]::after { transform:translateX(22px); background:#041609; }
+  .sw:disabled { opacity:.68; cursor:default; }
+  #est .est-perfil h2 { font-size:19px; }
+  #est .est-perfil p { margin-top:8px; }
+  #est .est-perfil select { min-width:0; text-overflow:ellipsis; }
+  #est .est-o label { padding:14px; }
+  #est .est-o label:hover { border-color:#eee; }
+  #est .est-o.cuatro label { text-align:left; }
+  textarea { display:block; width:100%; background:#101010; border:1px solid var(--line); border-radius:7px; padding:12px 14px; resize:vertical; }
+  textarea::placeholder { color:var(--dim); }
+  .acciones { display:flex; align-items:center; flex-wrap:wrap; gap:16px; margin-top:18px; }
+  .btn { display:inline-flex; min-height:46px; align-items:center; justify-content:center; border-radius:7px; padding:0 20px; font-weight:600; color:#000; background:var(--wa); }
+  .btn:hover { background:#5bea91; }
+  .ok { color:var(--mut); }
+  .copia { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:8px; padding:5px 5px 5px 14px; }
+  .copia code { flex:1; font:15px/1.5 "Geist Mono",monospace; color:white; overflow-wrap:anywhere; }
+  .copia button { padding:0 16px; border-radius:5px; background:#292929; font-weight:500; }
+  .copia button:hover { background:#404040; }
+  .centro { text-align:center; padding-top:10vh; }
+  .centro .baj { margin-inline:auto; }
+  .centro .btn { margin-top:28px; }
   [hidden] { display:none !important; }
+  @media (max-width:800px) {
+    section { display:block; margin-top:30px; padding-top:28px; }
+    .intro { margin-bottom:24px; }
+    .sub { margin-top:6px; }
+    .fila { gap:14px; }
+  }
+  @media (max-width:480px) {
+    .acciones .btn { width:100%; }
+    .copia { flex-direction:column; padding:12px; align-items:stretch; }
+    .copia button { margin-top:4px; }
+    #est .est-o.cuatro { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion:reduce) { .sw::before,.sw::after { transition:none; } }
 </style>
 </head>
 <body>
-<header class="ancho"><a href="/"><b>botchino</b></a><button id="salir" hidden>Salir</button></header>
+<header class="ancho"><a href="/"><b>botchino</b></a><a href="/dashboard">Dashboard</a><button id="salir" hidden>Salir</button></header>
 
 <main class="ancho">
   <div id="fuera" class="centro" hidden>
@@ -70,27 +96,27 @@
     <p class="baj">Qué puede hacer tu Claude con el conector de Botchino, y quién puede hablar con tu cuenta.</p>
 
     <section>
-      <h2>Conector de Claude</h2>
-      <p class="sub">Si apagás algo, Claude recibe un aviso y no lo hace.</p>
+      <div class="intro"><h2>Conector de Claude</h2>
+      <p class="sub">Si apagás algo, Claude recibe un aviso y no lo hace.</p></div>
       <div id="permisos"></div>
     </section>
 
     <section>
-      <h2>Números de WhatsApp</h2>
-      <p class="sub">Solo los números habilitados pueden consultar y confirmar órdenes.</p>
+      <div class="intro"><h2>Números de WhatsApp</h2>
+      <p class="sub">Solo los números habilitados pueden consultar y confirmar órdenes.</p></div>
       <div id="numeros"></div>
     </section>
 
     <section>
-      <h2>Tu estrategia</h2>
-      <p class="sub">Tu Claude la lee antes de proponerte algo.</p>
+      <div class="intro"><h2>Tu estrategia</h2>
+      <p class="sub">Tu Claude la lee antes de proponerte algo.</p></div>
       <div id="est"></div>
-      <div class="acciones"><button class="btn claro" id="gEst">Guardar</button><span class="ok" id="okEst"></span></div>
+      <div class="acciones"><button class="btn" id="gEst">Guardar estrategia</button><span class="ok" id="okEst" role="status"></span></div>
     </section>
 
     <section>
-      <h2>Dirección del conector</h2>
-      <p class="sub">La que pegaste en Claude. <a href="/empezar#2" style="color:var(--mut);text-decoration:underline">Ver cómo conectarlo</a></p>
+      <div class="intro"><h2>Dirección del conector</h2>
+      <p class="sub">La que pegaste en Claude. <a href="/empezar#2">Ver cómo conectarlo</a></p></div>
       <div class="copia"><code id="url"></code><button id="copiar">Copiar</button></div>
     </section>
   </div>

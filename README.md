@@ -20,6 +20,11 @@ flowchart TD
     WEB["Landing, /empezar y /panel"]
     CU["/api/cuenta · acceso, estrategia y permisos"]
     DAT["/api/datos · datos de la landing"]
+    G["/api/grafico · cotización en PNG"]
+    D["/dashboard · IOL Cortex"]
+    D --> HIST["Snapshot de la mesa y la matriz de Facu"]
+    WEB --> G
+    G --> I
     I["bot/iol.mjs · cliente del simulador"]
     WH --> BOT
     BOT <--> C
@@ -50,13 +55,23 @@ flowchart TD
   OP --> IM
 ```
 
+## Acceso libre
+
+En [Empezar](https://bochino.vercel.app/empezar) podés consultar cotizaciones del simulador y armar un perfil orientativo sin registro. El perfil resume cinco respuestas sobre objetivo, plazo, liquidez, experiencia y tolerancia al riesgo. Es independiente del [test de IOL](https://iol.invertironline.com/user/test-del-inversor).
+
+El [dashboard de IOL Cortex](https://bochino.vercel.app/dashboard) permite explorar los datos históricos de la simulación. Cada despliegue usa los archivos `iol-cortex/out/desk.json` y `matrix.json` incluidos en esa versión. El motor Bun queda en local.
+
 ## Recorrido para la demo
 
 1. Desde un número habilitado en BotChino y en la lista de prueba de Meta, [abrí el chat](https://wa.me/15551815844). Con el agente externo desconectado, escribí `hola`, después `cartera` y `puntas GGAL`.
 2. Para mostrar una propuesta, escribí `comprar 1 GGAL`. Si hay oferta, revisá el precio, la comisión y el total. Respondé **NO** para cancelar la demo. **SI** dentro de dos minutos puede enviar la orden al simulador si la ejecución está habilitada.
-3. En [Empezar](https://bochino.vercel.app/empezar), verificá el WhatsApp y elegí la estrategia. Agregá el conector `https://bochino.vercel.app/api/mcp` y el de IOL en Claude. Revisá los permisos en el [panel](https://bochino.vercel.app/panel).
+3. En [Empezar](https://bochino.vercel.app/empezar), tocá **Pedir código por WhatsApp**. Enviá la palabra **código** desde tu propio número y volvé con los seis dígitos. Conectá Claude, IOL y completá tus preferencias. Agregá el conector `https://bochino.vercel.app/api/mcp` y el de IOL en Claude. Revisá los permisos en el [panel](https://bochino.vercel.app/panel).
+
+En WhatsApp también podés escribir `cómo comprar`, `perfil`, `gráfico GGAL`, `gráfico cartera` o `gráfico cartera USD`. La herramienta MCP `enviar_grafico` recibe un símbolo o CARTERA. Las imágenes se generan en el servidor con datos de IOL y se suben a Meta. Si la API rechaza la carga, el bot intenta enviar el resumen en texto.
 
 ### Si WhatsApp no responde
+
+Si Meta devuelve 131047, iniciá el chat enviando **código** desde el teléfono. El bot responde a la solicitud en esa conversación. El número de prueba admite únicamente destinatarios autorizados en Meta.
 
 En Meta, verificá que la app esté suscripta a `messages` y que el callback sea **`https://bochino.vercel.app/api/whatsapp`**. El dominio del proyecto de la hackatón se escribe **bochino**, sin la primera «t». Mandá un mensaje nuevo y buscá el POST en los registros de Vercel. Si Meta rechaza al destinatario con el código `131030`, verificá ese número en la lista de prueba de Meta. Habilitarlo en el panel de BotChino por sí solo no alcanza.
 
