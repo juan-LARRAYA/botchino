@@ -73,27 +73,18 @@ async function saldo() {
   return txt;
 }
 
-async function cartera(detalle) {
-  const p = await iol.posiciones();
-  const pos = p.positions ?? [];
-  if (!pos.length) return "Todavía no tenés papeles. Escribí *caídas* para ver oportunidades.";
-  if (!detalle) {
-    const filas = carteraResumida({posiciones:p});
-    const resumen = [...new Set(filas.map(f=>f.moneda))].map(m=>{
-      const grupo = filas.filter(f=>f.moneda===m);
-      const total = grupo.reduce((a,f)=>a+f.valor,0);
-      return "*"+signo(m)+" "+fmt(total,m==="ARS"?0:2)+"* en "+grupo.map(f=>f.s).join(", ");
-    });
-    return "Tenés "+pos.length+(pos.length===1?" inversión":" inversiones")+" en el simulador.\n\n"+resumen.join("\n\n")+"\n\n¿Te muestro un gráfico o preferís el detalle?";
+async function cartera(soloTexto) {
+  const filas = carteraResumida({posiciones:await iol.posiciones()});
+  if (!filas.length) return "Todavía no tenés inversiones en el simulador.";
+  const respaldo = filas.map(f => f.s+" × "+fmt(f.cantidad,0)+" · "+signo(f.moneda)+" "+fmt(f.valor,f.moneda==="ARS"?0:2)+" ("+pct(f.ganancia)+")").join("\n");
+  if (soloTexto) return respaldo;
+  try {
+    const { imagenTenencias } = await import("./grafico.mjs");
+    return {...imagenTenencias(filas), respaldo};
+  } catch {
+    console.error("No se pudo generar la imagen de tenencias");
+    return respaldo;
   }
-  const lineas = pos.map((x) => {
-    const q = Number(x.quantity), pc = Number(x.cost_basis?.average_entry_price), costo = Number(x.cost_basis?.total_cost);
-    const valor = q * Number(x.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1);
-    const g = costo ? (valor / costo - 1) * 100 : 0;
-    const m = signo(x.instrument?.currency);
-    return `${g >= 0 ? "🟢" : "🔴"} *${x.instrument?.symbol}* × ${fmt(q, 0)} — ${m} ${fmt(valor, m === "$" ? 0 : 2)} (${pct(g)})`;
-  });
-  return `*Tu cartera*\n${lineas.join("\n")}`;
 }
 
 async function precio(i) {
@@ -210,11 +201,12 @@ export async function responder(tel, texto, derivarAlAgente) {
   if (/^(?:dale|confirmo|de una)[.!]*$/.test(consulta)) return "Revisá la propuesta. Mandá *SI* para confirmar o *NO* para cancelar.";
   if (/^(?:el |dame el |mostrame el )?detalle[.!]*$/.test(consulta)) return resolverComando(tel,"cartera detalle");
   if (/^(?:un |el )?grafico[.!]*$/.test(consulta)) return resolverComando(tel,"gráfico cartera");
+  if (/^(?:(?:dame|mostrame|pasame|ver|quiero ver) )?(?:(?:mi|mis|la|las) )?(?:cartera|portafolio|portfolio|tenencias|posiciones|inversiones)(?: en texto)?[.?!]*$/.test(consulta)) return resolverComando(tel,"cartera",original);
   const directo = /^si[.!]*$|^(?:no|cancelar?|cancela)[.!]*$|^(?:codigo|ayuda|menu|perfil|saldo|cartera|caidas|puntas|grafico|grafica)\b|^(?:compr|vend|quiero comprar|quiero vender)|^¿?como (compro|comprar)\b/;
   if (!directo.test(consulta)) {
     if (derivarAlAgente && await derivarAlAgente()) return null;
     if (/^(hola|buenas)[! .]*$/.test(consulta)) { try { return {png:readFileSync(new URL("./saludo.png",import.meta.url)),caption:AYUDA}; } catch { return AYUDA; } }
-    if (/^¿?como (?:esta|va) mi cartera/.test(consulta)) return resolverComando(tel,"gráfico cartera");
+    if (/^¿?como (?:esta|va) mi cartera[?!.]*$/.test(consulta)) return resolverComando(tel,"cartera");
     const anteriores = await contexto(tel,original).catch(()=>[]);
     const lectura = await interpretar(texto, anteriores);
     if (lectura?.respuesta) return lectura.respuesta;
@@ -255,7 +247,7 @@ async function resolverComando(tel, texto, pregunta = texto) {
     if (/^(hola|buenas|ayuda|menu|que podes hacer|\?)/.test(t) || !t) return AYUDA;
     if (/^(precio|puntas|caja|libro|book)\b/.test(t) && !await permitido("ver_mercado")) return sinPermiso("ver el mercado");
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero)/.test(t)) return await saldo();
-    if (/(cartera|activos|tenencias|posiciones|que tengo)/.test(t)) return await cartera(/detalle|completa|cantidad|una por una/.test(normalizar(pregunta)));
+    if (/(cartera|activos|tenencias|posiciones|que tengo)/.test(t)) return await cartera(/en texto|sin imagen/.test(normalizar(pregunta)));
     if (/(caida|caidas|cayo|bajo|barato|oportunidad)/.test(t)) return await caidas();
     if (/^(compr|quiero comprar)/.test(t)) return await proponer(tel, "buy", texto, palabras);
     if (/^(vend|quiero vender)/.test(t)) return await proponer(tel, "sell", texto, palabras);

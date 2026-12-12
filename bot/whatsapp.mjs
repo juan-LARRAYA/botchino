@@ -61,7 +61,7 @@ export async function enviar(a, texto) {
   return mandar(a, { type:"text", text:{body:texto,preview_url:false} });
 }
 
-export async function enviarImagen(a, {png,caption}) {
+export async function enviarImagen(a, {png,caption,respaldo}) {
   const w = WA();
   const body = new FormData();
   body.set("messaging_product","whatsapp");
@@ -74,7 +74,7 @@ export async function enviarImagen(a, {png,caption}) {
     if (j.id && await mandar(a,{type:"image",image:{id:j.id,caption}})) return true;
     console.warn("Meta no aceptó la imagen", j.error?.code);
   } catch { console.warn("Falló la carga de imagen"); }
-  return enviar(a,caption);
+  return enviar(a,respaldo ?? caption);
 }
 
 async function mandar(a, contenido) {
