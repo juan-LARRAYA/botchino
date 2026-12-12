@@ -1,6 +1,6 @@
 # Prompt del operador VCA de BotChino
 
-Pegar todo lo que está debajo de la línea en una sesión nueva de Claude Code abierta en `C:\Users\juancito.Catalina0605\Desktop\botchino`,
+Pegar todo lo que está debajo de la línea en una sesión nueva de Claude Code abierta en la carpeta del repo,
 con el MCP de IOL conectado, y arrancarla con:
 
 ```

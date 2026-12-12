@@ -3,7 +3,6 @@
 import { DurableObject } from "cloudflare:workers"
 import replayData from "./data/replay.json"
 import labData from "./data/lab.json"
-import convFixture from "./data/convlog.json"
 import quotesFile from "../../data/market/2026-12-12/quotes.json"
 import { createReplay, anthropicAsk, type ReplayData } from "../../src/cloud/replay"
 import { createAssistant } from "../../src/cloud/assistant"
@@ -89,7 +88,7 @@ export class LiveRoom extends DurableObject<Env> {
   wa = { on: false, status: "apagado" as string, error: undefined as string | undefined, lastPollAt: undefined as string | undefined, handled: 0 }
   waEvents: { at: string; dir: "in" | "out"; text: string }[] = []
   seen = new Set<string>()
-  convLog: LogLine[] = [...(convFixture as LogLine[])]
+  convLog: LogLine[] = []
   rpcId = 0
 
   constructor(ctx: DurableObjectState, env: Env) {

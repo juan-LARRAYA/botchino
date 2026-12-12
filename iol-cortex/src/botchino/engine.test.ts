@@ -1,7 +1,7 @@
 import { test, expect } from "bun:test"
 import { replay, preview, currencies, type Frame } from "./engine"
 import { rules } from "./config"
-import demo from "./synthetic.json"
+import demo from "./test-data.json"
 import { botchinoResponse } from "./route"
 
 function frame(at = "14:00:00") {
@@ -190,6 +190,6 @@ test("panel autónomo, sin red ni activación al cargar", async () => {
   expect(response.headers.get("Content-Security-Policy")).toContain("default-src 'none'")
   const body = await response.text()
   expect(body).toContain("Sin capturas")
-  expect(body).toContain("Ver ejemplo sintético")
+  expect(body).not.toContain("ejemplo sintético")
   expect(body).not.toContain("fetch(")
 })

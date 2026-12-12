@@ -60,13 +60,9 @@ const server = Bun.serve({
     }
     if (path === "/api/desk") {
       const report = local("../../out/desk.json")
-      const example = !(await report.exists())
-      return new Response(example ? local("fixture.json") : report, {
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "no-store",
-          "X-Desk-Example": String(example),
-        },
+      if (!(await report.exists())) return new Response(null, { status: 404 })
+      return new Response(report, {
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
       })
     }
     const asset = assets.get(path)

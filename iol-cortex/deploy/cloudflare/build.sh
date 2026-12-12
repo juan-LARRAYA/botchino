@@ -16,11 +16,6 @@ rw $R/src/desk/matrix.html public/cortex/index.html
 rw $R/src/desk/matrix.js public/cortex/matrix.js
 rw $R/src/live/live.html public/cortex/live.html
 rw $R/src/concierge/index.html public/cortex/asistente.html
-# Fixture de conversaciones del asistente (lectura).
-node -e '
-const fs=require("fs");const p=process.argv[1];const out=[];
-if(fs.existsSync(p))for(const l of fs.readFileSync(p,"utf8").split("\n"))try{if(l)out.push(JSON.parse(l))}catch{}
-fs.writeFileSync("data/convlog.json",JSON.stringify(out.slice(-400)))' $R/out/concierge/log.jsonl
 cp $R/config/assistant.yaml data/ 2>/dev/null || true
 grep -l "127.0.0.1" public/cortex/*.html public/cortex/*.js || echo "sin 127.0.0.1"
 python3 inject.py public/cortex/live.html

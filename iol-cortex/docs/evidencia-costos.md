@@ -10,8 +10,6 @@ En el simulador del 12/12/2026, a las 15:31, IOL mostraba ganancias en **5 de 7 
 
 Para cantidad `q`, precio promedio de compra `a` y comisión `c`, IOL muestra `valuación − q × a`. El neto al salir es `q × [bid × (1 − c) − a × (1 + c)]`. El bid de equilibrio es `a × (1 + c) / (1 − c)`.
 
-Fuentes privadas de la sesión en [ESTRATEGIA.md](https://github.com/juan-LARRAYA/botchino/blob/prueba2/mercado-hackaiol/ESTRATEGIA.md) y [HALLAZGOS.md](https://github.com/juan-LARRAYA/botchino/blob/prueba2/mercado-hackaiol/HALLAZGOS.md), rama `prueba2`.
-
 ## Qué hizo Cortex en la captura
 
 La matriz y el lab de 1 minuto exigen que la mediana histórica del movimiento absoluto a 60 velas supere **2 × k** (margen elegido de 1 × k). Sin historial suficiente, bloquean la entrada. Es una medida de amplitud, sin pronóstico de dirección. Usamos el medio de las puntas o, sin libro histórico, el punto medio de los extremos de los últimos 60 segundos. En vivo aproxima la valuación de IOL con ese medio y estima el bid con el spread de la foto.

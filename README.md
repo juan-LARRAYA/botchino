@@ -2,6 +2,27 @@
 
 Equipo Bochino · HackaIOL (12/12/2026). Todo el código de este repo se escribe hoy, durante el hackathon.
 
+## Qué es
+
+**Tu cartera de IOL, por WhatsApp.** Seguir una cartera obliga a entrar al broker, leer precios y acordarse de la estrategia. Bochino lo lleva al chat: preguntás cuánto tenés, pedís precios y gráficos, y tu Claude revisa la cartera según tu estrategia y te propone operaciones. Nada se ejecuta sin que respondas **SI**.
+
+Esta versión es un piloto para **una sola cuenta de IOL**, la del equipo: los números habilitados ven esa cuenta.
+
+- Web: [inicio](https://bochino.vercel.app) · [empezar](https://bochino.vercel.app/empezar) · [panel](https://bochino.vercel.app/panel) · [mercado](https://bochino.vercel.app/mercado) · [dashboard](https://bochino.vercel.app/dashboard)
+- Tests: `npm ci` y `npm test`
+
+| Carpeta | Qué tiene |
+|---|---|
+| `api/` | Funciones de Vercel: webhook de WhatsApp, cuenta, cartera y conector MCP |
+| `bot/` | Lógica del bot: IOL, WhatsApp, IA, gráficos y base de datos |
+| `comun/` | Código compartido por la web y el servidor |
+| `landing/`, `empezar/`, `panel/`, `mercado/`, `dashboard/` | Páginas web |
+| `visor/` | Visor local del mercado, solo lectura |
+| `operador/` | Prompt y registro del operador VCA |
+| `iol-cortex/` | [Mesa de estrategias](iol-cortex/README.md) con replay sobre capturas del simulador |
+| `test/` | Tests automáticos |
+| `docs/` | Documentación técnica |
+
 Operamos contra el **simulador de IOL** del hackathon, solo por el MCP y la API de IOL (operar en la web de IOL es dinero real).
 
 ## Dónde corre Bochino
@@ -38,7 +59,7 @@ El [dashboard de IOL Cortex](https://bochino.vercel.app/dashboard) permite explo
 
 1. Desde un número habilitado en Bochino y en la lista de prueba de Meta, [abrí el chat](https://wa.me/15551815844). Con el agente externo desconectado, escribí `hola`, después `cartera` y `puntas GGAL`.
 2. Para mostrar una propuesta, escribí `comprar 1 GGAL`. Si hay oferta, revisá el precio, la comisión y el total. Respondé **NO** para cancelar la demo. **SI** dentro de dos minutos puede enviar la orden al simulador si la ejecución está habilitada.
-3. En [Empezar](https://bochino.vercel.app/empezar), ingresá tu número y tocá **Mandarme el código**. Si es tu primera conversación, enviá **código** desde WhatsApp y volvé con los seis dígitos. Conectá Claude, IOL y completá tus preferencias. Agregá el conector `https://bochino.vercel.app/api/mcp` y el de IOL en Claude. Revisá los permisos en el [panel](https://bochino.vercel.app/panel).
+3. En [Empezar](https://bochino.vercel.app/empezar), ingresá tu número y tocá **Mandarme el código**. Si es tu primera conversación, enviá **código** desde WhatsApp y volvé con los seis dígitos. Solo entran los números habilitados. Conectá Claude, IOL y completá tus preferencias. El dueño de la cuenta copia la dirección del conector (incluye una clave privada: no la compartas) desde el [panel](https://bochino.vercel.app/panel), la agrega en Claude junto con el conector de IOL y revisa ahí los permisos.
 
 Con `analizá mi cartera`, Bochino consulta el simulador y resume la concentración de las posiciones según tu perfil. Para ese análisis, la API directa recibe la pregunta, el perfil orientativo y hasta 15 símbolos con moneda, peso y variación frente al costo. El servidor omite cantidades y saldos.
 
@@ -66,7 +87,7 @@ Para el despliegue completo, configurá también `DATABASE_URL` de Neon, `SESION
 
 La herramienta privada `consultar_sol` acepta `{ "texto": "¿A cuánto está Galicia?" }` y devuelve una respuesta de lectura sin mandar mensajes.
 
-Configurá el mismo secreto `AGENTE_TOKEN` en Vercel y en tu backend. Habilitá el permiso de escribir por WhatsApp. El agente solo lee mensajes dirigidos a la bandeja del titular (`WA_TO`). Las confirmaciones, cancelaciones y órdenes quedan en el bot.
+`/api/mcp` rechaza todo pedido sin clave. Configurá el mismo secreto `AGENTE_TOKEN` en Vercel y en tu backend, y `WA_PUENTE_EXTERNO=1` en Vercel. Habilitá el permiso de escribir por WhatsApp. El agente solo lee mensajes dirigidos a la bandeja del titular (`WA_TO`). Las confirmaciones, cancelaciones y órdenes quedan en el bot.
 
 El backend llama a `leer_whatsapp` cada 5 segundos. Cada llamada activa la derivación de mensajes nuevos durante 45 segundos. Si el backend deja de consultar, el bot vuelve a atender los mensajes nuevos al vencer ese plazo. La lectura devuelve hasta 20 pendientes de los últimos 10 minutos. Respondé usando el mismo `id` y hasta 3500 caracteres.
 
@@ -122,7 +143,7 @@ Gráfico de velas, caja de puntas, operaciones y ranking de lo que más sube y b
 
 ```powershell
 copy .env.example .env    # completar IOL_USER e IOL_PASS
-node visor/server.mjs     # http://localhost:4600 (también accesible desde la red local)
+node visor/server.mjs     # http://localhost:4600 (solo esta máquina; HOST=0.0.0.0 lo abre a la red local)
 ```
 
 Requiere Node 18 o más nuevo, sin dependencias.
@@ -132,7 +153,7 @@ Requiere Node 18 o más nuevo, sin dependencias.
   desde que el visor empezó a grabar, y caída desde el máximo del rato.
 - Lista con buscador (`/`), filtro por tipo y orden por monto operado, suba o baja.
 
-Opcionales: `TIPOS=Acciones,Cedears,Bonos`, `PANEL=<nombre>`, `PLAZO=T1|T0`, `INTERVALO_MS=3000`, `PUERTO=4600`, `ABRIR=0`.
+Opcionales: `TIPOS=Acciones,Cedears,Bonos,Opciones`, `PANEL=<nombre>`, `PLAZO=T1|T0`, `INTERVALO_MS=3000`, `PUERTO=4600`, `ABRIR=0`.
 
 Cada cambio de precio, volumen o puntas se guarda en `visor/.data/ticks-AAAA-MM-DD.jsonl` (no se sube al repo) para backtestear.
 

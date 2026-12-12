@@ -1,5 +1,4 @@
 import { replay, preview, type Rules } from "./engine"
-import demo from "./synthetic.json"
 declare const BOTCHINO_RULES: Rules
 
 const get = (id: string) => document.getElementById(id)!
@@ -22,7 +21,7 @@ function reset() {
   status.textContent = empty
   ;(get("file") as HTMLInputElement).value = ""
 }
-function render(input: typeof demo & Parameters<typeof preview>[0]) {
+function render(input: any) {
   reset()
   if (!input.frames) {
     const rankings = preview(input)
@@ -52,7 +51,7 @@ function render(input: typeof demo & Parameters<typeof preview>[0]) {
   }
   const { goals, orders, journal, stopped } = replay(input.frames, BOTCHINO_RULES)
   status.textContent =
-    (input.synthetic === true ? "EJEMPLO SINTÉTICO" : "CAPTURAS IMPORTADAS") +
+    "CAPTURAS IMPORTADAS" +
     " · " +
     (stopped ? "FRENO · " + stopped : "Órdenes locales " + orders.length + " · Sin ejecución automática")
   if (stopped) status.className = "error"
@@ -126,7 +125,6 @@ function render(input: typeof demo & Parameters<typeof preview>[0]) {
     }
   }
 }
-get("demo").onclick = () => render(demo)
 get("clear").onclick = reset
 get("file").onchange = async (event) => {
   const file = (event.target as HTMLInputElement).files?.[0]
