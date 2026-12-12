@@ -48,6 +48,10 @@ export async function POST(request) {
   if (accion === "codigo") {
     const tel = normal(b.telefono);
     if (!tel) return json({ error: "Revisá el número: con la característica y sin el 15." }, 400);
+    // La primera conversación la inicia el usuario desde WhatsApp.
+    const [reciente] = await sql`select 1 from eventos where telefono = ${tel.replace(/^549/, "54")}
+      and tipo = 'entra' and creado > now() - interval '23 hours' limit 1`;
+    if (!reciente) return json({ iniciarChat:true });
     const mensaje = await generarCodigo(tel);
     if (!mensaje) return json({ error: "Esperá 30 segundos antes de pedir otro código." }, 429);
     const ok = await enviar(tel, mensaje);
