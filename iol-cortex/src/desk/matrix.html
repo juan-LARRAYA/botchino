@@ -40,6 +40,14 @@
       header h1 { font-size: 17px; letter-spacing: -0.2px; }
       .brand { color: var(--mint); font-weight: 600; }
       .badge { font-size: 10px; letter-spacing: 1px; padding: 4px 8px; border-radius: 5px; background: var(--mint-bg); color: var(--mint); }
+      #resetBtn { background: transparent; color: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+      #resetBtn:hover { color: var(--ink, #eef4fa); border-color: var(--soft); }
+      #resetDlg { background: var(--panel, #12181f); color: inherit; border: 1px solid var(--line); border-radius: 10px; width: min(620px, 94vw); max-height: 86vh; overflow: auto; }
+      #resetDlg::backdrop { background: #000b; }
+      #resetDlg h4 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); }
+      #resetDlg ul { margin: 0; padding-left: 18px; font-size: 12px; max-height: 180px; overflow: auto; }
+      #resetDlg button { background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+      #resetDlg button.danger { background: #3a1716; border-color: #ff8b87; color: #ffb3b0; font-weight: 600; }
       #updated { margin-left: auto; color: var(--soft); font-size: 12px; white-space: nowrap; }
 
       /* Barra de control: vista y modo de selección */
@@ -236,8 +244,15 @@
         <h1>Monitor</h1>
         <span class="badge">SIMULACIÓN</span>
         <span id="updated"></span>
+        <button id="resetBtn" type="button" title="Archiva logs, sesiones y corridas viejas en out/archive (no borra)">Limpiar para demo</button>
       </div>
     </header>
+    <dialog id="resetDlg" aria-labelledby="resetTitle">
+      <h3 id="resetTitle" style="margin:0 0 4px">Limpiar para demo</h3>
+      <p style="margin:0 0 10px;color:var(--soft)">Nada se borra: se mueve a <code id="resetDest">out/archive/…</code>.</p>
+      <div id="resetBody">Calculando…</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button id="resetCancel" type="button">Cancelar</button><button id="resetGo" type="button" class="danger">Archivar y limpiar</button></div>
+    </dialog>
     <nav class="tabs"><div class="wrap" id="tabs">
       <a href="?tab=vivo" data-tab="vivo">En vivo</a><a href="?tab=operacion" data-tab="operacion">Operación</a><a href="?tab=universo" data-tab="universo">Universo</a><a href="?tab=estrategias" data-tab="estrategias">Estrategias</a><a href="?tab=improve" data-tab="improve">Improve</a><a href="?tab=agentes" data-tab="agentes">Agentes</a>
     </div></nav>

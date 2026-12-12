@@ -52,6 +52,7 @@ if (existsSync(LOG)) for (const line of readFileSync(LOG, "utf8").split("\n")) {
 const live = new Map<string, Status>()
 const used = new Map<string, number>() // llamadas de modelo por agente en la ronda actual
 let busy = false
+let runStartedAt = new Date().toISOString() // "Esta corrida": desde que arrancó el proceso o desde el último reset
 
 function publish(m: Omit<Message, "id" | "at"> & { at?: string, session?: string }, refs: string[] = []): Message {
   const msg: Message = { ...m, id: newId("m"), at: m.at ?? new Date().toISOString(), refs: [...(m.refs ?? []), ...refs] }
@@ -242,6 +243,7 @@ function snapshot() {
     now: new Date().toISOString(), llm: LLM, rosterError: error, configError, providers: PROVIDERS,
     flags: { CORTEX_CLAUDE: process.env.CORTEX_CLAUDE === "1", CORTEX_CODEX: process.env.CORTEX_CODEX === "1" },
     sources: { desk: desk?.generatedAt, matrix: matrix?.generatedAt, memory: !!memory },
+    runStartedAt,
     orchestrator: ORCHESTRATOR, teams, agents, feed, thread, help: HELP,
     proposals: readJson<Proposal[]>("out/office/proposals.json") ?? [],
     sessions: list.slice(0, 200),
@@ -267,6 +269,14 @@ const server = Bun.serve({
     }
     if (req.method === "GET" && url.pathname === "/api/strategy") {
       return new Response(sessions.strategyLog(url.searchParams.get("id") ?? ""), { headers: { "content-type": "text/markdown; charset=utf-8" } })
+    }
+    if (req.method === "POST" && url.pathname === "/api/reset") {
+      // Los archivos ya los movió src/matrix/reset.ts a out/archive; acá se vacía la memoria del proceso.
+      log.length = 0
+      live.clear()
+      used.clear()
+      runStartedAt = new Date().toISOString()
+      return Response.json({ ok: true, runStartedAt })
     }
     if (req.method === "POST" && url.pathname === "/api/agents-config") {
       try {

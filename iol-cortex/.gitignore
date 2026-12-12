@@ -8,3 +8,5 @@ dist/
 coverage/
 
 *.bak
+out/concierge/
+out/archive/

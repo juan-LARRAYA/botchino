@@ -93,6 +93,11 @@ const server = Bun.serve({
       })
       return new Response(stream, { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" } })
     }
+    if (url.pathname === "/api/live/history" && request.method === "GET") {
+      const { loadDaily } = await import("../live/bars")
+      const symbol = url.searchParams.get("symbol") ?? "GGAL"
+      return json(loadDaily(symbol, live.info().sessionStart))
+    }
     if (url.pathname === "/api/live/status" && request.method === "GET") return json(await live.status())
     if (url.pathname === "/api/live/control" && request.method === "POST") {
       const b = await body(request)
@@ -108,6 +113,17 @@ const server = Bun.serve({
         if (what === "add") { const entry = addInactive(b); regenerate(); return json(entry) }
         return new Response(null, { status: 404 })
       } catch (e) { return json({ error: (e as Error).message }, 400) }
+    }
+    if (url.pathname === "/api/reset" && request.method === "POST") {
+      // ?dryRun=1 sólo lista qué se archivaría. Sin dryRun: mueve a out/archive/<ts>/ y limpia memoria del proceso.
+      const { archive } = await import("./reset")
+      const dryRun = url.searchParams.get("dryRun") === "1"
+      const result = archive(process.cwd(), { dryRun })
+      if (!dryRun) {
+        live.control("reset")
+        await fetch("http://127.0.0.1:3420/api/reset", { method: "POST", signal: AbortSignal.timeout(2000) }).catch(() => {})
+      }
+      return json(result)
     }
     if (url.pathname === "/api/registry" && request.method === "GET") {
       try {

@@ -1,5 +1,6 @@
 import { build } from "../matrix/cli"
 import { ask, modelsEnabled, startHint } from "./model"
+import { loadCandles, loadDaily } from "./bars"
 
 // Reproducción de la sesión de hoy. El runner de src/matrix es causal (cada fill usa sólo velas
 // cerradas y opera en la apertura siguiente); acá sólo se revela vela por vela: nada futuro se emite.
@@ -37,12 +38,22 @@ export function createReplay(source = build) {
     const r = source()
     const cells = r.cells.filter((c: any) => c.eligible && c.status === "active")
     const symbols = r.universe.symbols.filter((p: any) => r.series[p.market + ":" + p.symbol]?.length).map((p: any) => p.symbol)
-    const series: Record<string, { time: number; value: number }[]> = {}
-    for (const s of symbols) series[s] = r.series["BCBA:" + s] ?? []
+    const candles = loadCandles()
+    const series: Record<string, { time: number; value: number; open: number; high: number; low: number; close: number }[]> = {}
+    for (const s of symbols) {
+      const ohlc = new Map((candles[s] ?? []).map((b) => [b.time, b]))
+      series[s] = (r.series["BCBA:" + s] ?? []).map((b: { time: number; value: number }) => {
+        const c = ohlc.get(b.time)
+        return { time: b.time, value: b.value, open: c?.open ?? b.value, high: c?.high ?? b.value, low: c?.low ?? b.value, close: b.value }
+      })
+    }
+    // Cierre de ayer (diario) para la variación del día.
+    const prevClose: Record<string, number> = {}
+    for (const s of symbols) prevClose[s] = loadDaily(s, series[s][0]?.time ?? Infinity).at(-1)?.close ?? series[s][0]?.value
     const times = [...new Set(Object.values(series).flat().map((b) => b.time))].sort((a, b) => a - b)
     const ok = (e: { strategyId: string; symbol: string }) => cells.some((c: any) => c.strategyId === e.strategyId && c.symbol === e.symbol)
     return {
-      symbols, series, times,
+      symbols, series, times, prevClose,
       strategies: [...new Set(cells.map((c: any) => c.strategyId as string))],
       gate: { fills: cells.flatMap((c: any) => c.fills) as Fill[], events: (r.events as Ev[]).filter(ok) },
       shadow: { fills: cells.flatMap((c: any) => c.shadow?.fills ?? []) as Fill[], events: (r.shadowEvents as Ev[]).filter(ok) },
@@ -88,7 +99,7 @@ export function createReplay(source = build) {
     const mode = gate ? data.gate : data.shadow
     for (const s of data.symbols) {
       const b = data.series[s].find((x) => x.time === t)
-      if (b) emit({ type: "bar", symbol: s, time: t, value: b.value, open: data.series[s][0].value })
+      if (b) emit({ type: "bar", symbol: s, time: t, value: b.value, o: b.open, h: b.high, l: b.low, c: b.close, prev: data.prevClose[s] })
     }
     for (const e of at(mode.events, t)) {
       if (e.type === "Costo") emit({ type: "gate_blocked", strategyId: e.strategyId, symbol: e.symbol, time: t, reason: e.reason })
@@ -187,7 +198,7 @@ export function createReplay(source = build) {
     emit({ type: "reset", ...info() })
   }
   function info() {
-    return { symbols: data.symbols, strategies: data.strategies, total: data.times.length, index: i, playing, speed, gate, agentsOn, callsUsed, maxCalls: MAX_CALLS }
+    return { symbols: data.symbols, sessionStart: data.times[0] ?? Infinity, prevClose: data.prevClose, strategies: data.strategies, total: data.times.length, index: i, playing, speed, gate, agentsOn, callsUsed, maxCalls: MAX_CALLS }
   }
   return {
     info,

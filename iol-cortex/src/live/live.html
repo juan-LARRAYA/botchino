@@ -17,6 +17,14 @@
   button.primary { background: var(--mint); color: #062018; border-color: var(--mint); font-weight: 600; }
   .sep { width: 1px; height: 20px; background: var(--line); }
   #progress { color: var(--soft); margin-left: auto; }
+  #onair { display: inline-flex; align-items: center; gap: 10px; font: 700 20px/1 var(--mono); letter-spacing: .02em; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); color: var(--soft); }
+  #onair i { width: 12px; height: 12px; border-radius: 50%; background: var(--faint); }
+  #onair.on { color: var(--red); border-color: #5a2524; background: #221213; }
+  #onair.on i { background: var(--red); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 #ff8b8799; } 50% { opacity: .45; box-shadow: 0 0 0 7px #ff8b8700; } }
+  .thinking .dots { color: var(--blue); animation: blink 1s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { #onair.on i, .thinking .dots { animation: none; } }
   #hint { color: var(--amber); font-size: 12px; }
   #cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; min-width: 0; }
@@ -37,7 +45,7 @@
   .tag.modelo { color: var(--blue); border-color: var(--blue); } .tag.reglas { color: var(--faint); }
   .msg.agent { background: #111b26; } .msg .prop { color: var(--amber); font-size: 12px; margin-top: 3px; }
   .msg.blocked { color: var(--faint); }
-  #filters button { padding: 1px 8px; font-size: 11px; }
+  #filters button, #range button { padding: 1px 8px; font-size: 11px; }
   footer { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
   footer .total { font-size: 18px; font-weight: 600; }
   footer span { color: var(--soft); }
@@ -52,6 +60,7 @@
 </head>
 <body>
 <header>
+  <span id="onair" role="status" aria-live="off"><i></i><span id="onairText">EN PAUSA</span></span>
   <button id="play" class="primary">▶</button>
   <span role="group" id="speeds"><button data-s="1" aria-pressed="true">×1</button> <button data-s="5">×5</button> <button data-s="20">×20</button></span>
   <button id="reset">↺</button>
@@ -65,7 +74,7 @@
 <section id="cards"></section>
 <main>
   <section class="panel">
-    <h2><span id="title">—</span><span style="text-transform:none">datos simulados · velas 1 min de hoy</span></h2>
+    <h2><span id="title">—</span><span id="range" style="text-transform:none"><button data-r="day" aria-pressed="true">Hoy · velas 1 min</button> <button data-r="hist">Histórico · 1 año diario</button></span></h2>
     <div id="chart"></div>
     <div id="legend"></div>
   </section>
@@ -103,29 +112,50 @@ const color = (s) => COLORS[s] || "#e0e0e0"
 const money = (x) => (x >= 0 ? "+" : "") + Number(x).toLocaleString("es-AR", { maximumFractionDigits: 0 })
 const hhmm = (t) => new Date(t * 1000).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" })
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
-let info = {}, sel = "GGAL", filter = "all"
+let info = {}, sel = "GGAL", filter = "all", range = new URLSearchParams(location.search).get("range") === "hist" ? "hist" : "day", hist = {}
 let series = {}, last = {}, markers = {}, positions = {}, pnl = { total: 0, byStrategy: {}, bySymbol: {} }
 
-const chart = LightweightCharts.createChart($("chart"), { autoSize: true, layout: { background: { color: "transparent" }, textColor: "#9aa9b9" }, grid: { vertLines: { color: "#1b242e" }, horzLines: { color: "#1b242e" } }, timeScale: { timeVisible: true, secondsVisible: false, tickMarkFormatter: hhmm }, localization: { timeFormatter: hhmm } })
-const line = chart.addSeries(LightweightCharts.LineSeries, { color: "#eef4fa", lineWidth: 2 })
+const chart = LightweightCharts.createChart($("chart"), { autoSize: true, layout: { background: { color: "transparent" }, textColor: "#9aa9b9" }, grid: { vertLines: { color: "#1b242e" }, horzLines: { color: "#1b242e" } }, timeScale: { timeVisible: true, secondsVisible: false, tickMarkFormatter: (t) => range === "hist" ? new Date(t * 1000).toLocaleDateString("es-AR", { day: "2-digit", month: "short", timeZone: "America/Argentina/Buenos_Aires" }) : hhmm(t) }, localization: { timeFormatter: (t) => range === "hist" ? new Date(t * 1000).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" }) : hhmm(t) } })
+const line = chart.addSeries(LightweightCharts.CandlestickSeries, { upColor: "#5fe0b5", downColor: "#ff8b87", borderVisible: false, wickUpColor: "#5fe0b5", wickDownColor: "#ff8b87" })
 const mk = LightweightCharts.createSeriesMarkers(line, [])
 
 function cards() {
   $("cards").innerHTML = (info.symbols || []).map((s) => {
-    const b = last[s], ch = b ? (b.value / b.open - 1) * 100 : 0
+    const b = last[s], prev = info.prevClose?.[s], ch = b && prev ? (b.value / prev - 1) * 100 : 0
     const qty = Object.entries(positions).filter(([k, v]) => k.endsWith("|" + s) && v.qty).map(([k, v]) => k.split("|")[0] + " " + v.qty)
     const p = pnl.bySymbol[s] ?? 0
     return `<div class="card" data-s="${s}" aria-selected="${s === sel}"><b>${s}</b><div class="px num">${b ? b.value.toLocaleString("es-AR", { maximumFractionDigits: 2 }) : "—"}</div>
-      <small class="num ${ch >= 0 ? "pos" : "neg"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</small>
+      <small class="num ${ch >= 0 ? "pos" : "neg"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}% vs ayer</small>
       <small>${qty.length ? "pos: " + esc(qty.join(", ")) : "sin posición"}</small><small class="num ${p >= 0 ? "pos" : "neg"}">P&L ${money(p)}</small></div>`
   }).join("")
 }
-function draw(fit) {
-  $("title").textContent = sel + " · precio y operaciones"
-  line.setData(series[sel] || [])
-  mk.setMarkers((markers[sel] || []).slice().sort((a, b) => a.time - b.time))
+// Vela diaria de hoy armada sólo con lo reproducido hasta ahora.
+function todayCandle(s) {
+  const bars = series[s] || []
+  if (!bars.length) return null
+  return { time: bars.at(-1).time, open: bars[0].open, high: Math.max(...bars.map((b) => b.high)), low: Math.min(...bars.map((b) => b.low)), close: bars.at(-1).close }
+}
+async function draw(fit) {
+  if (range === "hist") {
+    $("title").textContent = sel + " · diario 1 año + hoy en vivo"
+    hist[sel] ||= await fetch("/api/live/history?symbol=" + sel).then((r) => r.json()).catch(() => [])
+    const today = todayCandle(sel)
+    line.setData(today ? [...hist[sel], today] : hist[sel])
+    mk.setMarkers([])
+  } else {
+    $("title").textContent = sel + " · velas 1 min y operaciones"
+    line.setData(series[sel] || [])
+    mk.setMarkers((markers[sel] || []).slice().sort((a, b) => a.time - b.time))
+  }
   if (fit) chart.timeScale().fitContent()
 }
+$("range").onclick = (e) => {
+  if (!e.target.dataset.r) return
+  range = e.target.dataset.r
+  for (const b of $("range").children) b.setAttribute("aria-pressed", b.dataset.r === range)
+  draw(true)
+}
+for (const b of $("range").children) b.setAttribute("aria-pressed", b.dataset.r === range)
 function legend() {
   $("legend").innerHTML = (info.strategies || []).map((s) => `<span><i style="background:${color(s)}"></i>${esc(s)}</span>`).join("") + "<span>▲ compra · ▼ venta · ● señal bloqueada</span>"
 }
@@ -137,7 +167,7 @@ function footer() {
 function feed(kind, html) {
   const d = document.createElement("div")
   d.className = "msg " + kind
-  d.dataset.k = kind === "agent" ? "agent" : "trade"
+  d.dataset.k = kind.startsWith("agent") ? "agent" : "trade"
   d.hidden = filter !== "all" && filter !== d.dataset.k
   d.innerHTML = html
   $("feed").prepend(d)
@@ -150,6 +180,9 @@ function controls(i) {
   $("gate").setAttribute("aria-pressed", !!info.gate); $("gate").textContent = "Gate de costo: " + (info.gate ? "ON" : "OFF")
   $("agents").setAttribute("aria-pressed", !!info.agentsOn); $("agents").textContent = "Agentes reales: " + (info.agentsOn ? "ON" : "OFF")
   $("progress").textContent = (info.index ?? 0) + " / " + (info.total ?? 0) + " velas"
+  const t = info.index ? hhmm(Object.values(last).reduce((m, b) => Math.max(m, b?.time ?? 0), 0) || info.sessionStart) : "--:--"
+  $("onair").classList.toggle("on", !!info.playing)
+  $("onairText").textContent = (info.playing ? "EN VIVO" : info.index >= info.total && info.total ? "FIN" : "EN PAUSA") + " · vela " + (info.index ?? 0) + "/" + (info.total ?? 0) + " · " + t
   $("calls").textContent = "Llamadas a Claude: " + (info.callsUsed ?? 0) + " / " + (info.maxCalls ?? 6)
 }
 function clear() {
@@ -162,15 +195,15 @@ function on(e) {
     case "reset":
       clear()
       controls(e)
-      for (const [s, bars] of Object.entries(e.series || {})) { series[s] = bars.map((b) => ({ time: b.time, value: b.value })); if (bars.length) last[s] = { ...bars.at(-1), open: bars[0].value } }
+      for (const [s, bars] of Object.entries(e.series || {})) { series[s] = bars.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })); if (bars.length) last[s] = bars.at(-1) }
       if (!info.symbols.includes(sel)) sel = info.symbols[0]
       legend(); cards(); draw(true); footer()
       break
     case "control": controls(e); break
     case "bar":
-      (series[e.symbol] ||= []).push({ time: e.time, value: e.value })
+      (series[e.symbol] ||= []).push({ time: e.time, open: e.o, high: e.h, low: e.l, close: e.c })
       last[e.symbol] = e
-      if (e.symbol === sel) line.update({ time: e.time, value: e.value })
+      if (e.symbol === sel) line.update(range === "hist" ? todayCandle(sel) : series[sel].at(-1))
       break
     case "signal":
       if (e.symbol === sel) feed("trade", `<div class="meta"><span>${hhmm(e.time)}</span><span class="tag reglas">reglas</span><span>señal</span></div><span style="color:${color(e.strategyId)}">${esc(e.strategyId)}</span> · ${e.symbol}: ${esc(e.reason)}`)
@@ -189,10 +222,12 @@ function on(e) {
     case "position": positions[e.strategyId + "|" + e.symbol] = e; cards(); break
     case "pnl": pnl = e; footer(); cards(); controls({ index: e.index }); break
     case "agent_status":
-      feed("agent", `<div class="meta"><span>${hhmm(e.clock)}</span><span class="tag modelo">${esc(e.model)}</span><span>${esc(e.trigger)}</span></div><b>${esc(e.agent)}</b> está pensando… (llamada ${e.calls}/6)`)
+      feed("agent thinking", `<div class="meta"><span>${hhmm(e.clock)}</span><span class="tag modelo">${esc(e.model)}</span><span>${esc(e.trigger)}</span></div><b>${esc(e.agent)}</b> <span class="dots">pensando…</span> esperando a Claude (llamada ${e.calls}/6)`)
+      $("feed").firstChild.dataset.agent = e.agent
       controls({ callsUsed: e.calls })
       break
     case "agent_message": {
+      for (const m of [...$("feed").querySelectorAll(".thinking")]) if (m.dataset.agent === e.agent) m.remove()
       const who = e.model ? e.agent + " · " + (e.model.includes("opus") ? "Opus" : "Sonnet") : e.agent
       feed("agent", `<div class="meta"><span>${hhmm(e.clock)}</span><span class="tag ${e.source}">${e.source === "modelo" ? esc(e.model) : "reglas"}</span><span>${esc(e.trigger)}${e.ms ? " · " + (e.ms / 1000).toFixed(1) + " s" : ""}</span></div><b>${esc(who)}:</b> ${esc(e.text)}${e.proposal ? `<div class="prop">Propuesta (no aplicada): ${esc(e.proposal)}</div>` : ""}`)
       if (e.calls) controls({ callsUsed: e.calls })
@@ -201,7 +236,18 @@ function on(e) {
     case "end": controls({ playing: false }); feed("agent", `<div class="meta"><span>${hhmm(e.clock)}</span></div>Fin de la reproducción. P&L ${money(pnl.total)} ARS.`); break
   }
 }
-new EventSource("/api/live/stream").onmessage = (m) => on(JSON.parse(m.data))
+// Al abrir la pestaña: arranca solo a ×5 (si no está corriendo ni terminó).
+let auto = true
+window.autoplay = async () => {
+  if (info.playing || (info.total && info.index >= info.total)) return
+  if (info.speed !== 5) await control("speed", 5)
+  await control("play")
+}
+new EventSource("/api/live/stream").onmessage = (m) => {
+  const e = JSON.parse(m.data)
+  on(e)
+  if (e.type === "hello" && auto) { auto = false; window.autoplay() }
+}
 
 const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json())
 const control = (action, value) => post("/api/live/control", { action, value }).then(controls)

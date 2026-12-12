@@ -773,6 +773,7 @@ const TABS = ["vivo", "operacion", "universo", "estrategias", "improve", "agente
 function showTab(next, push) {
   tab = TABS.includes(next) ? next : "vivo"
   if (tab === "vivo" && !$("live").src) $("live").src = "/live.html"
+  else if (tab === "vivo") try { $("live").contentWindow.autoplay?.() } catch {}
   for (const a of $("tabs").children) a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false")
   for (const el of document.querySelectorAll("[data-pane]")) el.classList.toggle("on", el.dataset.pane === tab)
   document.body.className = document.body.className.replace(/\bt-\S+/g, "").trim() + " t-" + tab
@@ -1024,3 +1025,34 @@ if (runParam)
   fetch("/api/improve/" + encodeURIComponent(runParam))
     .then((r) => (r.ok ? r.json() : null))
     .then((run) => run && showImprove(run, run.steer))
+
+
+// ── Limpiar para demo: archiva ruido (no aprendizaje) en out/archive/<ts>/ ──
+{
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
+  const post = (q) => fetch("/api/reset" + q, { method: "POST" }).then((r) => r.json())
+  $("resetBtn").onclick = async () => {
+    $("resetBody").textContent = "Calculando…"
+    $("resetGo").disabled = true
+    $("resetDlg").showModal()
+    try {
+      const r = await post("?dryRun=1")
+      $("resetDest").textContent = r.archive + "/"
+      $("resetBody").innerHTML =
+        `<h4>Se archiva (${r.moved.length})</h4><ul>${r.moved.map((m) => `<li><code>${esc(m.path)}</code>${m.kind === "dir" ? " (carpeta)" : ""}</li>`).join("") || "<li>Nada en disco para archivar.</li>"}</ul>` +
+        `<h4>Se limpia en memoria</h4><ul>${r.memory.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` +
+        `<h4>Se conserva (aprendizaje, no ruido)</h4><ul>${r.kept.map((m) => `<li><code>${esc(m)}</code></li>`).join("")}</ul>`
+      $("resetGo").disabled = false
+    } catch {
+      $("resetBody").textContent = "No se pudo consultar /api/reset."
+    }
+  }
+  $("resetCancel").onclick = () => $("resetDlg").close()
+  $("resetGo").onclick = async () => {
+    $("resetGo").disabled = true
+    const r = await post("").catch(() => null)
+    $("resetDlg").close()
+    $("updated").textContent = r ? "Limpio · " + r.moved.length + " rutas → " + r.archive : "Falló la limpieza"
+    for (const id of ["live", "office"]) if ($(id).src) $(id).src = $(id).src
+  }
+}

@@ -6,7 +6,7 @@ const COLORS = { orquestador: "#5fe0b5", analista: "#f3c26b", riesgo: "#ff8b87",
 const CHANNELS = ["todos", "trading", "quant", "risk", "retrospectives", "system"]
 const SUGGEST = ["revertí ggal-v2", "abrí una retro", "retro sobre GGAL", "@risk ¿cuánta exposición tenemos?", "@quant top del scanner", "@trading ¿qué está activo?", "cambiá Ruptura window a 8 porque filtra falsas rupturas"]
 
-const ui = { tab: "feed", strategy: "todas", cfgAgent: null, channel: "todos", team: "todas", agent: null, seen: new Set(), first: true, data: null }
+const ui = { run: "corrida", tab: "feed", strategy: "todas", cfgAgent: null, channel: "todos", team: "todas", agent: null, seen: new Set(), first: true, data: null }
 
 function initials(name) { return name.replace(/[^\p{L} ]/gu, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "·" }
 function agentName(id) { if (!ui.data) return id; if (id === "orquestador") return ui.data.orchestrator.name; for (const t of ui.data.teams) for (const a of t.agents) if (a.id === id) return a.name; return id }
@@ -51,12 +51,13 @@ function msgHtml(m) {
 
 function renderFeed(d) {
   const list = d.feed.filter(m =>
+    (ui.run === "todo" || !d.runStartedAt || m.at >= d.runStartedAt) &&
     (ui.channel === "todos" || m.channel === ui.channel) &&
     (ui.team === "todas" || teamOf(m.agent) === ui.team) &&
     (!ui.agent || m.agent === ui.agent))
   const el = $("#feed")
   const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60
-  el.innerHTML = list.length ? list.map(msgHtml).join("") : `<li class="empty">Sin mensajes para este filtro.</li>`
+  el.innerHTML = list.length ? list.map(msgHtml).join("") : `<li class="empty">${ui.run === "corrida" ? "Sin mensajes en esta corrida todavía. «Todo» muestra el historial." : "Sin mensajes para este filtro."}</li>`
   if (atBottom || ui.first) el.scrollTop = el.scrollHeight
 }
 
@@ -94,7 +95,7 @@ $("#channels").innerHTML = CHANNELS.map(c => `<button class="chip" role="tab" da
 $("#channels").addEventListener("click", e => {
   const b = e.target.closest("[data-ch]"); if (!b) return
   ui.channel = b.dataset.ch
-  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-selected", c === b))
+  document.querySelectorAll("#channels .chip").forEach(c => c.setAttribute("aria-selected", c === b))
   renderFeed(ui.data)
 })
 $("#team-filter").addEventListener("change", e => { ui.team = e.target.value; renderFeed(ui.data) })
@@ -143,6 +144,12 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   $("#feed").hidden = ui.tab !== "feed"; $("#feed-filters").hidden = ui.tab !== "feed"
   $("#sessions").hidden = ui.tab !== "sessions"; $("#session-filters").hidden = ui.tab !== "sessions"
 }))
+$("#run-filter").addEventListener("click", e => {
+  const b = e.target.closest("[data-run]"); if (!b) return
+  ui.run = b.dataset.run
+  $("#run-filter").querySelectorAll("[data-run]").forEach(x => x.setAttribute("aria-pressed", x === b))
+  if (ui.data) renderFeed(ui.data)
+})
 $("#strategy-filter").addEventListener("change", e => { ui.strategy = e.target.value; renderSessions(ui.data) })
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-session]"); if (!b) return

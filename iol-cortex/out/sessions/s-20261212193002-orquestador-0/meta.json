@@ -1,0 +1,12 @@
+{
+  "id": "s-20261212193002-orquestador-0",
+  "agent": "orquestador",
+  "agentName": "Account Manager",
+  "trigger": "asistente: operar YPFD",
+  "startedAt": "2026-12-12T19:30:02.976Z",
+  "provider": "none",
+  "model": null,
+  "strategies": [],
+  "proposals": [],
+  "reads": []
+}
