@@ -177,7 +177,7 @@ async function confirmar(tel) {
 
 export { buscarSimbolo, leerCantidad, saldo, cartera, precio };
 
-export async function responder(tel, texto) {
+export async function responder(tel, texto, derivarAlAgente) {
   const t = normalizar(texto);
   const palabras = texto.trim().split(/\s+/);
   try {
@@ -187,6 +187,8 @@ export async function responder(tel, texto) {
     const sinPermiso = (q) => `Eso está apagado en tu panel de permisos (${q}).`;
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero|cartera|activos|tenencias|posiciones|que tengo)/.test(t) && !(await permitido("ver_cartera"))) return sinPermiso("ver tu cartera");
     if (/^(compr|quiero comprar|vend|quiero vender)/.test(t) && !(await permitido("proponer_ordenes"))) return sinPermiso("proponer compras y ventas");
+    if (derivarAlAgente && !/^(compr|quiero comprar|vend|quiero vender|ayuda|menu)/.test(t)
+      && await derivarAlAgente()) return null;
     if (/^(hola|buenas|ayuda|menu|que podes hacer|\?)/.test(t) || !t) return AYUDA;
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero)/.test(t)) return await saldo();
     if (/(cartera|activos|tenencias|posiciones|que tengo)/.test(t)) return await cartera();

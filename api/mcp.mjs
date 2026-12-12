@@ -6,6 +6,8 @@ import { enviar, canon } from "../bot/whatsapp.mjs";
 import { sql, preparar, permitido, evento } from "../bot/db.mjs";
 import { carteraResumida } from "./datos.mjs";
 
+import { autorizado, conversar, privadas } from "../bot/agente.mjs";
+
 const dueno = () => process.env.WA_TO;
 const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -53,7 +55,7 @@ async function llamar(nombre, args = {}) {
   }
 }
 
-async function atender(m) {
+async function atender(m, privado) {
   const res = (result) => ({ jsonrpc: "2.0", id: m.id, result });
   if (m.method === "initialize") {
     return res({
@@ -64,10 +66,13 @@ async function atender(m) {
     });
   }
   if (m.method === "ping") return res({});
-  if (m.method === "tools/list") return res({ tools: HERRAMIENTAS.map(({ permiso, ...t }) => t) });
+  if (m.method === "tools/list") return res({ tools: [...HERRAMIENTAS, ...(privado ? privadas : [])].map(({ permiso, ...t }) => t) });
   if (m.method === "tools/call") {
     try {
-      const texto = await llamar(m.params?.name, m.params?.arguments);
+      const { name, arguments: args } = m.params || {};
+      const texto = privado && privadas.some(h => h.name === name)
+        ? JSON.stringify(await conversar(name, args, canon(dueno() || ""), texto => enviar(dueno(), texto)))
+        : await llamar(name, args);
       return res({ content: [{ type: "text", text: texto }] });
     } catch (e) {
       return res({ content: [{ type: "text", text: `Error: ${e.message}` }], isError: true });
@@ -80,8 +85,9 @@ async function atender(m) {
 export async function POST(request) {
   let cuerpo;
   try { cuerpo = await request.json(); } catch { return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "JSON inválido" } }, { status: 400 }); }
+  const privado = autorizado(request);
   const lote = Array.isArray(cuerpo);
-  const salidas = (await Promise.all((lote ? cuerpo : [cuerpo]).map(atender))).filter(Boolean);
+  const salidas = (await Promise.all((lote ? cuerpo : [cuerpo]).map(m => atender(m, privado)))).filter(Boolean);
   if (!salidas.length) return new Response(null, { status: 202 });
   return Response.json(lote ? salidas : salidas[0]);
 }

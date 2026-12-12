@@ -12,6 +12,6 @@ export async function POST(request) {
   let cuerpo;
   try { cuerpo = JSON.parse(crudo.toString("utf8")); } catch { return new Response("ok"); }
   // contestamos antes de devolver el 200: en serverless lo que queda después puede no ejecutarse
-  await procesar(cuerpo, (r) => console.log(JSON.stringify(r))).catch((e) => console.error("webhook:", e.message));
+  await procesar(cuerpo, ({ dir, estado, error }) => console.log("WhatsApp", dir ?? estado, error ?? "")).catch((e) => console.error("webhook:", e.message));
   return new Response("ok");
 }

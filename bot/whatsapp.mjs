@@ -2,6 +2,8 @@
 // Lo usan el server local (bot/server.mjs) y la función de Vercel (api/whatsapp.mjs).
 import crypto from "node:crypto";
 import "./iol.mjs"; // carga el .env en local
+import { derivar } from "./agente.mjs";
+import { permitido as permisoPanel } from "./db.mjs";
 import { responder } from "./cerebro.mjs";
 import { sql, preparar, evento } from "./db.mjs";
 
@@ -82,6 +84,9 @@ const vistos = new Set(); // Meta reintenta el mismo mensaje si tardamos: no ope
 export async function procesar(cuerpo, anotar = () => {}) {
   for (const entrada of cuerpo.entry ?? []) {
     for (const cambio of entrada.changes ?? []) {
+      for (const estado of cambio.value?.statuses ?? []) {
+        anotar({ estado: estado.status, error: estado.errors?.[0]?.code });
+      }
       for (const m of cambio.value?.messages ?? []) {
         if (vistos.has(m.id)) continue;
         vistos.add(m.id);
@@ -92,10 +97,17 @@ export async function procesar(cuerpo, anotar = () => {}) {
         let resp;
         if (!(await permitido(de))) resp = "Este número no está habilitado para operar con botchino. Pedile acceso al dueño de la cuenta.";
         else if (!texto) resp = "Por ahora entiendo solo texto. Escribí *ayuda*.";
-        else resp = await responder(canon(de), texto);
+        else resp = await responder(canon(de), texto, async () => {
+          if (!process.env.AGENTE_TOKEN || canon(de) !== canon(process.env.WA_TO) || !await permisoPanel("mandar_whatsapp")) return false;
+          return derivar(canon(de), m.id, texto).catch(() => {
+            console.error("Agente sin conexi?n, responde el bot");
+            return false;
+          });
+        });
+        if (resp === null) continue;
         anotar({ de: canon(de), dir: "sale", texto: resp });
         await evento(canon(de), "sale", resp);
-        await enviar(destino(de), resp);
+        if (!await enviar(destino(de), resp)) anotar({ estado: "rechazado" });
       }
     }
   }
