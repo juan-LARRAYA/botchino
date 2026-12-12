@@ -31,15 +31,40 @@ export function firmaValida(crudo, firma) {
   return esperada.length === recibida.length && crypto.timingSafeEqual(esperada, recibida);
 }
 
+// Argentina: según cómo se cargó el número en Meta, acepta 549 + área + número, 54 + área + número
+// o 54 + área + 15 + número. Probamos en ese orden y recordamos el que anduvo.
+const formaQueAnda = new Map();
+function formasArgentinas(n) {
+  const d = String(n).replace(/\D/g, "");
+  if (!d.startsWith("54")) return [d];
+  const local = d.replace(/^549?/, ""); // área + número, 10 dígitos
+  const out = ["549" + local, "54" + local];
+  for (const largoArea of [2, 3, 4]) out.push("54" + local.slice(0, largoArea) + "15" + local.slice(largoArea));
+  return [...new Set([d, ...out])];
+}
+
 export async function enviar(a, texto) {
+  const clave = canon(a);
+  const formas = formaQueAnda.has(clave) ? [formaQueAnda.get(clave)] : formasArgentinas(a);
+  for (const forma of formas) {
+    const r = await enviarA(forma, texto);
+    if (r === true) { formaQueAnda.set(clave, forma); return true; }
+    if (r !== 131030) return false; // otro error: no tiene sentido probar otras formas
+  }
+  return false;
+}
+
+async function enviarA(a, texto) {
   const w = WA();
   const r = await fetch(`https://graph.facebook.com/${w.version}/${w.phoneId}/messages`, {
     method: "POST",
     headers: { Authorization: `Bearer ${w.token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ messaging_product: "whatsapp", to: a, type: "text", text: { body: texto, preview_url: false } }),
   });
-  if (!r.ok) console.error("WhatsApp envío", r.status, (await r.text()).slice(0, 300));
-  return r.ok;
+  if (r.ok) return true;
+  const j = await r.json().catch(() => ({}));
+  console.error("WhatsApp envío", r.status, j.error?.code, (j.error?.message ?? "").slice(0, 120));
+  return j.error?.code ?? false;
 }
 
 const vistos = new Set(); // Meta reintenta el mismo mensaje si tardamos: no operar dos veces
