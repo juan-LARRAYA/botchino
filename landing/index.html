@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>botchino · Invertí desde WhatsApp</title>
+<meta name="description" content="Comprá y vendé acciones de tu cuenta de IOL escribiendo por WhatsApp. Hecho en la HackaIOL, 12 de diciembre de 2026." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='black'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='18' fill='white' text-anchor='middle'>b</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* negro puro, blanco y grises, líneas de 1px; un solo acento (verde WhatsApp) y solo en la acción principal */
+  :root { --fg:#ededed; --mut:#8f8f8f; --dim:#666; --line:#333; --hair:#1f1f1f; --wa:#25d366; --rojo:#ff4d4f; }
+  * { box-sizing:border-box; }
+  html { color-scheme:dark; background:#000; scroll-behavior:smooth; }
+  body { margin:0; background:#000; color:var(--fg); font:15px/1.6 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  ::selection { background:#ededed; color:#000; }
+  a { color:inherit; }
+  .num, code { font-family:"Geist Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums; }
+  .col { max-width:600px; margin:0 auto; padding:0 24px; }
+
+  nav { display:flex; justify-content:space-between; align-items:center; height:64px; }
+  nav b { font-weight:600; letter-spacing:-.01em; }
+  nav a { color:var(--mut); text-decoration:none; font-size:14px; margin-left:20px; } nav a:hover { color:var(--fg); }
+
+  /* cinta con precios reales del simulador de IOL */
+  .cinta { border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); overflow:hidden; height:36px; mask-image:linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .pista { display:flex; gap:40px; white-space:nowrap; height:36px; align-items:center; width:max-content; animation:cinta 90s linear infinite; font-size:12px; color:var(--dim); }
+  .pista b { color:var(--mut); font-weight:500; margin-right:6px; }
+  @keyframes cinta { to { transform:translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .pista { animation:none; } }
+
+  header.hero { padding:96px 0 40px; }
+  h1 { font-size:52px; line-height:1.03; letter-spacing:-.04em; font-weight:600; margin:0 0 22px; }
+  .lead { color:var(--mut); font-size:18px; margin:0 0 36px; max-width:520px; }
+  .cta { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .btn { display:inline-block; font:500 15px "Geist", sans-serif; text-decoration:none; border-radius:6px; padding:10px 18px; border:1px solid var(--line); color:var(--fg); }
+  .btn:hover { border-color:var(--fg); }
+  .btn.wa { background:var(--wa); border-color:var(--wa); color:#000; }
+  .btn.wa:hover { filter:brightness(1.08); }
+  .nota { color:var(--dim); font-size:13px; }
+
+  /* chat */
+  .chat { margin:56px 0 0; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .chat .cab { display:flex; gap:12px; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .chat .av { width:32px; height:32px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-weight:600; }
+  .chat .cab small { display:block; color:var(--dim); font-size:12px; line-height:1.2; }
+  .chat .cab .vivo { margin-left:auto; font-size:11px; color:var(--dim); display:flex; gap:6px; align-items:center; }
+  .chat .cab .vivo i { width:6px; height:6px; border-radius:50%; background:var(--wa); display:inline-block; }
+  .msgs { padding:18px; display:flex; flex-direction:column; gap:8px; min-height:280px; }
+  .m { max-width:82%; border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:14px; white-space:pre-line; opacity:0; transform:translateY(4px); animation:llega .36s cubic-bezier(.2,.8,.2,1) forwards; }
+  .m.yo { align-self:flex-end; background:#ededed; color:#000; border-color:#ededed; }
+  .m .h { font-family:"Geist Mono", monospace; font-size:10px; color:var(--dim); margin-left:10px; }
+  .m.yo .h { color:#555; }
+  .m pre { font:12px/1.5 "Geist Mono", monospace; margin:6px 0 0; }
+  .up { color:var(--wa); } .down { color:var(--rojo); }
+  @keyframes llega { to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .m { animation:none; opacity:1; transform:none; } }
+
+  section { padding:72px 0 0; }
+  section > .col > h2 { font-size:24px; letter-spacing:-.025em; font-weight:600; margin:0 0 32px; padding-top:56px; border-top:1px solid var(--line); }
+  ol.pasos { list-style:none; padding:0; margin:0; counter-reset:p; }
+  ol.pasos li { counter-increment:p; position:relative; padding:0 0 40px 62px; }
+  ol.pasos li::before { content:counter(p); position:absolute; left:0; top:-4px; width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:#000; display:grid; place-items:center; font-size:16px; z-index:1; }
+  ol.pasos li:not(:last-child)::after { content:""; position:absolute; left:20.5px; top:38px; bottom:0; width:1px; background:var(--line); }
+  h3 { font-size:17px; letter-spacing:-.01em; font-weight:600; margin:0 0 4px; }
+  p { margin:0 0 10px; color:var(--mut); }
+
+  .cmds { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .cmds div { padding:16px 18px; border-bottom:1px solid var(--line); }
+  .cmds div:nth-child(odd) { border-right:1px solid var(--line); }
+  .cmds div:nth-last-child(-n+2) { border-bottom:0; }
+  .cmds code { color:var(--fg); font-size:13px; }
+  .cmds p { font-size:13px; margin:4px 0 0; }
+
+  .cuenta { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); border-radius:10px; }
+  .cuenta div { padding:16px 18px; } .cuenta div + div { border-left:1px solid var(--line); }
+  .cuenta small { color:var(--dim); font-size:12px; display:block; }
+  .cuenta b { font:500 18px "Geist Mono", monospace; }
+  .links { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+
+  .seg h3 { font-size:22px; letter-spacing:-.02em; margin-bottom:8px; }
+  .seg > div { margin-bottom:36px; }
+
+  footer { margin-top:80px; border-top:1px solid var(--line); }
+  footer .col { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:24px; font-size:13px; color:var(--dim); }
+  footer b { color:var(--fg); font-weight:500; }
+  @media (max-width:560px) { h1 { font-size:38px; } .cmds { grid-template-columns:1fr; } .cmds div:nth-child(odd) { border-right:0; } .cmds div:nth-last-child(2) { border-bottom:1px solid var(--line); } .cuenta { grid-template-columns:1fr; } .cuenta div + div { border-left:0; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div class="col"><nav><b>botchino</b><span><a href="#como">Cómo funciona</a><a id="lnkMercado" href="#">Mercado en vivo</a></span></nav></div>
+<div class="cinta"><div class="pista num" id="pista"></div></div>
+
+<header class="hero col">
+  <h1>Comprá y vendé acciones por WhatsApp</h1>
+  <p class="lead">Escribile a botchino como le escribís a un amigo. Te dice cuánta plata tenés, cómo está el mercado y, si querés operar, te muestra el costo y espera tu SI.</p>
+  <div class="cta">
+    <a class="btn wa" id="lnkWa" href="https://wa.me/15551815844?text=hola" target="_blank" rel="noopener">Escribile por WhatsApp</a>
+    <span class="nota">Conectado a la API de IOL. Nada se opera sin tu SI.</span>
+  </div>
+
+  <div class="chat" aria-label="Conversación de ejemplo con datos en vivo">
+    <div class="cab"><span class="av">b</span><span><b>botchino</b><small>WhatsApp</small></span><span class="vivo" id="vivo"><i></i>ejemplo con precios de ahora</span></div>
+    <div class="msgs" id="msgs"></div>
+  </div>
+</header>
+
+<section id="como"><div class="col">
+  <h2>Cómo funciona</h2>
+  <ol class="pasos">
+    <li><h3>Habilitamos tu número</h3><p>Solo los números habilitados pueden hablar con la cuenta. Un desconocido no puede ver ni tocar nada.</p></li>
+    <li><h3>Preguntale lo que quieras</h3><p>“¿Cuánta plata tengo?”, “¿a cuánto está Galicia?”, “mostrame la caja de puntas de MELI”. Te contesta con datos de IOL en el momento.</p></li>
+    <li><h3>Pedile que opere</h3><p>“Comprá 10 GGAL” o “comprá $100.000 de MELI”. Busca la mejor punta, calcula la comisión y te arma la propuesta.</p></li>
+    <li><h3>Confirmás con un SI</h3><p>Si respondés SI en menos de 2 minutos, manda la orden a IOL. Si no contestás o decís NO, no pasa nada.</p></li>
+  </ol>
+</div></section>
+
+<section><div class="col">
+  <h2>Qué le podés escribir</h2>
+  <div class="cmds">
+    <div><code>saldo</code><p>Pesos y dólares disponibles, y el total con lo invertido.</p></div>
+    <div><code>cartera</code><p>Cada papel que tenés y cuánto ganás o perdés.</p></div>
+    <div><code>GGAL</code><p>Precio, variación del día, máximo y mínimo.</p></div>
+    <div><code>puntas MELI</code><p>Las 5 mejores puntas de compra y de venta.</p></div>
+    <div><code>caídas</code><p>Lo que más bajó en la última media hora, para comprar barato.</p></div>
+    <div><code>comprar 10 GGAL</code><p>También <code>vender 5 GGAL</code> o <code>comprar $100.000 de MELI</code>.</p></div>
+  </div>
+</div></section>
+
+<section><div class="col">
+  <h2>La cuenta del equipo, ahora</h2>
+  <p>Esta es la cuenta de BotChino en el simulador de IOL de la HackaIOL. Los números se leen en vivo.</p>
+  <div class="cuenta" id="cuenta">
+    <div><small>Pesos</small><b id="cPesos">—</b></div>
+    <div><small>Dólares</small><b id="cUsd">—</b></div>
+    <div><small>Papeles</small><b id="cPos">—</b></div>
+  </div>
+  <div class="links"><a class="btn" id="lnkVisor" href="#">Ver el mercado</a><a class="btn" id="lnkActivos" href="#">Ver los activos</a></div>
+</div></section>
+
+<section class="seg"><div class="col">
+  <h2>Seguridad</h2>
+  <div><h3>Nada se ejecuta sin tu SI.</h3><p>Cada compra o venta llega como propuesta, con precio, comisión y total. La propuesta vence a los 2 minutos para que el precio no cambie a tus espaldas.</p></div>
+  <div><h3>Solo números habilitados.</h3><p>El bot verifica la firma de cada mensaje de WhatsApp y atiende solo a los números autorizados de la cuenta.</p></div>
+  <div><h3>Tu contraseña no viaja por el chat.</h3><p>La conexión con IOL vive en el servidor. Por WhatsApp solo pasan tus preguntas y las respuestas.</p></div>
+</div></section>
+
+<footer><div class="col"><span><b>botchino</b> · equipo BotChino · HackaIOL, 12 de diciembre de 2026</span><span>No somos asesores financieros. Las decisiones son tuyas.</span></div></footer>
+
+<script>
+// El servidor del equipo (visor + bot) expone el mercado y la cuenta del simulador de IOL.
+const SERVIDOR = "https://catalina0605.halosaur-salmon.ts.net";
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (n) => (n > 0 ? "+" : "") + fmt(n) + "%";
+const hora = (() => { let t = new Date(); return () => { t = new Date(t.getTime() + 20000); return t.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }); }; })();
+$("lnkMercado").href = $("lnkVisor").href = SERVIDOR + "/";
+$("lnkActivos").href = SERVIDOR + "/?vista=activos";
+
+function msg(texto, yo, demora) {
+  setTimeout(() => {
+    const d = document.createElement("div");
+    d.className = "m" + (yo ? " yo" : "");
+    d.innerHTML = texto + `<span class="h">${hora()}</span>`;
+    $("msgs").appendChild(d);
+  }, demora);
+}
+
+(async () => {
+  let uni = [], cta = null;
+  try { [uni, cta] = await Promise.all([fetch(SERVIDOR + "/api/universo").then((r) => r.json()), fetch(SERVIDOR + "/api/cuenta").then((r) => r.json())]); } catch {}
+  // cinta: los papeles más operados, con su variación del día
+  const op = uni.filter((i) => i.ult?.last && i.ult?.vol).sort((a, b) => b.ult.vol - a.ult.vol).slice(0, 18);
+  if (op.length) {
+    const html = op.map((i) => `<span><b>${i.s}</b>${fmt(i.ult.last)} <span class="${i.ult.chg >= 0 ? "up" : "down"}">${pct(i.ult.chg)}</span></span>`).join("");
+    $("pista").innerHTML = html + html;
+  }
+  if (cta?.resumen) {
+    $("cPesos").textContent = "$ " + fmt(cta.resumen.ARS.total, 0);
+    $("cUsd").textContent = "US$ " + fmt(cta.resumen.USD.total);
+    $("cPos").textContent = String(cta.posiciones?.positions?.length ?? 0);
+  }
+  // conversación de ejemplo armada con los datos reales de este momento
+  const g = uni.find((i) => i.s === "GGAL");
+  if (!cta?.resumen || !g?.ult) {
+    $("vivo").innerHTML = "sin conexión con el servidor";
+    msg("Hola, soy botchino. Escribime <b>saldo</b>, <b>cartera</b>, <b>GGAL</b> o <b>comprar 10 GGAL</b>.", false, 200);
+    return;
+  }
+  const ask = g.ult.asks?.[0]?.p ?? g.ult.last;
+  const imp = ask * 10, com = imp * 0.005;
+  msg("¿cuánta plata tengo?", true, 300);
+  msg(`<b>Tu plata</b>\nPesos: $ ${fmt(cta.resumen.ARS.total, 0)}\nDólares: US$ ${fmt(cta.resumen.USD.total)}`, false, 1100);
+  msg("¿a cuánto está galicia?", true, 2100);
+  msg(`<b>GGAL</b> · Grupo Financiero Galicia\n$ ${fmt(g.ult.last)} <span class="${g.ult.chg >= 0 ? "up" : "down"}">(${pct(g.ult.chg)} hoy)</span>`, false, 2900);
+  msg("comprá 10 GGAL", true, 3900);
+  msg(`<b>Comprar 10 GGAL</b>\nPrecio: $ ${fmt(ask)}\nComisión: $ ${fmt(com)}\n<b>Total: $ ${fmt(imp + com)}</b>\n\nRespondé SI para confirmar.`, false, 4700);
+  msg("SI", true, 5700);
+  msg("✅ Listo. Mandé la orden a IOL.", false, 6400);
+})();
+</script>
+</body>
+</html>
