@@ -1,0 +1,19 @@
+apiVersion: 1
+
+# Fuente InfluxDB v2 con Flux. El uid "hackaiol-influx" es el que usan los
+# tableros de grafana/dashboards; conservarlo para no editar los paneles.
+datasources:
+  - name: InfluxDB HackaIOL
+    type: influxdb
+    uid: hackaiol-influx
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: true
+    jsonData:
+      version: Flux
+      organization: ${INFLUX_ORG}
+      defaultBucket: ${INFLUX_BUCKET}
+      timeInterval: 5s
+    secureJsonData:
+      token: ${INFLUX_TOKEN}
+    editable: true

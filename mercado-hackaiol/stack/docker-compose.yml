@@ -1,0 +1,87 @@
+# Stack local del monitor HackaIOL. Replica la arquitectura de la granja:
+# el gateway (gateway_mcp.py, en la Mac) consulta el MCP de IOL y publica una
+# emisión MQTT por instrumento. Node-RED la recibe y la escribe en InfluxDB.
+# Grafana lee InfluxDB. Todos los puertos quedan atados a 127.0.0.1.
+name: hackaiol
+
+services:
+  # 1. EL MENSAJERO (MQTT)
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: hackaiol_mosquitto
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  # 2. EL CEREBRO (Node-RED)
+  nodered:
+    image: nodered/node-red:latest
+    container_name: hackaiol_nodered
+    restart: unless-stopped
+    environment:
+      - TZ=America/Argentina/Buenos_Aires
+      - HACKAIOL_DIR=/hackaiol
+      - INFLUX_URL=http://influxdb:8086
+      - INFLUX_ORG=${INFLUX_ORG}
+      - INFLUX_BUCKET=${INFLUX_BUCKET}
+      - INFLUX_TOKEN=${INFLUX_TOKEN}
+    ports:
+      - "127.0.0.1:1880:1880"
+    volumes:
+      - ./nodered:/data
+      - ..:/hackaiol:ro
+    depends_on:
+      - mosquitto
+      - influxdb
+
+  # 3. LA BÓVEDA DE DATOS (InfluxDB v2)
+  influxdb:
+    image: influxdb:2.7
+    container_name: hackaiol_influxdb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8086:8086"
+    volumes:
+      - influxdb:/var/lib/influxdb2
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUX_USER}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUX_PASSWORD}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUX_ORG}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUX_BUCKET}
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUX_TOKEN}
+
+  # 4. EL VISUALIZADOR (Grafana)
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: hackaiol_grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - TZ=America/Argentina/Buenos_Aires
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_DASHBOARDS_MIN_REFRESH_INTERVAL=5s
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/dashboards/mercado-en-vivo.json
+      - GF_DATE_FORMATS_DEFAULT_TIMEZONE=America/Argentina/Buenos_Aires
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+      - INFLUX_ORG=${INFLUX_ORG}
+      - INFLUX_BUCKET=${INFLUX_BUCKET}
+      - INFLUX_TOKEN=${INFLUX_TOKEN}
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    depends_on:
+      - influxdb
+
+volumes:
+  influxdb:
+  grafana:

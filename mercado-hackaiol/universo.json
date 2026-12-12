@@ -1,0 +1,284 @@
+{
+  "fecha": "2026-12-12",
+  "desde": "12:30:00",
+  "hasta": "17:00:00",
+  "zona": "America/Argentina/Buenos_Aires",
+  "alertas": {"ventana_min": 5, "min_pares": 5, "z_min": 3.5, "diferencia_min_pp": 0.5},
+  "candidatos": [
+    {"market": "NASDAQ", "symbol": "AMD"},
+    {"market": "NASDAQ", "symbol": "PEP"},
+    {"market": "NASDAQ", "symbol": "ADI"},
+    {"market": "AMEX", "symbol": "UUUU"},
+    {"market": "AMEX", "symbol": "BTG"},
+    {"market": "AMEX", "symbol": "NGD"},
+    {"market": "AMEX", "symbol": "SVM"},
+    {"market": "AMEX", "symbol": "USAS"}
+  ],
+  "altas_confirmadas": [],
+  "instrumentos": [
+    {
+      "market": "AMEX",
+      "symbol": "UEC"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "AGRO"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "ALUA"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "BBAR"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "BHIP"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "BMA"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "BYMA"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "CELU"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "CEPU"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "COME"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "CRES"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "EDN"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "GGAL"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "IRSA"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "LOMA"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "METR"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "MIRG"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "MOLI"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "PAMP"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "SUPV"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "TECO2"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "TGNO4"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "TGSU2"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "TRAN"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "TXAR"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "VALO"
+    },
+    {
+      "market": "BCBA",
+      "symbol": "YPFD"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "AAPL"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "ADBE"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "AMAT"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "AMZN"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "AVGO"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "COST"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "CSCO"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "GOOGL"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "INTC"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "LRCX"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "META"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "MSFT"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "MU"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "NFLX"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "NVDA"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "QCOM"
+    },
+    {
+      "market": "NASDAQ",
+      "symbol": "TSLA"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "BA"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "BAC"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "C"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "CAT"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "CVX"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "DIS"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "HD"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "IBM"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "JPM"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "KO"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "MCD"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "MRK"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "NKE"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "PFE"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "PG"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "T"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "UNH"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "V"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "VZ"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "WFC"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "WMT"
+    },
+    {
+      "market": "NYSE",
+      "symbol": "XOM"
+    }
+  ]
+}

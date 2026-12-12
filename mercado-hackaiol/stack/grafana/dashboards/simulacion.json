@@ -1,0 +1,703 @@
+{
+  "uid": "hackaiol-simulacion",
+  "title": "HackaIOL · Simulación: IOL frente a lo real",
+  "tags": [
+    "hackaiol",
+    "mercado"
+  ],
+  "timezone": "America/Argentina/Buenos_Aires",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Mercado en vivo",
+      "type": "link",
+      "url": "/d/hackaiol-mercado",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Decisión",
+      "type": "link",
+      "url": "/d/hackaiol-decision",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Portafolio",
+      "type": "link",
+      "url": "/d/hackaiol-portafolio",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Verificación",
+      "type": "link",
+      "url": "/d/hackaiol-verificacion",
+      "icon": "dashboard"
+    }
+  ],
+  "panels": [
+    {
+      "id": 401,
+      "type": "text",
+      "title": "Guía",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 10
+      },
+      "targets": [],
+      "options": {
+        "mode": "markdown",
+        "content": "**Operador simulado.** `operador_simulado.py` opera en papel con las cotizaciones en vivo: no manda órdenes a IOL.\nCada cartera prueba dos estrategias con el mismo capital:\n\n* **Cada minuto:** compra con todo el efectivo y al minuto siguiente vende todo, sin parar.\n* **Mantener:** compra una vez y no vuelve a operar.\n\nCompra a la punta vendedora, vende a la compradora y paga la comisión medida en la cuenta: 0,5 % por operación.\n\n* **Como IOL:** ganancia de las ventas más la abierta al último precio, sin restar comisiones. Es lo que muestra IOL.\n* **Neta:** lo que queda si se vende ya, después de todas las comisiones y del spread.\n* **Comisiones:** lo que cobró IOL. La brecha entre las dos rentabilidades es el costo de operar."
+      }
+    },
+    {
+      "id": 402,
+      "type": "table",
+      "title": "Resultado por estrategia",
+      "description": "Último estado de cada cartera simulada, en su moneda.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 16,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"simulacion\")\n  |> last()\n  |> map(fn: (r) => ({estrategia: r.estrategia, simbolo: r.simbolo, moneda: r.moneda, _field: r._field, _value: float(v: r._value)}))\n  |> group()\n  |> pivot(rowKey: [\"estrategia\", \"simbolo\", \"moneda\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({r with brecha_pct: r.rentabilidad_iol_pct - r.rentabilidad_neta_pct}))\n  |> keep(columns: [\"simbolo\", \"estrategia\", \"moneda\", \"capital\", \"operaciones\", \"comisiones\", \"spread_pagado\", \"resultado_iol\", \"resultado_neto\", \"rentabilidad_iol_pct\", \"rentabilidad_neta_pct\", \"brecha_pct\"])\n  |> sort(columns: [\"simbolo\", \"estrategia\"])"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "simbolo": 0,
+              "estrategia": 1,
+              "moneda": 2,
+              "capital": 3,
+              "operaciones": 4,
+              "comisiones": 5,
+              "spread_pagado": 6,
+              "resultado_iol": 7,
+              "resultado_neto": 8,
+              "rentabilidad_iol_pct": 9,
+              "rentabilidad_neta_pct": 10,
+              "brecha_pct": 11
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "right"
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "simbolo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Símbolo"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estrategia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Estrategia"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moneda"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Moneda"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "capital"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Capital"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "operaciones"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Operaciones"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "comisiones"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cobrado por IOL"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "spread_pagado"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Spread pagado"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "resultado_iol"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Resultado como IOL"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "resultado_neto"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Resultado neto"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rentabilidad_iol_pct"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rentabilidad como IOL"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rentabilidad_neta_pct"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rentabilidad neta"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "brecha_pct"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Costo de operar"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 403,
+      "type": "timeseries",
+      "title": "Rentabilidad como la muestra IOL y la real (%)",
+      "description": "Línea punteada: como la muestra IOL, sin comisiones. Línea llena: lo que realmente queda.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"simulacion\" and (r._field == \"rentabilidad_iol_pct\" or r._field == \"rentabilidad_neta_pct\"))\n  |> map(fn: (r) => ({_time: r._time, _field: r.simbolo + \" · \" + r.estrategia + (if r._field == \"rentabilidad_iol_pct\" then \" · como IOL\" else if r._field == \"rentabilidad_neta_pct\" then \" · neta\" else \"\"), _value: r._value}))\n  |> group(columns: [\"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*como IOL$"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 404,
+      "type": "timeseries",
+      "title": "Cobrado por IOL (% del capital)",
+      "description": "Comisiones acumuladas de cada cartera como porcentaje de su capital inicial.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"simulacion\" and (r._field == \"comisiones_pct\"))\n  |> map(fn: (r) => ({_time: r._time, _field: r.simbolo + \" · \" + r.estrategia + (if r._field == \"comisiones_pct\" then \"\" else \"\"), _value: r._value}))\n  |> group(columns: [\"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "lineInterpolation": "stepAfter",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 405,
+      "type": "table",
+      "title": "Operaciones simuladas",
+      "description": "Precio de ejecución contra el precio medio del momento. «Excede la mejor punta» marca órdenes más grandes que la cantidad publicada en esa punta.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"simulacion_operacion\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"simbolo\", \"estrategia\", \"lado\", \"cantidad\", \"precio\", \"medio\", \"comision\", \"excede_mejor_punta\"])\n  |> sort(columns: [\"_time\"], desc: true)"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "_time": 0,
+              "simbolo": 1,
+              "estrategia": 2,
+              "lado": 3,
+              "cantidad": 4,
+              "precio": 5,
+              "medio": 6,
+              "comision": 7,
+              "excede_mejor_punta": 8
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "right"
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "_time"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hora"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "simbolo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Símbolo"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estrategia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Estrategia"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "lado"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Lado"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cantidad"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cantidad"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "precio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Precio"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "medio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Precio medio"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "comision"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Comisión"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "excede_mejor_punta"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Excede la mejor punta"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

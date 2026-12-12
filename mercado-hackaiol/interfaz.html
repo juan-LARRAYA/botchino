@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado HackaIOL</title>
+<style>
+:root{color-scheme:dark;--fondo:#101629;--panel:#171f35;--linea:#2a3552;--texto:#edf2ff;--suave:#abb9d9;--acento:#aab7ff;--suba:#60dfbc;--baja:#ff9d9f;font:15px system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto)}button,select,input{font:inherit}.consola{max-width:1760px;margin:auto;padding:19px 24px 34px}
+header,.instrumento,.filtros,.exportar,.tira{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px}header{justify-content:space-between;margin-bottom:18px}.marca{display:flex;align-items:center;gap:11px}.isotipo{width:29px;height:29px;padding:5px;color:var(--acento);border:1px solid #7786c1;border-radius:7px}
+h1,h2,h3,p{margin:0}h1{font-size:1.35rem}h2{font-size:1.12rem}h3{font-size:.94rem}label,.muted,small{color:var(--suave)}p,small{line-height:1.45}
+button,input,select{border:1px solid var(--linea);border-radius:6px;background:#11182b;color:var(--texto);padding:6px 8px;min-height:34px}button{cursor:pointer}button:hover,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{border-color:var(--acento);outline:2px solid var(--acento);outline-offset:1px}
+a{color:#bfc9ff}.panel{background:var(--panel);border:1px solid var(--linea);border-radius:10px;min-width:0}.cabecera{padding:13px 15px;border-bottom:1px solid var(--linea)}.terminal{display:grid;grid-template-columns:minmax(320px,.95fr) minmax(490px,1.8fr);gap:13px;align-items:start}
+.numero,td,th,.precio{font-variant-numeric:tabular-nums}.estado{display:flex;align-items:center;gap:7px;color:var(--suave)}#actualizacion{font-size:.86rem}.indicador{width:8px;height:8px;background:#ffbe7d;border-radius:50%;flex:none}
+.tira{margin:0 0 14px;gap:0;background:#121a2e;border:1px solid var(--linea);border-radius:8px;overflow:hidden}.tira>span{padding:8px 14px;border-right:1px solid var(--linea)}.tira strong{color:var(--texto);margin-right:5px}
+.filtros{margin-top:12px;gap:8px}.filtros label,.intervalo{font-size:.82rem}.filtros input{width:105px}.filtros select{max-width:170px}.scroll{overflow:auto;max-height:540px}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}
+th,td{padding:8px 9px;border-bottom:1px solid var(--linea)}th{font-weight:600;background:#1b2540;color:#b9c6e6}.scroll th{position:sticky;top:0;z-index:1;text-align:right}th:first-child,td:first-child{text-align:left}
+td{font-size:.86rem}.scroll td{cursor:pointer}tr.seleccion td{background:#263453;border-color:#425681}tbody tr:hover td{background:#212d4a}
+.simbolo{background:transparent;border:0;color:var(--texto);font-weight:700;padding:0;min-height:0;display:block}.mercado{color:var(--suave);font-size:.71rem}.positivo{color:var(--suba)}.negativo{color:var(--baja)}.precio{font-size:1.42rem;font-weight:650}.mercadoEtiqueta{color:var(--acento);font-size:.87rem}
+.resumen{display:grid;grid-template-columns:repeat(4,minmax(90px,1fr));gap:8px 12px;padding:10px 15px 13px}.resumen dt{font-size:.75rem;color:var(--suave)}.resumen dd{margin:3px 0 0;font-variant-numeric:tabular-nums}.chart{min-height:385px}
+.debajo{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(240px,1fr);gap:13px;margin-top:13px}.nota{padding:9px 15px;font-size:.79rem;color:var(--suave)}.comparar{float:right}.comparacion{min-height:260px}#zooms{margin-left:auto}.exportar{margin-top:15px;font-size:.88rem}.volumen-mercado{margin-bottom:14px}.volumen-mercado td{font-size:.92rem}.sin-grafico{padding:12px 15px;color:var(--suave)}
+@media(max-width:1040px){.consola{padding:12px}.terminal{grid-template-columns:minmax(300px,.8fr) minmax(420px,1.35fr)}.debajo{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.terminal,.debajo{display:flex;flex-direction:column}.terminal>*,.debajo>*{width:100%}.scroll{max-height:360px}.resumen{grid-template-columns:repeat(2,1fr)}.comparar{float:none;margin-top:8px}.chart{min-height:340px}}
+</style>
+<script src="plotly.min.js" defer></script>
+<main class="consola">
+<header>
+  <div class="marca"><span class="isotipo" aria-hidden="true">↗</span><h1>Mercado HackaIOL</h1></div>
+  <div class="estado"><span class="indicador" aria-hidden="true"></span><span id="actualizacion"><!-- CAPTURA --></span><button id="recargar">Actualizar vista</button></div>
+</header>
+<div class="tira numero" id="cobertura"></div>
+<section class="panel volumen-mercado" aria-label="Volumen por mercado">
+  <div class="cabecera"><h2>Volumen por mercado</h2></div>
+  <div class="scroll"><table><thead><tr><th>Mercado</th><th>Acciones con dato</th><th>Unidades negociadas</th><th>Monto negociado</th></tr></thead><tbody id="volumenMercados"><!-- TOTALES --></tbody></table></div>
+  <p class="nota">Suma de las acciones seguidas en cada mercado, al plazo T+1. Los montos se muestran por moneda.</p>
+</section>
+<section class="panel volumen-mercado" aria-label="Alertas por mercado">
+  <div class="cabecera"><h2>Movimientos atípicos frente al mercado</h2></div>
+  <p class="nota" id="estadoAlertas"><!-- ESTADO-ALERTAS --></p>
+  <div class="scroll"><table><thead><tr><th>Símbolo</th><th>Señal</th><th>Retorno 5 min</th><th>Mediana de pares</th><th>Pares</th></tr></thead><tbody id="filasAlertas"><!-- ALERTAS --></tbody></table></div>
+</section>
+<div class="terminal">
+<section class="panel" aria-label="Instrumentos">
+  <div class="cabecera"><h2>Instrumentos</h2>
+    <div class="filtros">
+      <label>Mercado <select id="mercado"></select></label>
+      <label>Símbolo <input id="buscar" placeholder="GGAL" type="search" autocomplete="off"></label>
+      <label>Orden <select id="orden">
+          <option value="efectivo">Monto negociado</option><option value="volumen_rueda">Unidades negociadas</option>
+          <option value="variacion">Mayor suba</option><option value="baja">Mayor baja</option><option value="retorno5">Impulso a 5 min</option>
+          <option value="volatilidad">Volatilidad 1 min</option><option value="spread">Menor spread</option>
+          <option value="drawdown">Mayor caída desde máximo</option>
+      </select></label>
+    </div>
+  </div>
+  <div class="scroll"><table aria-label="Ranking de instrumentos"><thead><tr><th>Símbolo</th><th>Precio</th><th>Rueda</th><th>Unidades</th><th>Monto negociado</th><th>Volatilidad 1 min (%)</th><th>Spread (pb)</th></tr></thead><tbody id="filas"><!-- FILAS --></tbody></table></div>
+  <div class="nota" id="visibles"></div>
+</section>
+<section class="panel" aria-label="Gráfico principal">
+  <div class="cabecera instrumento"><h2 id="titulo"></h2><span class="mercadoEtiqueta" id="plaza"></span><span class="precio" id="precio"></span>
+    <label class="intervalo" id="zooms">Velas <select id="intervalo"><option value="5">5 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="60" selected>1 min</option><option value="300">5 min</option></select></label>
+  </div>
+  <dl class="resumen numero" id="metricas"></dl>
+  <div id="grafico" class="chart"><p class="sin-grafico">Las tablas de precios y volumen están disponibles arriba.</p></div>
+  <p class="nota" id="calidad"></p>
+</section>
+</div>
+<div class="debajo">
+<section class="panel">
+  <div class="cabecera"><label class="comparar">Comparar con <select id="comparar"></select></label><h2>Comparación de precios</h2></div>
+  <div class="comparacion" id="comparacion"></div><p class="nota" id="correlacion"></p>
+</section>
+<section class="panel">
+  <div class="cabecera"><h2>Libro de órdenes</h2></div>
+  <div><table aria-label="Cinco mejores puntas"><thead><tr><th>Cant. compra</th><th>Compra</th><th>Venta</th><th>Cant. venta</th></tr></thead><tbody id="libro"></tbody></table></div>
+  <p class="nota" id="horaLibro"></p>
+</section>
+</div>
+<footer class="exportar">
+  <a href="datos/movimientos.csv" download>Movimientos CSV</a>
+  <a href="datos/velas_1m.csv" download>Velas de 1 min CSV</a>
+  <a href="datos/metricas.csv" download>Métricas CSV</a>
+  <a href="datos/volumen_mercados.csv" download>Volumen por mercado CSV</a>
+  <span class="muted">Horario de Argentina · Datos del MCP de IOL · Captura programada cada 10 min</span>
+</footer>
+</main>
+<script>
+let datos = /* DATOS */;
+const $ = id => document.getElementById(id);
+const porId = new Map(datos.instrumentos.map(d => [d.id,d]));
+const formato = new Intl.NumberFormat('es-AR',{maximumFractionDigits:2});
+const reloj = new Intl.DateTimeFormat('es-AR',{timeZone:'America/Argentina/Buenos_Aires',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const hora = s => s ? reloj.format(new Date(s)) : '—';
+const cantidad = n => n == null ? '—' : formato.format(n);
+const porcentaje = n => n == null ? '—' : (n>0?'+':'')+formato.format(n)+' %';
+const signo = n => n>0?'positivo':n<0?'negativo':'';
+const monto = (n,m) => n == null ? '—' : m+' '+cantidad(n);
+const estado = new URLSearchParams(location.hash.slice(1));
+const opciones=(id,pares)=>$(id).replaceChildren(...pares.map(([value,label])=>new Option(label,value)));
+const crear=(tag,texto,clase)=>{const e=document.createElement(tag);e.textContent=texto;if(clase)e.className=clase;return e;};
+let mercados=[];
+function prepararListas(mercado, comparacion){
+ mercados=[...new Set(datos.instrumentos.map(a=>a.mercado))];
+ opciones('mercado',[['','Todos'],...mercados.map(m=>[m,m])]);
+ opciones('comparar',[['','Ninguno'],...datos.instrumentos.map(a=>[a.id,a.simbolo+' · '+a.mercado])]);
+ $('mercado').value=mercados.includes(mercado)?mercado:'';
+ $('comparar').value=porId.has(comparacion)?comparacion:'';
+}
+prepararListas(estado.get('m'),estado.get('c'));
+$('mercado').value=mercados.includes(estado.get('m'))?estado.get('m'):'';
+$('buscar').value=estado.get('q')||'';
+$('intervalo').value=['5','10','15','60','300'].includes(estado.get('v'))?estado.get('v'):'60';
+if([...$('orden').options].some(o=>o.value===estado.get('o'))) $('orden').value=estado.get('o');
+$('comparar').value=porId.has(estado.get('c'))?estado.get('c'):'';
+let seleccionado=porId.get(estado.get('s'))||porId.get('BCBA:GGAL')||datos.instrumentos[0];
+const config={responsive:true,displaylogo:false};
+const base={paper_bgcolor:'#171f35',plot_bgcolor:'#171f35',font:{color:'#abb9d9',family:'system-ui'},hovermode:'x unified',margin:{t:13,l:56,r:15,b:40},legend:{orientation:'h'},colorway:['#aab7ff','#60dfbc']};
+const ejeTiempo={type:'date',gridcolor:'#26324d',tickformat:'%H:%M',rangeslider:{visible:false}};
+const ejePrecio={gridcolor:'#26324d',fixedrange:false,tickformat:',.2f'};
+
+function recordar(){
+ const pares=new URLSearchParams({m:$('mercado').value,q:$('buscar').value,v:$('intervalo').value,o:$('orden').value,s:seleccionado.id,c:$('comparar').value});
+ try { history.replaceState(null,'','#'+pares); } catch { location.hash=pares.toString(); }
+}
+function estadoCaptura(){
+ const texto=datos.instrumentos.length+' instrumentos · '+cantidad(datos.observaciones)+' observaciones';
+ $('actualizacion').textContent='Última captura '+hora(datos.capturedAt);
+ $('cobertura').replaceChildren(
+  crear('span',texto),crear('span','Inicio consultado '+hora(datos.desde)),
+  crear('span','Cierre de la rueda '+hora(datos.hasta)),
+  crear('span','Primer dato recibido '+hora(datos.primerDato)),
+  ...mercados.map(m=>crear('span',m+' '+datos.instrumentos.filter(a=>a.mercado===m).length)));
+ $('volumenMercados').replaceChildren(...datos.volumenMercados.map(d=>{
+  const tr=crear('tr','');
+  for(const valor of [d.mercado,cantidad(d.acciones_con_dato),cantidad(d.unidades_negociadas),monto(d.monto_negociado,d.moneda)])tr.insertCell().textContent=valor;
+  return tr;
+ }));
+ const a=datos.alertas;
+ const ventana=hora(a.ventana_fin);
+ const total=a.datos.length;
+ $('estadoAlertas').textContent=a.evaluadas ?
+  ventana+' · '+a.evaluadas+' acciones comparables · '+total+(total===1?' señal':' señales') :
+  'Todavía no hay suficientes datos coincidentes para evaluar alertas.';
+ if(a.altas.length) $('estadoAlertas').textContent+=' · Incorporadas: '+a.altas.map(x=>x.market+':'+x.symbol).join(', ');
+ $('filasAlertas').replaceChildren(...a.datos.map(d=>{
+  const tr=crear('tr','');
+  for(const valor of [d.simbolo+' · '+d.mercado,d.direccion,porcentaje(d.retorno_pct),porcentaje(d.mediana_pares_pct),cantidad(d.pares)])tr.insertCell().textContent=valor;
+  return tr;
+ }));
+}
+function valorOrden(a,k){
+ if(k==='baja'||k==='spread'||k==='drawdown'){
+  const n=a[k==='baja'?'variacion':k];return n==null?-Infinity:-n;
+ }
+ return a[k]??-Infinity;
+}
+function ranking(){
+ const m=$('mercado').value,k=$('orden').value,q=$('buscar').value.trim().toUpperCase();
+ const lista=datos.instrumentos.filter(a=>(!m||a.mercado===m)&&(!q||a.simbolo.includes(q)));
+ lista.sort((a,b)=>(k==='efectivo'?(a.moneda||'').localeCompare(b.moneda||''):0)||valorOrden(b,k)-valorOrden(a,k)||a.id.localeCompare(b.id));
+ $('filas').replaceChildren(...lista.map(a=>{
+  const tr=crear('tr','',a.id===seleccionado.id?'seleccion':'');
+  const celda=tr.insertCell(), boton=crear('button',a.simbolo,'simbolo');
+  boton.type='button';boton.setAttribute('aria-label',a.simbolo+' en '+a.mercado);
+  celda.append(boton,crear('span',a.mercado+' · '+(a.moneda||'—'),'mercado'));
+  tr.onclick=()=>{seleccionado=a;renderizar();};
+  for(const [texto,clase] of [[cantidad(a.precio),''],[porcentaje(a.variacion),signo(a.variacion)],[cantidad(a.volumen_rueda),''],[monto(a.efectivo,a.moneda),''],[cantidad(a.volatilidad),''],[cantidad(a.spread),'']]){
+   const td=tr.insertCell();td.textContent=texto;td.className=clase;
+  }
+  return tr;
+ }));
+ $('visibles').textContent=lista.length+' de '+datos.instrumentos.length+' · Volatilidad en retornos de 1 min · Spread en puntos básicos';
+}
+function libro(a){
+ const filas=Array.from({length:Math.max(a.bids.length,a.asks.length)},(_,i)=>{
+  const tr=crear('tr',''),b=a.bids[i],v=a.asks[i];
+  for(const [n,c] of [[b?.size,''],[b?.price,'positivo'],[v?.price,'negativo'],[v?.size,'']]){const td=tr.insertCell();td.textContent=cantidad(n);td.className=c;}
+  return tr;
+ });
+ $('libro').replaceChildren(...filas);
+ $('horaLibro').textContent='Cotización '+hora(a.hora_cotizacion)+' · Captura '+hora(a.hora_captura)+' · T+1';
+}
+function grafico(a){
+ $('titulo').textContent=a.simbolo;$('plaza').textContent=a.mercado+' · T+1';$('precio').textContent=monto(a.precio,a.moneda);
+ const items=[['Rueda',porcentaje(a.variacion),signo(a.variacion)],['Impulso 5 min',porcentaje(a.retorno5),signo(a.retorno5)],
+ ['Impulso 15 min',porcentaje(a.retorno15),signo(a.retorno15)],['Máx. caída',porcentaje(a.drawdown),signo(a.drawdown)],
+ ['Unidades negociadas',cantidad(a.volumen_rueda)],['Monto negociado',monto(a.efectivo,a.moneda)],['VWAP observado',monto(a.vwap,a.moneda)],
+ ['Rango de rueda',a.minimo==null?'—':cantidad(a.minimo)+' – '+cantidad(a.maximo)],['Última observación',hora(a.ultimo)]];
+ $('metricas').replaceChildren(...items.flatMap(([k,v,c])=>[crear('div','')].map(div=>{div.append(crear('dt',k),crear('dd',v,c));return div;})));
+ const barra=a.velas[$('intervalo').value], muestra=barra.time.length, trazas=[];
+ if(muestra){
+  trazas.push({type:'candlestick',x:barra.time,open:barra.open,high:barra.high,low:barra.low,close:barra.close,name:'Precio',
+   increasing:{line:{color:'#60dfbc'}},decreasing:{line:{color:'#ff9d9f'}}});
+  if(muestra>=20){
+   let previa=barra.close.slice(0,20).reduce((acc,v)=>acc+v,0)/20;
+   const ema=barra.close.map((v,i)=>i<19?null:i===19?previa:(previa+=(v-previa)*2/21));
+   trazas.push({type:'scatter',mode:'lines',name:'EMA 20',x:barra.time,y:ema,line:{color:'#bfadff',width:1.3}});
+  }
+  if(barra.volumen.some(v=>v!=null))trazas.push({type:'bar',name:'Volumen observado',x:barra.time,y:barra.volumen,yaxis:'y2',marker:{color:'#697bc1'}});
+ }
+ const conVol=trazas.some(t=>t.yaxis==='y2');
+ globalThis.Plotly?.react('grafico',trazas,{...base,height:385,uirevision:a.id+$('intervalo').value,xaxis:ejeTiempo,
+  yaxis:{...ejePrecio,domain:conVol?[.23,1]:[0,1]},yaxis2:{domain:[0,.17],gridcolor:'#26324d',rangemode:'tozero'},
+  annotations:muestra?[]:[{text:'Sin observaciones para este instrumento',xref:'paper',yref:'paper',x:.5,y:.5,showarrow:false}]},config);
+ $('calidad').textContent=a.observaciones+' observaciones desde '+hora(a.primero)+' · Se omiten intervalos sin datos. El volumen y el VWAP se muestran cuando la codificación del volumen es identificable.';
+}
+function paresComun(a,b){
+ const izq=a.velas[60],der=b.velas[60],referencia=new Map(der.time.map((t,i)=>[t,der.close[i]]));
+ return izq.time.flatMap((t,i)=>referencia.has(t)?[{t,a:izq.close[i],b:referencia.get(t)}]:[]);
+}
+function correlacion(pares){
+ const cambios=[];
+ for(let i=1;i<pares.length;i++){
+  const p=pares[i],q=pares[i-1];
+  if((new Date(p.t.replace(' ','T'))-new Date(q.t.replace(' ','T')))!==60000) continue;
+  cambios.push([p.a/q.a-1,p.b/q.b-1]);
+ }
+ if(cambios.length<5)return null;
+ const prom=(i)=>cambios.reduce((acc,p)=>acc+p[i],0)/cambios.length;
+ const [m,n]=[prom(0),prom(1)];
+ let x=0,y=0,xy=0;
+ for(const [a,b] of cambios){x+=(a-m)**2;y+=(b-n)**2;xy+=(a-m)*(b-n);}
+ return x*y>0?xy/Math.sqrt(x*y):null;
+}
+function comparar(a){
+ const otro=porId.get($('comparar').value);
+ const b=a.velas[60];
+ let trazas=b.time.length?[{x:b.time,y:b.close.map(v=>v/b.close[0]*100),name:a.id,mode:'lines+markers',marker:{size:4}}]:[];
+ let sub='Base 100 en el primer cierre observado de 1 min.';
+ if(otro&&otro.id!==a.id){
+  const comun=paresComun(a,otro);
+  if(comun.length){
+   trazas=['a','b'].map((k,i)=>({x:comun.map(p=>p.t),y:comun.map(p=>p[k]/comun[0][k]*100),name:[a.id,otro.id][i],mode:'lines+markers',marker:{size:4}}));
+   const r=correlacion(comun);
+   sub='Base 100 en el primer minuto compartido · '+comun.length+' cierres comunes · Correlación de retornos: '+(r==null?'muestra insuficiente':cantidad(r));
+  }else{sub='Todavía no hay cierres de 1 min compartidos.';}
+ }
+ globalThis.Plotly?.react('comparacion',trazas,{...base,height:260,uirevision:a.id+'-'+(otro?.id||''),xaxis:ejeTiempo,yaxis:{...ejePrecio,title:{text:'Base 100'}}},config);
+ $('correlacion').textContent=sub;
+}
+function renderizar(){recordar();ranking();grafico(seleccionado);libro(seleccionado);comparar(seleccionado);}
+for(const id of ['mercado','orden'])$(id).onchange=()=>{recordar();ranking();};
+$('buscar').oninput=()=>{recordar();ranking();};
+$('intervalo').onchange=()=>{recordar();grafico(seleccionado);};
+$('comparar').onchange=()=>{recordar();comparar(seleccionado);};
+$('recargar').onclick=()=>location.reload();
+function cargarScript(nombre){
+ const script=document.createElement('script');
+ const url=new URL(nombre,location.href);url.hash='';url.searchParams.set('t',Date.now());
+ script.src=url;script.onload=script.onerror=()=>script.remove();document.head.append(script);
+}
+window.recibirCaptura=nueva=>{
+ if(Date.parse(nueva.capturedAt)<=Date.parse(datos.capturedAt))return;
+ datos=nueva;
+ porId.clear();for(const a of datos.instrumentos)porId.set(a.id,a);
+ seleccionado=porId.get(seleccionado.id)||datos.instrumentos[0];
+ prepararListas($('mercado').value,$('comparar').value);
+ estadoCaptura();renderizar();
+};
+window.revisarCaptura=version=>{if(Date.parse(version)>Date.parse(datos.capturedAt))cargarScript('lectura.js');};
+setInterval(()=>cargarScript('version.js'),5000);
+estadoCaptura();renderizar();
+document.addEventListener('DOMContentLoaded',()=>{grafico(seleccionado);comparar(seleccionado);},{once:true});
+</script>
+</html>

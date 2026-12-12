@@ -1,0 +1,93 @@
+[
+  {
+    "id": "f01124e9ac5315da",
+    "type": "tab",
+    "label": "HackaIOL · datos de mercado",
+    "disabled": false,
+    "info": "Publica los datos del MCP procesados en Python. La captura la ejecuta la tarea de Codex.",
+    "env": []
+  },
+  {
+    "id": "f01124e9ac5315db",
+    "type": "http in",
+    "z": "f01124e9ac5315da",
+    "name": "Consultar datos de HackaIOL",
+    "url": "/hackaiol/datos/:conjunto",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 170,
+    "y": 100,
+    "wires": [["f01124e9ac5315dc"]]
+  },
+  {
+    "id": "f01124e9ac5315dc",
+    "type": "function",
+    "z": "f01124e9ac5315da",
+    "name": "Elegir el conjunto de datos",
+    "func": "const conjuntos = new Map([['mercados', 'mercados.json'], ['acciones', 'acciones.json'], ['velas', 'velas.json'], ['alertas', 'alertas.json']]);\nconst archivo = conjuntos.get(msg.req.params.conjunto);\nmsg.headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };\nif (!archivo) {\n    msg.statusCode = 404;\n    msg.payload = { error: 'Conjunto desconocido', disponibles: [...conjuntos.keys()] };\n    return [null, msg];\n}\nconst directorio = env.get('HACKAIOL_DIR') || '/hackaiol';\nmsg.filename = directorio.replace(/\\/$/, '') + '/datos/' + archivo;\nreturn [msg, null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 100,
+    "wires": [["f01124e9ac5315dd"], ["f01124e9ac5315df"]]
+  },
+  {
+    "id": "f01124e9ac5315dd",
+    "type": "file in",
+    "z": "f01124e9ac5315da",
+    "name": "Leer la última publicación de Python",
+    "filename": "filename",
+    "filenameType": "msg",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": false,
+    "encoding": "none",
+    "allProps": false,
+    "x": 680,
+    "y": 80,
+    "wires": [["f01124e9ac5315df"]]
+  },
+  {
+    "id": "f01124e9ac5315de",
+    "type": "catch",
+    "z": "f01124e9ac5315da",
+    "name": "Capturar error de lectura",
+    "scope": ["f01124e9ac5315dd"],
+    "uncaught": false,
+    "x": 390,
+    "y": 200,
+    "wires": [["f01124e9ac5315e0"]]
+  },
+  {
+    "id": "f01124e9ac5315e0",
+    "type": "function",
+    "z": "f01124e9ac5315da",
+    "name": "Responder si faltan datos",
+    "func": "msg.statusCode = 503;\nmsg.payload = { error: 'Todavía no hay datos publicados para este conjunto' };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 650,
+    "y": 200,
+    "wires": [["f01124e9ac5315df"]]
+  },
+  {
+    "id": "f01124e9ac5315df",
+    "type": "http response",
+    "z": "f01124e9ac5315da",
+    "name": "Entregar la respuesta JSON",
+    "statusCode": "",
+    "headers": {},
+    "x": 940,
+    "y": 120,
+    "wires": []
+  }
+]

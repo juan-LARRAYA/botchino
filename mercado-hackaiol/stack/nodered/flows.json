@@ -1,0 +1,914 @@
+[
+  {
+    "id": "hk_tab_mercado",
+    "type": "tab",
+    "label": "HackaIOL · mercado en vivo",
+    "disabled": false,
+    "info": "1. Llegan las emisiones MQTT del gateway. 2. Se convierten en puntos. 3. Se guardan en InfluxDB. 4. Portafolio: botón para pedir una actualización. 5. Operador simulado en papel."
+  },
+  {
+    "id": "hk_tab_api",
+    "type": "tab",
+    "label": "HackaIOL · API local",
+    "disabled": false,
+    "info": "Rutas GET para leer los datos publicados, la verificación de las emisiones y el último portafolio."
+  },
+  {
+    "id": "hk_broker",
+    "type": "mqtt-broker",
+    "name": "Mosquitto HackaIOL",
+    "broker": "mosquitto",
+    "port": "1883",
+    "clientid": "hackaiol-nodered",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": false,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "hk_g1",
+    "type": "group",
+    "z": "hk_tab_mercado",
+    "name": "1 · Llegan las emisiones del gateway (MQTT)",
+    "style": {
+      "label": true,
+      "fill": "#d1e9ff",
+      "stroke": "#4a90d9",
+      "fill-opacity": "0.35",
+      "color": "#000000"
+    },
+    "nodes": [
+      "hk_c1",
+      "hk_in_cot",
+      "hk_in_ops",
+      "hk_in_est",
+      "hk_in_ale",
+      "hk_in_por"
+    ],
+    "x": 0,
+    "y": 15,
+    "w": 360,
+    "h": 375
+  },
+  {
+    "id": "hk_g2",
+    "type": "group",
+    "z": "hk_tab_mercado",
+    "name": "2 · Se convierten en puntos de InfluxDB",
+    "style": {
+      "label": true,
+      "fill": "#e3f3d3",
+      "stroke": "#5fa344",
+      "fill-opacity": "0.35",
+      "color": "#000000"
+    },
+    "nodes": [
+      "hk_fn_cot",
+      "hk_fn_ops",
+      "hk_fn_est",
+      "hk_fn_ale",
+      "hk_fn_por"
+    ],
+    "x": 280,
+    "y": 65,
+    "w": 360,
+    "h": 325
+  },
+  {
+    "id": "hk_g3",
+    "type": "group",
+    "z": "hk_tab_mercado",
+    "name": "3 · Se guardan en InfluxDB",
+    "style": {
+      "label": true,
+      "fill": "#fdf0c2",
+      "stroke": "#c9a227",
+      "fill-opacity": "0.35",
+      "color": "#000000"
+    },
+    "nodes": [
+      "hk_fn_escribir",
+      "hk_http_influx",
+      "hk_fn_revisar",
+      "hk_dbg_fallas"
+    ],
+    "x": 650,
+    "y": 155,
+    "w": 870,
+    "h": 85
+  },
+  {
+    "id": "hk_g4",
+    "type": "group",
+    "z": "hk_tab_mercado",
+    "name": "4 · Portafolio: botón para actualizar",
+    "style": {
+      "label": true,
+      "fill": "#f3d9fa",
+      "stroke": "#a35fc2",
+      "fill-opacity": "0.35",
+      "color": "#000000"
+    },
+    "nodes": [
+      "hk_c4",
+      "hk_inj_por",
+      "hk_out_pedido",
+      "hk_dbg_por",
+      "hk_http_pedir",
+      "hk_fn_pedir",
+      "hk_res_pedir"
+    ],
+    "x": 30,
+    "y": 375,
+    "w": 860,
+    "h": 225
+  },
+  {
+    "id": "hk_g7",
+    "type": "group",
+    "z": "hk_tab_mercado",
+    "name": "5 · Operador simulado: en papel, sin órdenes reales",
+    "style": {
+      "label": true,
+      "fill": "#ffe4d1",
+      "stroke": "#d9822b",
+      "fill-opacity": "0.35",
+      "color": "#000000"
+    },
+    "nodes": [
+      "hk_in_sim",
+      "hk_fn_sim"
+    ],
+    "x": 20,
+    "y": 635,
+    "w": 600,
+    "h": 85
+  },
+  {
+    "id": "hk_g5",
+    "type": "group",
+    "z": "hk_tab_api",
+    "name": "Datos publicados por dashboard.py",
+    "style": {
+      "label": true,
+      "fill": "#e8e8e8",
+      "stroke": "#888888",
+      "fill-opacity": "0.35",
+      "color": "#000000"
+    },
+    "nodes": [
+      "hk_http_datos",
+      "hk_fn_conjunto",
+      "hk_file",
+      "hk_catch",
+      "hk_fn_falta",
+      "hk_res"
+    ],
+    "x": 40,
+    "y": 15,
+    "w": 970,
+    "h": 165
+  },
+  {
+    "id": "hk_g6",
+    "type": "group",
+    "z": "hk_tab_api",
+    "name": "Verificación y portafolio",
+    "style": {
+      "label": true,
+      "fill": "#e8e8e8",
+      "stroke": "#888888",
+      "fill-opacity": "0.35",
+      "color": "#000000"
+    },
+    "nodes": [
+      "hk_http_verif",
+      "hk_fn_verif",
+      "hk_res_verif",
+      "hk_http_por",
+      "hk_fn_por_ver",
+      "hk_res_por"
+    ],
+    "x": 20,
+    "y": 215,
+    "w": 810,
+    "h": 145
+  },
+  {
+    "id": "hk_c1",
+    "type": "comment",
+    "z": "hk_tab_mercado",
+    "name": "gateway_mcp.py publica un tópico por instrumento",
+    "x": 210,
+    "y": 60,
+    "wires": [],
+    "info": "El gateway consulta el MCP de IOL (solo lectura) y publica aquí. Node-RED no habla con IOL directamente.",
+    "g": "hk_g1"
+  },
+  {
+    "id": "hk_in_cot",
+    "type": "mqtt in",
+    "z": "hk_tab_mercado",
+    "name": "Cotizaciones",
+    "x": 160,
+    "y": 110,
+    "wires": [
+      [
+        "hk_fn_cot"
+      ]
+    ],
+    "topic": "hackaiol/cotizacion/+/+",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "hk_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "g": "hk_g1"
+  },
+  {
+    "id": "hk_in_ops",
+    "type": "mqtt in",
+    "z": "hk_tab_mercado",
+    "name": "Operaciones",
+    "x": 160,
+    "y": 170,
+    "wires": [
+      [
+        "hk_fn_ops"
+      ]
+    ],
+    "topic": "hackaiol/operaciones/+/+",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "hk_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "g": "hk_g1"
+  },
+  {
+    "id": "hk_in_est",
+    "type": "mqtt in",
+    "z": "hk_tab_mercado",
+    "name": "Estado del gateway",
+    "x": 180,
+    "y": 230,
+    "wires": [
+      [
+        "hk_fn_est"
+      ]
+    ],
+    "topic": "hackaiol/gateway/estado",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "hk_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "g": "hk_g1"
+  },
+  {
+    "id": "hk_in_ale",
+    "type": "mqtt in",
+    "z": "hk_tab_mercado",
+    "name": "Alertas",
+    "x": 150,
+    "y": 290,
+    "wires": [
+      [
+        "hk_fn_ale"
+      ]
+    ],
+    "topic": "hackaiol/alertas",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "hk_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "g": "hk_g1"
+  },
+  {
+    "id": "hk_in_por",
+    "type": "mqtt in",
+    "z": "hk_tab_mercado",
+    "name": "Portafolio",
+    "x": 150,
+    "y": 350,
+    "wires": [
+      [
+        "hk_fn_por"
+      ]
+    ],
+    "topic": "hackaiol/portafolio",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "hk_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "g": "hk_g1"
+  },
+  {
+    "id": "hk_in_sim",
+    "type": "mqtt in",
+    "z": "hk_tab_mercado",
+    "name": "Operador simulado",
+    "x": 170,
+    "y": 680,
+    "wires": [
+      [
+        "hk_fn_sim"
+      ]
+    ],
+    "topic": "hackaiol/simulacion/+/+/+",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "hk_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "g": "hk_g7"
+  },
+  {
+    "id": "hk_fn_cot",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Cotización y libro",
+    "x": 450,
+    "y": 110,
+    "wires": [
+      [
+        "hk_fn_escribir"
+      ]
+    ],
+    "func": "// Arma una línea de line protocol; descarta campos vacíos o no finitos.\nconst tag = v => String(v).replace(/[ ,=]/g, m => '\\\\' + m);\nconst str = v => '\"' + String(v).replace(/[\"\\\\]/g, m => '\\\\' + m) + '\"';\nfunction linea(medida, etiquetas, campos, tiempoMs) {\n    const t = Object.entries(etiquetas).filter(([, v]) => v !== null && v !== undefined && v !== '')\n        .map(([k, v]) => `${k}=${tag(v)}`).join(',');\n    const c = Object.entries(campos).filter(([, v]) => v !== null && v !== undefined && (typeof v !== 'number' || Number.isFinite(v)))\n        .map(([k, v]) => `${k}=${typeof v === 'number' || typeof v === 'boolean' ? v : str(v)}`).join(',');\n    if (!c) return null;\n    return `${medida}${t ? ',' + t : ''} ${c} ${Math.round(tiempoMs)}`;\n}\n\n// Una emisión por instrumento: hackaiol/cotizacion/<MERCADO>/<SIMBOLO>. Llega del screener de la API\n// (cada ronda, sin libro ni monto) o del MCP (con los cinco niveles del libro y el monto).\nconst q = msg.payload;\nif (!q || q.precio == null) return null;\nconst t = Date.parse(q.capturado_en);\nconst etiquetas = { mercado: q.mercado, simbolo: q.simbolo, moneda: q.moneda };\nconst medio = q.bid && q.ask ? (q.bid + q.ask) / 2 : null;\nconst lineas = [linea('cotizacion', etiquetas, {\n    precio: q.precio, medio, variacion: q.variacion, apertura: q.apertura, maximo: q.maximo, minimo: q.minimo,\n    cierre_anterior: q.cierre_anterior, unidades: q.unidades, monto: q.monto, bid: q.bid, ask: q.ask,\n    bid_cantidad: q.bid_cantidad, ask_cantidad: q.ask_cantidad, profundidad_bid: q.profundidad_bid,\n    profundidad_ask: q.profundidad_ask, spread_pb: q.spread_pb, retraso_fuente_s: q.retraso_fuente_s,\n    desequilibrio_libro: q.profundidad_bid != null && q.profundidad_ask != null && (q.profundidad_bid + q.profundidad_ask) > 0\n        ? (q.profundidad_bid - q.profundidad_ask) / (q.profundidad_bid + q.profundidad_ask) : null,\n    hora_cotizacion_ms: q.hora_cotizacion ? Date.parse(q.hora_cotizacion) : null, fuente: q.fuente || 'mcp',\n}, t)];\nfor (const [lado, puntas] of [['compra', q.libro?.bids || []], ['venta', q.libro?.asks || []]]) {\n    for (const p of puntas) {\n        lineas.push(linea('libro', { ...etiquetas, lado, posicion: p.position }, { precio: p.price, cantidad: p.size }, t));\n    }\n}\nconst vistos = global.get('vistos') || {};\nconst id = q.mercado + ':' + q.simbolo;\nvistos[id] = { ...(vistos[id] || {}), cotizacion: q.capturado_en, hora_fuente: q.hora_cotizacion, precio: q.precio };\nglobal.set('vistos', vistos);\nmsg.lineas = lineas.filter(Boolean);\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g2"
+  },
+  {
+    "id": "hk_fn_ops",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Operaciones y lado comprador/vendedor",
+    "x": 490,
+    "y": 170,
+    "wires": [
+      [
+        "hk_fn_escribir"
+      ]
+    ],
+    "func": "// Arma una línea de line protocol; descarta campos vacíos o no finitos.\nconst tag = v => String(v).replace(/[ ,=]/g, m => '\\\\' + m);\nconst str = v => '\"' + String(v).replace(/[\"\\\\]/g, m => '\\\\' + m) + '\"';\nfunction linea(medida, etiquetas, campos, tiempoMs) {\n    const t = Object.entries(etiquetas).filter(([, v]) => v !== null && v !== undefined && v !== '')\n        .map(([k, v]) => `${k}=${tag(v)}`).join(',');\n    const c = Object.entries(campos).filter(([, v]) => v !== null && v !== undefined && (typeof v !== 'number' || Number.isFinite(v)))\n        .map(([k, v]) => `${k}=${typeof v === 'number' || typeof v === 'boolean' ? v : str(v)}`).join(',');\n    if (!c) return null;\n    return `${medida}${t ? ',' + t : ''} ${c} ${Math.round(tiempoMs)}`;\n}\n\n// Operaciones nuevas del intradiario: hackaiol/operaciones/<MERCADO>/<SIMBOLO>.\n// lado: +1 la inició un comprador, -1 un vendedor (regla del tick), 0 sin dato.\nconst d = msg.payload;\nif (!d || !Array.isArray(d.operaciones)) return null;\nconst etiquetas = { mercado: d.mercado, simbolo: d.simbolo, moneda: d.moneda };\nmsg.lineas = d.operaciones.map(o => linea('operacion', etiquetas, {\n    precio: o.precio, volumen_fuente: o.volumen_fuente, volumen: o.volumen, tipo_volumen: d.tipo_volumen, lado: o.lado,\n    volumen_compra: o.volumen != null ? (o.lado === 1 ? o.volumen : 0) : null,\n    volumen_venta: o.volumen != null ? (o.lado === -1 ? o.volumen : 0) : null,\n}, o.t_ms)).filter(Boolean);\nconst vistos = global.get('vistos') || {};\nconst id = d.mercado + ':' + d.simbolo;\nconst previo = vistos[id] || {};\nconst ultima = d.operaciones[d.operaciones.length - 1];\nvistos[id] = { ...previo, operaciones: (previo.operaciones || 0) + d.operaciones.length,\n    ultima_operacion: ultima ? new Date(ultima.t_ms).toISOString() : previo.ultima_operacion, tipo_volumen: d.tipo_volumen };\nglobal.set('vistos', vistos);\nnode.status({ fill: 'blue', shape: 'dot', text: `${id}: ${d.operaciones.length} nuevas` });\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g2"
+  },
+  {
+    "id": "hk_fn_est",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Salud del gateway",
+    "x": 450,
+    "y": 230,
+    "wires": [
+      [
+        "hk_fn_escribir"
+      ]
+    ],
+    "func": "// Arma una línea de line protocol; descarta campos vacíos o no finitos.\nconst tag = v => String(v).replace(/[ ,=]/g, m => '\\\\' + m);\nconst str = v => '\"' + String(v).replace(/[\"\\\\]/g, m => '\\\\' + m) + '\"';\nfunction linea(medida, etiquetas, campos, tiempoMs) {\n    const t = Object.entries(etiquetas).filter(([, v]) => v !== null && v !== undefined && v !== '')\n        .map(([k, v]) => `${k}=${tag(v)}`).join(',');\n    const c = Object.entries(campos).filter(([, v]) => v !== null && v !== undefined && (typeof v !== 'number' || Number.isFinite(v)))\n        .map(([k, v]) => `${k}=${typeof v === 'number' || typeof v === 'boolean' ? v : str(v)}`).join(',');\n    if (!c) return null;\n    return `${medida}${t ? ',' + t : ''} ${c} ${Math.round(tiempoMs)}`;\n}\n\n// Salud del gateway: duración de ronda, cobertura y latencia de las consultas al MCP.\nconst e = msg.payload;\nglobal.set('gateway', e);\nif (!e || !e.conectado) {\n    node.status({ fill: 'red', shape: 'ring', text: 'gateway desconectado' });\n    return null;\n}\nnode.status({ fill: e.duracion_s <= e.objetivo_s ? 'green' : 'yellow', shape: 'dot',\n    text: `ronda ${e.ronda}: ${e.api_solicitudes != null ? `API ${e.api_cotizadas}/${e.cubiertos} · ` : ''}` +\n        `MCP ${e.cotizadas}/${e.pedidas} · ${e.intradiarios} cintas · ${e.duracion_s} s` });\nmsg.lineas = [linea('gateway', {}, {\n    ronda: e.ronda, duracion_s: e.duracion_s, objetivo_s: e.objetivo_s, pedidas: e.pedidas, cotizadas: e.cotizadas,\n    total: e.total, foco: e.foco, tenencias: e.tenencias, intradiarios: e.intradiarios,\n    intradiarios_sin_cambio: e.intradiarios_sin_cambio, operaciones_nuevas: e.operaciones_nuevas,\n    errores_consecutivos: e.errores_consecutivos, solicitudes: e.solicitudes, latencia_p50_s: e.latencia_p50_s,\n    latencia_p95_s: e.latencia_p95_s, fallas: Object.values(e.fallas || {}).reduce((a, b) => a + b, 0),\n    api_cotizadas: e.api_cotizadas, api_solicitudes: e.api_solicitudes, api_latencia_p95_s: e.api_latencia_p95_s,\n    api_fallas: e.api_fallas, cubiertos: e.cubiertos, api_individuales: e.api_individuales,\n}, Date.parse(e.hora))].filter(Boolean);\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g2"
+  },
+  {
+    "id": "hk_fn_ale",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Alertas",
+    "x": 430,
+    "y": 290,
+    "wires": [
+      [
+        "hk_fn_escribir"
+      ]
+    ],
+    "func": "// Arma una línea de line protocol; descarta campos vacíos o no finitos.\nconst tag = v => String(v).replace(/[ ,=]/g, m => '\\\\' + m);\nconst str = v => '\"' + String(v).replace(/[\"\\\\]/g, m => '\\\\' + m) + '\"';\nfunction linea(medida, etiquetas, campos, tiempoMs) {\n    const t = Object.entries(etiquetas).filter(([, v]) => v !== null && v !== undefined && v !== '')\n        .map(([k, v]) => `${k}=${tag(v)}`).join(',');\n    const c = Object.entries(campos).filter(([, v]) => v !== null && v !== undefined && (typeof v !== 'number' || Number.isFinite(v)))\n        .map(([k, v]) => `${k}=${typeof v === 'number' || typeof v === 'boolean' ? v : str(v)}`).join(',');\n    if (!c) return null;\n    return `${medida}${t ? ',' + t : ''} ${c} ${Math.round(tiempoMs)}`;\n}\n\n// Movimientos atípicos calculados por dashboard.py frente a la mediana de su mercado.\nconst a = msg.payload;\nif (!a || !Array.isArray(a.datos)) return null;\nglobal.set('alertas', a);\nconst t = Date.parse(a.capturado_en);\nmsg.lineas = [linea('alertas_corte', {}, { evaluadas: a.evaluadas, senales: a.datos.length }, t),\n    ...a.datos.map(x => linea('alerta', { mercado: x.mercado, simbolo: x.simbolo, direccion: x.direccion }, {\n        retorno_pct: x.retorno_pct, mediana_pares_pct: x.mediana_pares_pct, z_robusto: x.z_robusto, pares: x.pares,\n    }, t))].filter(Boolean);\nnode.status({ fill: a.datos.length ? 'yellow' : 'green', shape: 'dot', text: `${a.datos.length} señales · ${a.evaluadas} evaluadas` });\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g2"
+  },
+  {
+    "id": "hk_fn_por",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Portafolio",
+    "x": 440,
+    "y": 350,
+    "wires": [
+      [
+        "hk_fn_escribir"
+      ],
+      [
+        "hk_dbg_por"
+      ]
+    ],
+    "func": "// Arma una línea de line protocol; descarta campos vacíos o no finitos.\nconst tag = v => String(v).replace(/[ ,=]/g, m => '\\\\' + m);\nconst str = v => '\"' + String(v).replace(/[\"\\\\]/g, m => '\\\\' + m) + '\"';\nfunction linea(medida, etiquetas, campos, tiempoMs) {\n    const t = Object.entries(etiquetas).filter(([, v]) => v !== null && v !== undefined && v !== '')\n        .map(([k, v]) => `${k}=${tag(v)}`).join(',');\n    const c = Object.entries(campos).filter(([, v]) => v !== null && v !== undefined && (typeof v !== 'number' || Number.isFinite(v)))\n        .map(([k, v]) => `${k}=${typeof v === 'number' || typeof v === 'boolean' ? v : str(v)}`).join(',');\n    if (!c) return null;\n    return `${medida}${t ? ',' + t : ''} ${c} ${Math.round(tiempoMs)}`;\n}\n\n// Portafolio separado por moneda: cada posición en la moneda con que se compró. Salida 2: resumen legible.\nconst p = msg.payload;\nif (!p || !Array.isArray(p.posiciones)) return null;\nglobal.set('portafolio', p);\nconst t = Date.parse(p.capturado_en);\nconst pe = p.pesos || {}, us = p.dolares || {}, a = p.actividad || {};\nconst lineas = [linea('portafolio', {}, {\n    tipo_cambio: p.tipo_cambio, total_ars: p.total_ars, total_usd: p.total_usd, cartera_ars: p.cartera_ars,\n    ganancia_ars: p.ganancia_ars, ganancia_pct: p.ganancia_pct, posiciones: p.posiciones.length,\n    pesos_total: pe.total, pesos_disponible: pe.disponible, pesos_comprometido: pe.comprometido,\n    dolares_total: us.total, dolares_disponible: us.disponible, dolares_comprometido: us.comprometido,\n    cartera_pesos: p.cartera_pesos, cartera_dolares: p.cartera_dolares,\n    ganancia_pesos: p.ganancia_pesos, ganancia_dolares: p.ganancia_dolares,\n    operaciones: a.operaciones, compras: a.compras, ventas: a.ventas, canceladas: a.canceladas, pendientes: a.pendientes,\n    comisiones_pesos: a.comisiones_pesos, comisiones_dolares: a.comisiones_dolares, comisiones_ars: a.comisiones_ars,\n    operado_pesos: a.operado_pesos, operado_dolares: a.operado_dolares,\n}, t)];\n// Cada operación ejecutada se escribe en su hora: repetirla en cada foto la sobrescribe sin duplicarla.\nfor (const o of a.ejecutadas || []) {\n    lineas.push(linea('operacion_cuenta', { mercado: o.mercado, simbolo: o.simbolo, tipo: o.tipo, lado: o.lado, moneda: o.moneda }, {\n        id: o.id, cantidad: o.cantidad, precio: o.precio, monto: o.monto, comision: o.comision,\n    }, Date.parse(o.fecha)));\n}\nfor (const x of p.posiciones) {\n    lineas.push(linea('posicion', { mercado: x.mercado, simbolo: x.simbolo, tipo: x.tipo, moneda: x.moneda }, {\n        cantidad: x.cantidad, precio: x.precio, precio_promedio: x.precio_promedio, valuacion: x.valuacion,\n        ganancia: x.ganancia, ganancia_pct: x.ganancia_pct, valuacion_ars: x.valuacion_ars, peso_pct: x.peso_pct,\n        variacion_diaria_pct: x.variacion_diaria_pct,\n        antiguedad_cotizacion_s: x.cotizado_en ? (t - Date.parse(x.cotizado_en)) / 1000 : null,\n    }, t));\n}\nconst f = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });\nconst resumen = `Pesos: disponible ${f.format(pe.disponible)} · comprometido ${f.format(pe.comprometido)} · cartera ` +\n    `${f.format(p.cartera_pesos)} (${f.format(p.ganancia_pesos)}) | Dólares: disponible ${f.format(us.disponible)} · ` +\n    `comprometido ${f.format(us.comprometido)} · cartera ${f.format(p.cartera_dolares)} (${f.format(p.ganancia_dolares)}) | ` +\n    `Total ${f.format(p.total_ars)} ARS = ${f.format(p.total_usd)} USD MEP` +\n    (p.actividad ? ` | ${a.operaciones} operaciones · comisiones ${f.format(a.comisiones_pesos)} ARS y ${f.format(a.comisiones_dolares)} USD` : '');\nnode.status({ fill: p.ganancia_ars >= 0 ? 'green' : 'red', shape: 'dot', text: resumen });\nreturn [{ lineas: lineas.filter(Boolean) }, { payload: {\n    resumen, posiciones: p.posiciones.map(x => `${x.simbolo} (${x.moneda}): ${x.cantidad} u · valuación ${f.format(x.valuacion)} ` +\n        `· ganancia ${f.format(x.ganancia)} (${f.format(x.ganancia_pct)} %)`),\n} }];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g2"
+  },
+  {
+    "id": "hk_fn_sim",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Simulación: IOL frente a neto",
+    "x": 470,
+    "y": 680,
+    "wires": [
+      [
+        "hk_fn_escribir"
+      ]
+    ],
+    "func": "// Arma una línea de line protocol; descarta campos vacíos o no finitos.\nconst tag = v => String(v).replace(/[ ,=]/g, m => '\\\\' + m);\nconst str = v => '\"' + String(v).replace(/[\"\\\\]/g, m => '\\\\' + m) + '\"';\nfunction linea(medida, etiquetas, campos, tiempoMs) {\n    const t = Object.entries(etiquetas).filter(([, v]) => v !== null && v !== undefined && v !== '')\n        .map(([k, v]) => `${k}=${tag(v)}`).join(',');\n    const c = Object.entries(campos).filter(([, v]) => v !== null && v !== undefined && (typeof v !== 'number' || Number.isFinite(v)))\n        .map(([k, v]) => `${k}=${typeof v === 'number' || typeof v === 'boolean' ? v : str(v)}`).join(',');\n    if (!c) return null;\n    return `${medida}${t ? ',' + t : ''} ${c} ${Math.round(tiempoMs)}`;\n}\n\n// Operador simulado (operador_simulado.py): una emisión por minuto y estrategia. No hay órdenes reales.\nconst e = msg.payload;\nif (!e || e.capital == null) return null;\nconst t = Date.parse(e.capturado_en);\nconst etiquetas = { estrategia: e.estrategia, mercado: e.mercado, simbolo: e.simbolo, moneda: e.moneda };\nconst lineas = [linea('simulacion', etiquetas, {\n    capital: e.capital, efectivo: e.efectivo, cantidad: e.cantidad, precio: e.precio, bid: e.bid, ask: e.ask,\n    operaciones: e.operaciones, comisiones: e.comisiones, spread_pagado: e.spread_pagado,\n    resultado_iol: e.resultado_iol, resultado_neto: e.resultado_neto, rentabilidad_iol_pct: e.rentabilidad_iol_pct,\n    rentabilidad_neta_pct: e.rentabilidad_neta_pct, comisiones_pct: e.comisiones_pct,\n    antiguedad_cotizacion_s: e.antiguedad_cotizacion_s,\n}, t)];\nconst o = e.operacion;\nif (o) {\n    lineas.push(linea('simulacion_operacion', { ...etiquetas, lado: o.lado }, {\n        cantidad: o.cantidad, precio: o.precio, monto: o.monto, comision: o.comision, medio: o.medio,\n        con_libro: o.con_libro, excede_mejor_punta: o.excede_mejor_punta,\n    }, t));\n}\nnode.status({ fill: e.resultado_neto >= 0 ? 'green' : 'red', shape: 'dot',\n    text: `${e.simbolo} ${e.estrategia}: IOL ${e.rentabilidad_iol_pct.toFixed(2)} % · neto ${e.rentabilidad_neta_pct.toFixed(2)} % · ${e.operaciones} op.` });\nreturn { lineas: lineas.filter(Boolean) };\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g7"
+  },
+  {
+    "id": "hk_fn_escribir",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Juntar en lotes",
+    "x": 800,
+    "y": 200,
+    "wires": [
+      [
+        "hk_http_influx"
+      ]
+    ],
+    "func": "// Agrupa las líneas que llegan en medio segundo y las envía juntas a InfluxDB.\nconst cola = context.get('cola') || [];\ncola.push(...msg.lineas);\ncontext.set('cola', cola);\nif (context.get('programado')) return null;\ncontext.set('programado', true);\nsetTimeout(() => {\n    const lineas = context.get('cola') || [];\n    context.set('cola', []);\n    context.set('programado', false);\n    if (!lineas.length) return;\n    const org = encodeURIComponent(env.get('INFLUX_ORG'));\n    const bucket = encodeURIComponent(env.get('INFLUX_BUCKET'));\n    node.send({\n        url: `${env.get('INFLUX_URL')}/api/v2/write?org=${org}&bucket=${bucket}&precision=ms`,\n        method: 'POST',\n        headers: { 'Authorization': 'Token ' + env.get('INFLUX_TOKEN'), 'Content-Type': 'text/plain; charset=utf-8' },\n        payload: lineas.join('\\n'),\n        cantidad: lineas.length,\n    });\n}, 500);\nreturn null;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g3"
+  },
+  {
+    "id": "hk_http_influx",
+    "type": "http request",
+    "z": "hk_tab_mercado",
+    "name": "Escribir en InfluxDB",
+    "x": 990,
+    "y": 200,
+    "wires": [
+      [
+        "hk_fn_revisar"
+      ]
+    ],
+    "method": "use",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": true,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "g": "hk_g3"
+  },
+  {
+    "id": "hk_fn_revisar",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Contar escrituras",
+    "x": 1180,
+    "y": 200,
+    "wires": [
+      [
+        "hk_dbg_fallas"
+      ]
+    ],
+    "func": "// InfluxDB responde 204 cuando acepta el lote. Las fallas salen hacia el nodo de depuración.\nconst ok = msg.statusCode === 204;\nconst totales = global.get('escrituras') || { ok: 0, fallas: 0, puntos: 0, ultima_falla: null };\nif (ok) { totales.ok += 1; totales.puntos += msg.cantidad || 0; }\nelse { totales.fallas += 1; totales.ultima_falla = { estado: msg.statusCode, detalle: String(msg.payload).slice(0, 300) }; }\nglobal.set('escrituras', totales);\nnode.status({ fill: ok ? 'green' : 'red', shape: 'dot', text: `${totales.puntos} puntos · ${totales.fallas} fallas` });\nreturn ok ? null : msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g3"
+  },
+  {
+    "id": "hk_dbg_fallas",
+    "type": "debug",
+    "z": "hk_tab_mercado",
+    "name": "Fallas de escritura",
+    "x": 1370,
+    "y": 200,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "g": "hk_g3"
+  },
+  {
+    "id": "hk_c4",
+    "type": "comment",
+    "z": "hk_tab_mercado",
+    "name": "Clic en el botón azul del nodo para pedir el portafolio",
+    "x": 260,
+    "y": 450,
+    "wires": [],
+    "info": "El pedido viaja por MQTT al gateway, que llama a get_portfolio (lectura) en la próxima ronda. La respuesta vuelve por el tópico hackaiol/portafolio y se ve en el panel de depuración y en Grafana.",
+    "g": "hk_g4"
+  },
+  {
+    "id": "hk_inj_por",
+    "type": "inject",
+    "z": "hk_tab_mercado",
+    "name": "Actualizar portafolio",
+    "x": 180,
+    "y": 500,
+    "wires": [
+      [
+        "hk_out_pedido"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"origen\":\"node-red\"}",
+    "payloadType": "json",
+    "g": "hk_g4"
+  },
+  {
+    "id": "hk_out_pedido",
+    "type": "mqtt out",
+    "z": "hk_tab_mercado",
+    "name": "Pedir al gateway",
+    "x": 440,
+    "y": 500,
+    "wires": [],
+    "topic": "hackaiol/pedido/portafolio",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "hk_broker",
+    "g": "hk_g4"
+  },
+  {
+    "id": "hk_dbg_por",
+    "type": "debug",
+    "z": "hk_tab_mercado",
+    "name": "Resumen del portafolio",
+    "x": 730,
+    "y": 420,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "payload.resumen",
+    "statusType": "msg",
+    "g": "hk_g4"
+  },
+  {
+    "id": "hk_http_pedir",
+    "type": "http in",
+    "z": "hk_tab_mercado",
+    "name": "GET /hackaiol/portafolio/actualizar",
+    "x": 230,
+    "y": 560,
+    "wires": [
+      [
+        "hk_fn_pedir"
+      ]
+    ],
+    "url": "/hackaiol/portafolio/actualizar",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "g": "hk_g4"
+  },
+  {
+    "id": "hk_fn_pedir",
+    "type": "function",
+    "z": "hk_tab_mercado",
+    "name": "Botón de Grafana",
+    "x": 500,
+    "y": 560,
+    "wires": [
+      [
+        "hk_res_pedir"
+      ],
+      [
+        "hk_out_pedido"
+      ]
+    ],
+    "func": "// Botón de Grafana: publica el pedido y devuelve una página que vuelve al tablero del portafolio.\nconst destino = 'http://127.0.0.1:3000/d/hackaiol-portafolio';\nmsg.headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' };\nmsg.payload = `<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"4;url=${destino}\">` +\n    `<body style=\"font:16px system-ui;background:#111217;color:#ccc;padding:40px\">Pedido de actualización enviado al gateway. ` +\n    `El portafolio llega en la próxima ronda (hasta 10 s). Volviendo a <a style=\"color:#8ab8ff\" href=\"${destino}\">Grafana</a>…</body>`;\nreturn [msg, { payload: JSON.stringify({ origen: 'grafana', hora: new Date().toISOString() }) }];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g4"
+  },
+  {
+    "id": "hk_res_pedir",
+    "type": "http response",
+    "z": "hk_tab_mercado",
+    "name": "Página de confirmación",
+    "x": 740,
+    "y": 560,
+    "wires": [],
+    "statusCode": "",
+    "headers": {},
+    "g": "hk_g4"
+  },
+  {
+    "id": "hk_http_datos",
+    "type": "http in",
+    "z": "hk_tab_api",
+    "name": "GET /hackaiol/datos/:conjunto",
+    "x": 190,
+    "y": 80,
+    "wires": [
+      [
+        "hk_fn_conjunto"
+      ]
+    ],
+    "url": "/hackaiol/datos/:conjunto",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "g": "hk_g5"
+  },
+  {
+    "id": "hk_fn_conjunto",
+    "type": "function",
+    "z": "hk_tab_api",
+    "name": "Elegir el conjunto",
+    "x": 430,
+    "y": 80,
+    "wires": [
+      [
+        "hk_file"
+      ],
+      [
+        "hk_res"
+      ]
+    ],
+    "func": "const conjuntos = new Map([['mercados', 'mercados.json'], ['acciones', 'acciones.json'], ['velas', 'velas.json'], ['alertas', 'alertas.json']]);\nconst archivo = conjuntos.get(msg.req.params.conjunto);\nmsg.headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };\nif (!archivo) {\n    msg.statusCode = 404;\n    msg.payload = { error: 'Conjunto desconocido', disponibles: [...conjuntos.keys()] };\n    return [null, msg];\n}\nmsg.filename = (env.get('HACKAIOL_DIR') || '/hackaiol').replace(/\\/$/, '') + '/datos/' + archivo;\nreturn [msg, null];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g5"
+  },
+  {
+    "id": "hk_file",
+    "type": "file in",
+    "z": "hk_tab_api",
+    "name": "Leer la publicación",
+    "x": 650,
+    "y": 60,
+    "wires": [
+      [
+        "hk_res"
+      ]
+    ],
+    "filename": "filename",
+    "filenameType": "msg",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": false,
+    "encoding": "none",
+    "allProps": false,
+    "g": "hk_g5"
+  },
+  {
+    "id": "hk_catch",
+    "type": "catch",
+    "z": "hk_tab_api",
+    "name": "Si falta el archivo",
+    "x": 420,
+    "y": 140,
+    "wires": [
+      [
+        "hk_fn_falta"
+      ]
+    ],
+    "scope": [
+      "hk_file"
+    ],
+    "uncaught": false,
+    "g": "hk_g5"
+  },
+  {
+    "id": "hk_fn_falta",
+    "type": "function",
+    "z": "hk_tab_api",
+    "name": "Responder 503",
+    "x": 640,
+    "y": 140,
+    "wires": [
+      [
+        "hk_res"
+      ]
+    ],
+    "func": "msg.statusCode = 503;\nmsg.headers = { 'content-type': 'application/json; charset=utf-8' };\nmsg.payload = { error: 'Todavía no hay datos publicados para este conjunto' };\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g5"
+  },
+  {
+    "id": "hk_res",
+    "type": "http response",
+    "z": "hk_tab_api",
+    "name": "Entregar JSON",
+    "x": 860,
+    "y": 100,
+    "wires": [],
+    "statusCode": "",
+    "headers": {},
+    "g": "hk_g5"
+  },
+  {
+    "id": "hk_http_verif",
+    "type": "http in",
+    "z": "hk_tab_api",
+    "name": "GET /hackaiol/verificacion",
+    "x": 180,
+    "y": 260,
+    "wires": [
+      [
+        "hk_fn_verif"
+      ]
+    ],
+    "url": "/hackaiol/verificacion",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "g": "hk_g6"
+  },
+  {
+    "id": "hk_fn_verif",
+    "type": "function",
+    "z": "hk_tab_api",
+    "name": "Estado de las emisiones",
+    "x": 440,
+    "y": 260,
+    "wires": [
+      [
+        "hk_res_verif"
+      ]
+    ],
+    "func": "// GET /hackaiol/verificacion: estado de cada emisión recibida por Node-RED.\nconst ahora = Date.now();\nconst vistos = global.get('vistos') || {};\nconst instrumentos = Object.entries(vistos).map(([id, v]) => ({ id, ...v,\n    antiguedad_s: v.cotizacion ? Math.round((ahora - Date.parse(v.cotizacion)) / 100) / 10 : null }))\n    .sort((a, b) => a.id.localeCompare(b.id));\nmsg.headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };\nmsg.payload = { hora: new Date(ahora).toISOString(), gateway: global.get('gateway') || null,\n    escrituras: global.get('escrituras') || null, instrumentos_recibidos: instrumentos.length,\n    instrumentos_frescos_60s: instrumentos.filter(i => i.antiguedad_s !== null && i.antiguedad_s <= 60).length,\n    sin_operaciones: instrumentos.filter(i => !i.operaciones).map(i => i.id), instrumentos };\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g6"
+  },
+  {
+    "id": "hk_res_verif",
+    "type": "http response",
+    "z": "hk_tab_api",
+    "name": "Entregar verificación",
+    "x": 680,
+    "y": 260,
+    "wires": [],
+    "statusCode": "",
+    "headers": {},
+    "g": "hk_g6"
+  },
+  {
+    "id": "hk_http_por",
+    "type": "http in",
+    "z": "hk_tab_api",
+    "name": "GET /hackaiol/portafolio",
+    "x": 170,
+    "y": 320,
+    "wires": [
+      [
+        "hk_fn_por_ver"
+      ]
+    ],
+    "url": "/hackaiol/portafolio",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "g": "hk_g6"
+  },
+  {
+    "id": "hk_fn_por_ver",
+    "type": "function",
+    "z": "hk_tab_api",
+    "name": "Último portafolio",
+    "x": 420,
+    "y": 320,
+    "wires": [
+      [
+        "hk_res_por"
+      ]
+    ],
+    "func": "msg.headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };\nmsg.payload = global.get('portafolio') || { error: 'Todavía no llegó el portafolio. Use el botón Actualizar portafolio.' };\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "g": "hk_g6"
+  },
+  {
+    "id": "hk_res_por",
+    "type": "http response",
+    "z": "hk_tab_api",
+    "name": "Entregar portafolio",
+    "x": 650,
+    "y": 320,
+    "wires": [],
+    "statusCode": "",
+    "headers": {},
+    "g": "hk_g6"
+  }
+]

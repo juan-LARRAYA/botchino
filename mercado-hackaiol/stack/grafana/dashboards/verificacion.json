@@ -1,0 +1,702 @@
+{
+  "uid": "hackaiol-verificacion",
+  "title": "HackaIOL · Verificación del mercado",
+  "tags": [
+    "hackaiol",
+    "mercado"
+  ],
+  "timezone": "America/Argentina/Buenos_Aires",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Mercado en vivo",
+      "type": "link",
+      "url": "/d/hackaiol-mercado",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Decisión",
+      "type": "link",
+      "url": "/d/hackaiol-decision",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Portafolio",
+      "type": "link",
+      "url": "/d/hackaiol-portafolio",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Simulación",
+      "type": "link",
+      "url": "/d/hackaiol-simulacion",
+      "icon": "dashboard"
+    }
+  ],
+  "panels": [
+    {
+      "id": 101,
+      "type": "stat",
+      "title": "Instrumentos con cotización",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and r._field == \"precio\")\n  |> last()\n  |> group()\n  |> count()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 66
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 102,
+      "type": "stat",
+      "title": "Instrumentos con operaciones",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"operacion\" and r._field == \"precio\")\n  |> last()\n  |> group()\n  |> count()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 66
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 103,
+      "type": "stat",
+      "title": "Volumen con codificación identificada",
+      "description": "Instrumentos cuyo volumen intradiario se pudo clasificar como incremental o acumulado.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"operacion\" and r._field == \"tipo_volumen\")\n  |> last()\n  |> filter(fn: (r) => r._value != \"indeterminado\")\n  |> group()\n  |> count()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 66
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 104,
+      "type": "stat",
+      "title": "Cotizaciones con más de 90 s",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and r._field == \"precio\")\n  |> last()\n  |> filter(fn: (r) => float(v: int(v: now()) - int(v: r._time)) / 1000000000.0 > 90.0)\n  |> group()\n  |> count()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 105,
+      "type": "table",
+      "title": "Verificación por instrumento",
+      "description": "Cruza la última cotización con las operaciones guardadas. La diferencia compara las unidades acumuladas de la cotización con la suma del volumen intradiario.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "datos = from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and (r._field == \"precio\" or r._field == \"unidades\" or r._field == \"retraso_fuente_s\"))\n  |> last()\nedad = datos\n  |> filter(fn: (r) => r._field == \"precio\")\n  |> map(fn: (r) => ({r with _field: \"antiguedad_cotizacion_s\", _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0}))\nunion(tables: [datos, edad])\n  |> map(fn: (r) => ({instrumento: r.mercado + \":\" + r.simbolo, moneda: r.moneda, _field: r._field, _value: float(v: r._value)}))\n  |> group()\n  |> pivot(rowKey: [\"instrumento\", \"moneda\"], columnKey: [\"_field\"], valueColumn: \"_value\")"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "base = from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"operacion\")\ncuenta = base\n  |> filter(fn: (r) => r._field == \"precio\")\n  |> count()\n  |> map(fn: (r) => ({r with _field: \"operaciones\", _value: float(v: r._value)}))\nsuma = base\n  |> filter(fn: (r) => r._field == \"volumen\")\n  |> sum()\n  |> map(fn: (r) => ({r with _field: \"suma_volumen\", _value: float(v: r._value)}))\nultima = base\n  |> filter(fn: (r) => r._field == \"precio\")\n  |> last()\n  |> map(fn: (r) => ({r with _field: \"antiguedad_operacion_s\", _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0}))\nunion(tables: [cuenta, suma, ultima])\n  |> map(fn: (r) => ({instrumento: r.mercado + \":\" + r.simbolo, _field: r._field, _value: r._value}))\n  |> group()\n  |> pivot(rowKey: [\"instrumento\"], columnKey: [\"_field\"], valueColumn: \"_value\")"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"operacion\" and r._field == \"tipo_volumen\")\n  |> last()\n  |> map(fn: (r) => ({instrumento: r.mercado + \":\" + r.simbolo, tipo_volumen: r._value}))\n  |> group()"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "instrumento",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "diferencia_unidades",
+            "binary": {
+              "left": "unidades",
+              "operator": "-",
+              "right": "suma_volumen"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "instrumento": 0,
+              "moneda": 1,
+              "precio": 2,
+              "antiguedad_cotizacion_s": 3,
+              "retraso_fuente_s": 4,
+              "operaciones": 5,
+              "antiguedad_operacion_s": 6,
+              "tipo_volumen": 7,
+              "unidades": 8,
+              "suma_volumen": 9,
+              "diferencia_unidades": 10
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "right",
+            "filterable": true
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "instrumento"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Instrumento"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moneda"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Moneda"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "precio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Último"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "antiguedad_cotizacion_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Antigüedad cotización"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 45
+                    },
+                    {
+                      "color": "red",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "retraso_fuente_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Antigüedad en origen"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "operaciones"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Operaciones"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "antiguedad_operacion_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Última operación"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 120
+                    },
+                    {
+                      "color": "red",
+                      "value": 300
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tipo_volumen"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Volumen del feed"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unidades"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Unidades (cotización)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "suma_volumen"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Unidades (intradiario)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "diferencia_unidades"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Diferencia"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Instrumento",
+            "desc": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 106,
+      "type": "timeseries",
+      "title": "Escrituras por medida (puntos por minuto)",
+      "description": "Cantidad de puntos que llegaron a InfluxDB por minuto: cotizaciones, libro, operaciones y rondas del gateway.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"precio\" or r._field == \"duracion_s\")\n  |> group(columns: [\"_measurement\"])\n  |> aggregateWindow(every: 1m, fn: count, createEmpty: true)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels._measurement}",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ]
+}

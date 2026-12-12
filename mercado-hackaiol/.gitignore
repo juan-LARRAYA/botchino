@@ -1,0 +1,24 @@
+/registros/
+/datos/
+/captura.json
+/tablero.html
+/plotly.min.js
+/lectura.js
+/version.js
+/.publicacion.lock
+__pycache__/
+.venv/
+.env
+.DS_Store
+
+# Stack local: credenciales y archivos que Node-RED genera al correr
+/stack/.env
+/stack/nodered/.config.*.json
+/stack/nodered/.*.backup
+/stack/nodered/flows_cred.json
+/stack/nodered/settings.js
+/stack/nodered/lib/
+/stack/nodered/node_modules/
+/stack/nodered/package*.json
+/stack/nodered/context/
+/historico/

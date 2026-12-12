@@ -1,0 +1,1797 @@
+{
+  "uid": "hackaiol-mercado",
+  "title": "HackaIOL · Mercado en vivo",
+  "tags": [
+    "hackaiol",
+    "mercado"
+  ],
+  "timezone": "America/Argentina/Buenos_Aires",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "instrumento",
+        "label": "Instrumento",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "hackaiol-influx"
+        },
+        "query": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and r._field == \"precio\")\n  |> last()\n  |> map(fn: (r) => ({_value: r.mercado + \":\" + r.simbolo}))\n  |> group()\n  |> sort()",
+        "definition": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and r._field == \"precio\")\n  |> last()\n  |> map(fn: (r) => ({_value: r.mercado + \":\" + r.simbolo}))\n  |> group()\n  |> sort()",
+        "refresh": 2,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "BCBA:GGAL",
+          "value": "BCBA:GGAL"
+        },
+        "options": [],
+        "hide": 0
+      },
+      {
+        "name": "mercado",
+        "label": "Mercado",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "hackaiol-influx"
+        },
+        "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"mercado\", tag: \"mercado\", predicate: (r) => r._measurement == \"cotizacion\", start: -12h)",
+        "definition": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"mercado\", tag: \"mercado\", predicate: (r) => r._measurement == \"cotizacion\", start: -12h)",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0
+      },
+      {
+        "name": "intervalo",
+        "label": "Vela",
+        "type": "custom",
+        "query": "5s,10s,15s,1m,5m",
+        "current": {
+          "text": "1m",
+          "value": "1m"
+        },
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [
+          {
+            "text": "5s",
+            "value": "5s",
+            "selected": false
+          },
+          {
+            "text": "10s",
+            "value": "10s",
+            "selected": false
+          },
+          {
+            "text": "15s",
+            "value": "15s",
+            "selected": false
+          },
+          {
+            "text": "1m",
+            "value": "1m",
+            "selected": true
+          },
+          {
+            "text": "5m",
+            "value": "5m",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Decisión",
+      "type": "link",
+      "url": "/d/hackaiol-decision",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Portafolio",
+      "type": "link",
+      "url": "/d/hackaiol-portafolio",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Verificación",
+      "type": "link",
+      "url": "/d/hackaiol-verificacion",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Simulación",
+      "type": "link",
+      "url": "/d/hackaiol-simulacion",
+      "icon": "dashboard"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Frescas ≤ 60 s",
+      "description": "Instrumentos con una cotización recibida en el último minuto. El universo tiene 66.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -60s)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and r._field == \"precio\")\n  |> last()\n  |> group()\n  |> count()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 66
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Ronda",
+      "description": "Tiempo que tardó la última ronda. Debe quedar por debajo de su objetivo: 5 s con la API de IOL, 10 s solo con el MCP.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -10m)\n  |> filter(fn: (r) => r._measurement == \"gateway\" and r._field == \"duracion_s\")\n  |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Latencia p95",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -10m)\n  |> filter(fn: (r) => r._measurement == \"gateway\" and r._field == \"latencia_p95_s\")\n  |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Operaciones",
+      "description": "Operaciones intradiarias guardadas en InfluxDB para la sesión.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -12h)\n  |> filter(fn: (r) => r._measurement == \"operacion\" and r._field == \"precio\")\n  |> group()\n  |> count()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Señales",
+      "description": "Acciones cuyo retorno a 5 min se aparta de la mediana de su mercado (z robusto ≥ 3,5).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"alertas_corte\" and r._field == \"senales\")\n  |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Fallas MCP",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -10m)\n  |> filter(fn: (r) => r._measurement == \"gateway\" and r._field == \"fallas\")\n  |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 7,
+      "type": "candlestick",
+      "title": "${instrumento} · velas de ${intervalo}",
+      "description": "Velas OHLC armadas en InfluxDB con las operaciones del intradiario. El volumen aparece cuando la codificación es identificable.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "import \"strings\"\nsel = strings.split(v: \"${instrumento}\", t: \":\")\n\nbase = from(bucket: \"mercado\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"operacion\" and r.mercado == sel[0] and r.simbolo == sel[1])\nprecio = base |> filter(fn: (r) => r._field == \"precio\")\napertura = precio |> aggregateWindow(every: ${intervalo}, fn: first, createEmpty: false, timeSrc: \"_start\") |> set(key: \"_field\", value: \"open\")\nmaximo = precio |> aggregateWindow(every: ${intervalo}, fn: max, createEmpty: false, timeSrc: \"_start\") |> set(key: \"_field\", value: \"high\")\nminimo = precio |> aggregateWindow(every: ${intervalo}, fn: min, createEmpty: false, timeSrc: \"_start\") |> set(key: \"_field\", value: \"low\")\ncierre = precio |> aggregateWindow(every: ${intervalo}, fn: last, createEmpty: false, timeSrc: \"_start\") |> set(key: \"_field\", value: \"close\")\nvolumen = base |> filter(fn: (r) => r._field == \"volumen\") |> aggregateWindow(every: ${intervalo}, fn: sum, createEmpty: false, timeSrc: \"_start\") |> set(key: \"_field\", value: \"volume\")\nunion(tables: [apertura, maximo, minimo, cierre, volumen])\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> keep(columns: [\"_time\", \"open\", \"high\", \"low\", \"close\", \"volume\"])\n  |> sort(columns: [\"_time\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mode": "candles+volume",
+        "candleStyle": "candles",
+        "colorStrategy": "open-close",
+        "colors": {
+          "up": "green",
+          "down": "red"
+        },
+        "includeAllFields": false,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Libro de órdenes · ${instrumento}",
+      "description": "Cinco mejores puntas de la última ronda.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "import \"strings\"\nsel = strings.split(v: \"${instrumento}\", t: \":\")\n\nfrom(bucket: \"mercado\")\n  |> range(start: -40s)\n  |> filter(fn: (r) => r._measurement == \"libro\" and r.mercado == sel[0] and r.simbolo == sel[1])\n  |> last()\n  |> map(fn: (r) => ({posicion: r.posicion, columna: r.lado + \"_\" + r._field, _value: r._value}))\n  |> group()\n  |> pivot(rowKey: [\"posicion\"], columnKey: [\"columna\"], valueColumn: \"_value\")\n  |> sort(columns: [\"posicion\"])\n  |> keep(columns: [\"posicion\", \"compra_cantidad\", \"compra_precio\", \"venta_precio\", \"venta_cantidad\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "right"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "posicion"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pos."
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "compra_cantidad"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cant. compra"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "compra_precio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Compra"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "venta_precio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Venta"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "venta_cantidad"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cant. venta"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Cotización · ${instrumento}",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 11,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "import \"strings\"\nsel = strings.split(v: \"${instrumento}\", t: \":\")\n\nfrom(bucket: \"mercado\")\n  |> range(start: -10m)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and r.mercado == sel[0] and r.simbolo == sel[1])\n  |> filter(fn: (r) => r._field == \"precio\" or r._field == \"variacion\" or r._field == \"spread_pb\" or r._field == \"retraso_fuente_s\")\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: r._value}))\n  |> group(columns: [\"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "precio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Último"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "variacion"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rueda"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "text",
+                      "value": 0
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.0001
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "spread_pb"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Spread (pb)"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "retraso_fuente_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Antigüedad en origen"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Último, compra y venta · ${instrumento}",
+      "description": "Una muestra por ronda del gateway.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "import \"strings\"\nsel = strings.split(v: \"${instrumento}\", t: \":\")\n\nfrom(bucket: \"mercado\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and r.mercado == sel[0] and r.simbolo == sel[1])\n  |> filter(fn: (r) => r._field == \"precio\" or r._field == \"bid\" or r._field == \"ask\")\n  |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: r._value}))\n  |> group(columns: [\"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "precio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Último"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#aab7ff"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bid"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Compra"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ask"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Venta"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Variación de rueda por instrumento (%)",
+      "description": "Filtrado por la variable Mercado.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and r._field == \"variacion\" and contains(value: r.mercado, set: ${mercado:json}))\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, simbolo: r.simbolo}))\n  |> group(columns: [\"simbolo\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "displayName": "${__field.labels.simbolo}",
+          "custom": {
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Ranking del mercado",
+      "description": "Última cotización de cada instrumento. Un clic en el símbolo lo abre arriba. El monto se compara dentro de la misma moneda.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 16,
+        "h": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "datos = from(bucket: \"mercado\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and contains(value: r.mercado, set: ${mercado:json}))\n  |> filter(fn: (r) => r._field == \"precio\" or r._field == \"variacion\" or r._field == \"unidades\" or r._field == \"monto\" or r._field == \"spread_pb\")\n  |> last()\nedad = datos\n  |> filter(fn: (r) => r._field == \"precio\")\n  |> map(fn: (r) => ({r with _field: \"antiguedad_s\", _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0}))\nunion(tables: [datos, edad])\n  |> map(fn: (r) => ({mercado: r.mercado, simbolo: r.simbolo, moneda: r.moneda, _field: r._field, _value: float(v: r._value)}))\n  |> group()\n  |> pivot(rowKey: [\"mercado\", \"simbolo\", \"moneda\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> keep(columns: [\"simbolo\", \"mercado\", \"moneda\", \"precio\", \"variacion\", \"unidades\", \"monto\", \"spread_pb\", \"antiguedad_s\"])\n  |> sort(columns: [\"variacion\"], desc: true)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "right",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "simbolo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Símbolo"
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Ver ${__data.fields.simbolo}",
+                    "url": "/d/hackaiol-mercado?${__url_time_range}&var-instrumento=${__data.fields.mercado}:${__data.fields.simbolo}&var-intervalo=${intervalo}"
+                  }
+                ]
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mercado"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mercado"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moneda"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Moneda"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "precio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Último"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "variacion"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rueda"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "text",
+                      "value": 0
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.0001
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unidades"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Unidades"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "monto"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Monto negociado"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "spread_pb"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Spread (pb)"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "antiguedad_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Antigüedad"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 45
+                    },
+                    {
+                      "color": "red",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Rueda",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Volumen por mercado y moneda",
+      "description": "Suma de una cotización acumulada por acción. Cubre el universo seguido.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 24,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "base = from(bucket: \"mercado\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"cotizacion\" and (r._field == \"monto\" or r._field == \"unidades\"))\n  |> last()\nsumas = base\n  |> group(columns: [\"mercado\", \"moneda\", \"_field\"])\n  |> sum()\nacciones = base\n  |> filter(fn: (r) => r._field == \"monto\")\n  |> group(columns: [\"mercado\", \"moneda\"])\n  |> count()\n  |> map(fn: (r) => ({r with _field: \"acciones\", _value: float(v: r._value)}))\nunion(tables: [sumas, acciones])\n  |> map(fn: (r) => ({mercado: r.mercado, moneda: r.moneda, _field: r._field, _value: float(v: r._value)}))\n  |> group()\n  |> pivot(rowKey: [\"mercado\", \"moneda\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> keep(columns: [\"mercado\", \"moneda\", \"acciones\", \"unidades\", \"monto\"])\n  |> sort(columns: [\"mercado\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "right"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mercado"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mercado"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moneda"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Moneda"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "acciones"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Acciones"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unidades"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Unidades"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "monto"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Monto negociado"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Movimientos atípicos frente al mercado",
+      "description": "Retorno a 5 min de cada acción frente a la mediana de su mercado. Calculado por dashboard.py en cada publicación.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 30,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"alerta\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"simbolo\", \"mercado\", \"direccion\", \"retorno_pct\", \"mediana_pares_pct\", \"z_robusto\"])\n  |> sort(columns: [\"_time\"], desc: true)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "right"
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "_time"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Corte"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "simbolo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Símbolo"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "direccion"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Señal"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "retorno_pct"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Retorno 5 min"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mediana_pares_pct"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mediana pares"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "z_robusto"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "z robusto"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Gateway · duración de ronda y latencia",
+      "description": "Si la duración supera el objetivo, la ronda siguiente empieza al terminar la anterior.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gateway\")\n  |> filter(fn: (r) => r._field == \"duracion_s\" or r._field == \"objetivo_s\" or r._field == \"latencia_p95_s\" or r._field == \"latencia_p50_s\" or r._field == \"api_latencia_p95_s\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "duracion_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Duración de ronda"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "objetivo_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Objetivo"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "latencia_p95_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Latencia p95 MCP"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "latencia_p50_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Latencia p50 MCP"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "api_latencia_p95_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Latencia p95 API"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Gateway · solicitudes y cobertura por ronda",
+      "description": "Solicitudes por ronda a cada fuente. Con la API, el screener trae el universo en pocas solicitudes y el MCP completa libro, monto e intradiarios. Los intradiarios sin cambios se omiten porque las unidades acumuladas no cambiaron.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "hackaiol-influx"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "hackaiol-influx"
+          },
+          "query": "from(bucket: \"mercado\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gateway\")\n  |> filter(fn: (r) => r._field == \"solicitudes\" or r._field == \"cotizadas\" or r._field == \"intradiarios\" or r._field == \"intradiarios_sin_cambio\" or r._field == \"fallas\" or r._field == \"operaciones_nuevas\" or r._field == \"api_solicitudes\" or r._field == \"api_cotizadas\" or r._field == \"api_individuales\" or r._field == \"api_fallas\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "solicitudes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Solicitudes al MCP"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cotizadas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cotizaciones del MCP"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "api_solicitudes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Solicitudes a la API"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "api_cotizadas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cotizaciones de la API"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "api_individuales"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cotizaciones individuales de la API"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "api_fallas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Fallas de la API"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "intradiarios"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Intradiarios pedidos"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "intradiarios_sin_cambio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Intradiarios omitidos sin cambios"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fallas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Fallas"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "operaciones_nuevas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Operaciones nuevas"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ]
+}
