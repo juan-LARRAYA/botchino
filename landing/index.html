@@ -27,10 +27,22 @@
   header nav { display:flex; gap:clamp(14px,3vw,30px); }
   header nav a:last-child { color:var(--fg); font-weight:500; }
 
-  .cinta { border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); padding:10px 0; min-height:40px; font-size:12px; overflow:hidden; mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .pista { display:flex; width:max-content; animation:cinta 35s linear infinite; }
+  .cinta { border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); display:flex; align-items:center; min-height:48px; font-size:14px; overflow:hidden; }
+  .ventana { flex:1; min-width:0; overflow:hidden; mask-image:linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 22px), transparent); }
+  .pista { display:flex; width:max-content; animation:cinta 140s linear infinite; }
+  .cinta.pausada .pista { animation-play-state:paused; }
+  @media (hover:hover) { .ventana:hover .pista { animation-play-state:paused; } }
+  #pausa { width:46px; height:44px; flex-shrink:0; display:grid; place-items:center; background:none; color:#ddd; border:0; cursor:pointer; }
+  #pausa:hover { color:#fff; }
+  #pausa:focus-visible { outline-offset:-4px; }
+  #pausa::before { content:""; box-sizing:content-box; width:4px; height:13px; border-inline:3px solid currentColor; }
+  .pausada #pausa::before { width:0; height:0; border:7px solid transparent; border-left:11px solid currentColor; margin-left:7px; }
+  @media (prefers-reduced-motion:reduce) { #pausa,.pista [aria-hidden] { display:none; } .ventana { overflow-x:auto; } }
+  .variacion { font-weight:600; color:#c4c4c4; }
+  .variacion.sube { color:#4ade88; }
+  .variacion.baja { color:#ff8189; }
   .pista span.t { display:flex; gap:8px; white-space:nowrap; padding:0 24px; }
-  .pista .s { color:var(--fg); } .pista .p { color:var(--mut); } .pista .v { color:var(--dim); }
+  .pista .s { color:#fff; font-weight:600; } .pista .p { color:#d3d3d3; }
   @keyframes cinta { to { transform:translateX(-50%); } }
 
   .hero { display:grid; align-items:center; gap:36px; padding:48px 0 56px; }
@@ -145,7 +157,10 @@
 </head>
 <body>
 <header class="ancho"><b>botchino</b><nav aria-label="Principal"><a href="#como">Cómo funciona</a><a href="/dashboard">Dashboard</a><a href="/panel">Entrar</a></nav></header>
-<div class="cinta num" aria-hidden="true"><div class="pista" id="pista"></div></div>
+<div class="cinta num" id="cinta" role="region" aria-label="Cotizaciones del simulador">
+  <div class="ventana"><div class="pista" id="pista"></div></div>
+  <button type="button" id="pausa" aria-label="Pausar cotizaciones" title="Pausar cotizaciones"></button>
+</div>
 
 <main class="ancho">
   <section class="hero" aria-labelledby="titular">
@@ -153,10 +168,10 @@
       <h1 id="titular">Tu cartera de IOL, por WhatsApp.</h1>
       <p class="lead">Preguntale a Botchino cuánto tenés, consultá precios y revisá propuestas de inversión. Vos decidís qué hacer.</p>
       <div class="cta">
-        <a class="btn wa" href="/empezar">Probar en la web
+        <a class="btn wa" href="/empezar">Empezar
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
-        <span class="nota">Demo gratis y sin registro</span>
+        <a class="nota" href="/mercado">Probar sin registro ↗</a>
       </div>
     </div>
 
@@ -194,7 +209,7 @@
         <div class="precio"><b>US$ 0</b><span>para siempre</span></div>
         <p class="baj">Usa tu propio Claude.</p>
         <ul><li>Alertas por WhatsApp</li><li>Confirmás con SI o NO</li><li>Tu tesis y tu historial en la web</li><li>Se ejecuta en la próxima ronda de tu Claude</li></ul>
-        <a class="btn claro" href="/empezar">Probar en la web</a>
+        <a class="btn claro" href="/empezar">Empezar</a>
       </div>
       <div class="plan pro">
         <span class="nom">Pro</span>
@@ -222,6 +237,17 @@
 const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (n) => (n > 0 ? "+" : "") + fmt(n) + "%";
+function variacion(valor) {
+  if (valor == null || !Number.isFinite(Number(valor))) return '<span class="variacion">—</span>';
+  const n = Math.round(Number(valor)*100)/100;
+  return `<span class="variacion ${n>0?"sube":n<0?"baja":""}">${pct(n)}</span>`;
+}
+$("pausa").onclick = () => {
+  const pausada = $("cinta").classList.toggle("pausada");
+  const accion = pausada ? "Reanudar cotizaciones" : "Pausar cotizaciones";
+  $("pausa").setAttribute("aria-label",accion);
+  $("pausa").title = accion;
+};
 const simbolo = s => String(s).replace(/[^A-Za-z0-9.-]/g, "");
 const tildes = '<svg width="17" height="12" viewBox="0 0 18 12" fill="none" stroke="#53bdeb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 6 4 4 8-9 M7 7l3 3 7-8"/></svg>';
 const chat = $("msgs");
@@ -230,8 +256,14 @@ const datos = fetch("/api/datos", { signal:AbortSignal.timeout(8500) })
   .then(r => r.ok ? r.json() : null)
   .then(d => {
     const op = d?.operados || [];
-    const cinta = op.map(i => `<span class="t"><span class="s">${simbolo(i.s)}</span><span class="p">${fmt(i.last)}</span><span class="v">${pct(i.chg)}</span></span>`).join("");
-    $("pista").innerHTML = cinta + cinta;
+    const cinta = op.map(i => `<span class="t"><span class="s">${simbolo(i.s)}</span><span class="p">${fmt(i.last)}</span>${variacion(i.chg)}</span>`).join("");
+    $("cinta").style.display = op.length ? "" : "none";
+    $("pista").innerHTML = cinta + cinta.replaceAll('class="t"', 'class="t" aria-hidden="true"');
+    const velocidad = () => {
+      $("pista").style.animationDuration = ($("pista").scrollWidth / 2 / 28) + "s";
+    };
+    velocidad();
+    new ResizeObserver(velocidad).observe($("pista"));
     return d;
   }).catch(() => null);
 
@@ -273,14 +305,14 @@ async function reproducir() {
   if (vuelta !== actual) return;
   const cartera = d?.cartera?.filter(x => x.moneda === "ARS").slice(0,4);
   if (cartera?.length) {
-    await esperar(1600);
+    await esperar(2600);
     if (vuelta !== actual) return;
     mostrar("¿Cómo está mi cartera?", true);
     const barras = cartera.map((x,n) => `<div class="barra"><span class="n">${simbolo(x.s)}</span><span class="pista2"><i class="${n === 0 ? "g" : ""}" style="width:${Math.max(3,x.peso).toFixed(1)}%"></i></span><span class="v">${fmt(x.peso,1)}%</span></div>`).join("");
     await responder('<div class="tit"><b>Tu cartera en pesos</b></div>' + barras, true);
   }
   if (vuelta !== actual) return;
-  await esperar(1900);
+  await esperar(3800);
   if (vuelta !== actual) return;
   const g = d?.ggal;
   if (!g?.last) {
@@ -289,9 +321,9 @@ async function reproducir() {
     return;
   }
   mostrar("¿A cuánto está Galicia?", true);
-  await responder(`<b>GGAL</b> · Grupo Financiero Galicia\n$ ${fmt(g.last)} (${pct(g.chg)} hoy)`);
+  await responder(`<b>GGAL</b> · Grupo Financiero Galicia\n$ ${fmt(g.last)} (${variacion(g.chg)} hoy)`);
   if (!g.ask || vuelta !== actual) return;
-  await esperar(1550);
+  await esperar(3000);
   if (vuelta !== actual) return;
   mostrar("Comprá 10 GGAL", true);
   await responder(`<b>Comprar 10 GGAL</b>\nPrecio $ ${fmt(g.ask)}\nImporte sin comisión $ ${fmt(g.ask*10)}\n\nRespondé <b>SI</b> para confirmar o <b>NO</b> para cancelar.`);

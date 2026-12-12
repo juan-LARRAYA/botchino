@@ -6,7 +6,7 @@ Operamos contra el **simulador de IOL** del hackathon, solo por el MCP y la API 
 
 ## Dónde corre Botchino
 
-El bot funciona en [Vercel](https://bochino.vercel.app). Podés apagar la computadora del equipo y seguir usando WhatsApp. La web pública incluye el [simulador](https://bochino.vercel.app/empezar) y el [dashboard de Facu](https://bochino.vercel.app/dashboard).
+El bot funciona en [Vercel](https://bochino.vercel.app). Podés apagar la computadora del equipo y seguir usando WhatsApp. La web pública incluye el [simulador](https://bochino.vercel.app/mercado) y el [dashboard de Facu](https://bochino.vercel.app/dashboard).
 
 ```mermaid
 flowchart TB
@@ -30,7 +30,7 @@ flowchart TB
 
 ## Acceso libre
 
-En [Empezar](https://bochino.vercel.app/empezar) podés consultar cotizaciones del simulador y armar un perfil orientativo sin registro. El perfil resume cinco respuestas sobre objetivo, plazo, liquidez, experiencia y tolerancia al riesgo. Es independiente del [test de IOL](https://iol.invertironline.com/user/test-del-inversor).
+En [Mercado](https://bochino.vercel.app/mercado) podés consultar cotizaciones del simulador y armar un perfil orientativo sin registro. El perfil resume cinco respuestas sobre objetivo, plazo, liquidez, experiencia y tolerancia al riesgo. Es independiente del [test de IOL](https://iol.invertironline.com/user/test-del-inversor).
 
 El [dashboard de IOL Cortex](https://bochino.vercel.app/dashboard) permite explorar los datos históricos de la simulación. Cada despliegue usa los archivos `iol-cortex/out/desk.json` y `matrix.json` incluidos en esa versión. El motor Bun queda en local.
 
@@ -38,7 +38,7 @@ El [dashboard de IOL Cortex](https://bochino.vercel.app/dashboard) permite explo
 
 1. Desde un número habilitado en BotChino y en la lista de prueba de Meta, [abrí el chat](https://wa.me/15551815844). Con el agente externo desconectado, escribí `hola`, después `cartera` y `puntas GGAL`.
 2. Para mostrar una propuesta, escribí `comprar 1 GGAL`. Si hay oferta, revisá el precio, la comisión y el total. Respondé **NO** para cancelar la demo. **SI** dentro de dos minutos puede enviar la orden al simulador si la ejecución está habilitada.
-3. En [Empezar](https://bochino.vercel.app/empezar), tocá **Pedir código por WhatsApp**. Enviá la palabra **código** desde tu propio número y volvé con los seis dígitos. Conectá Claude, IOL y completá tus preferencias. Agregá el conector `https://bochino.vercel.app/api/mcp` y el de IOL en Claude. Revisá los permisos en el [panel](https://bochino.vercel.app/panel).
+3. En [Empezar](https://bochino.vercel.app/empezar), ingresá tu número y tocá **Mandarme el código**. Si es tu primera conversación, enviá **código** desde WhatsApp y volvé con los seis dígitos. Conectá Claude, IOL y completá tus preferencias. Agregá el conector `https://bochino.vercel.app/api/mcp` y el de IOL en Claude. Revisá los permisos en el [panel](https://bochino.vercel.app/panel).
 
 Con `analizá mi cartera`, Sol consulta el simulador y resume la concentración de las posiciones según tu perfil. Para ese análisis, la API directa recibe la pregunta, el perfil orientativo y hasta 15 símbolos con moneda, peso y variación frente al costo. El servidor omite cantidades y saldos.
 

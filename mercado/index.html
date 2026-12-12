@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>botchino · Mercado</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='black'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='18' fill='white' text-anchor='middle'>b</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="/comun/acceso.css" rel="stylesheet" />
+</head>
+<body>
+<header class="ancho"><a href="/"><b>botchino</b></a><nav><a class="d" href="/dashboard">Dashboard</a><a class="d" href="/empezar">Entrar</a></nav></header>
+
+<main class="ancho">
+  <aside class="rapido" id="rapido" aria-label="Acceso rápido a WhatsApp">
+    <div class="etiqueta">SIMULADOR IOL · SIN REGISTRO</div>
+    <h2>Explorá el mercado</h2>
+    <a class="atajo" href="https://wa.me/15551815844?text=Hola" target="_blank" rel="noopener">Ir directo a WhatsApp ↗</a>
+    <p class="baj">Consultá una acción por su símbolo y mirá cómo se movió el precio durante la rueda.</p>
+    <form id="buscar" class="fila">
+      <input id="simbolo" aria-label="Símbolo de la acción" maxlength="10" required value="GGAL" autocapitalize="characters" autocomplete="off">
+      <button class="btn claro">Consultar</button>
+    </form>
+    <div id="sugeridos" aria-label="Símbolos frecuentes"><button>GGAL</button><button>YPFD</button><button>PAMP</button><button>ALUA</button></div>
+    <div class="vista"><p role="status" id="resultado">Consultando IOL…</p><img id="grafico" width="1080" height="710" hidden alt=""></div>
+    <details id="demoPerfil">
+      <summary>Conocé tu perfil de inversión</summary>
+      <div id="prueba"></div>
+      <p class="ayuda">Estas respuestas quedan en esta pestaña.</p>
+    </details>
+    <details>
+      <summary>¿Cómo se compra una acción?</summary>
+      <ol class="inst">
+        <li>Mandá <b>GGAL</b> para consultar el precio de una acción de Grupo Financiero Galicia. Consultar el precio no genera una orden.</li>
+        <li>Escribí <b>comprar 1 GGAL</b> para pedir una propuesta. Revisá la cantidad, el precio por acción, la comisión y el total.</li>
+        <li>Respondé <b>NO</b> para cancelar. Para enviar la orden al simulador, respondé <b>SI</b> dentro de 2 minutos. Si no respondés, la propuesta vence.</li>
+      </ol>
+      <a class="ejemplo" href="https://wa.me/15551815844?text=GGAL" target="_blank" rel="noopener">Consultar el precio de GGAL en WhatsApp ↗</a>
+    </details>
+  </aside>
+</main>
+<script type="module">
+import { PERFIL, resumenPerfil, armarEstrategia } from "/comun/estrategia.js";
+const $ = (id) => document.getElementById(id);
+armarEstrategia(document.createElement("div"));
+const prueba = $("prueba");
+for (const [key,pregunta,opciones] of PERFIL) {
+  const label = document.createElement("label");
+  label.textContent = pregunta;
+  const select = document.createElement("select");
+  select.name = key;
+  select.add(new Option("Elegí una opción",""));
+  for (const [v,n] of Object.entries(opciones)) select.add(new Option(n,v));
+  label.append(select);
+  prueba.append(label);
+}
+prueba.className = "est-perfil";
+const salida = document.createElement("output");
+salida.setAttribute("aria-live","polite");
+prueba.append(salida);
+const perfilDemo = () => Object.fromEntries([...prueba.querySelectorAll("select")].map(s=>[s.name,s.value]).filter(([,v])=>v));
+prueba.onchange = () => { salida.textContent = resumenPerfil(perfilDemo()); };
+let consulta = 0;
+async function consultar() {
+  const turno = ++consulta;
+  const s = $("simbolo").value.trim().toUpperCase();
+  $("grafico").hidden = true;
+  $("resultado").className = "";
+  $("resultado").textContent = "Consultando IOL…";
+  for (const b of document.querySelectorAll("#sugeridos button")) b.setAttribute("aria-pressed",b.textContent === s);
+  try {
+    if (!/^[A-Z0-9]{1,10}$/.test(s)) throw Error();
+    const r = await fetch("/api/grafico?simbolo="+s);
+    if (!r.ok) throw Error();
+    const blob = await r.blob();
+    if (turno !== consulta) return;
+    const img = $("grafico");
+    if (img.src) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(blob);
+    img.alt = decodeURIComponent(r.headers.get("X-Resumen") || s);
+    img.hidden = false;
+    $("resultado").textContent = img.alt;
+    $("resultado").className = "solo-lector";
+  } catch {
+    if (turno === consulta) $("resultado").textContent = "No hay cotización disponible. Revisá el símbolo o probá otra acción.";
+  }
+}
+$("buscar").onsubmit = e => { e.preventDefault(); consultar(); };
+for (const b of document.querySelectorAll("#sugeridos button")) b.onclick = () => { $("simbolo").value=b.textContent; consultar(); };
+consultar();
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+
+  :root { --fg:#ededed; --mut:#d1d1d1; --dim:#b6b6b6; --line:#707070; --hair:#363636; --wa:#25d366; }
+  * { box-sizing:border-box; }
+  html { color-scheme:dark; background:#000; }
+  body { margin:0; background:#000; color:var(--fg); font:16px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  ::selection { background:#ededed; color:#000; }
+  :focus-visible { outline:3px solid var(--wa); outline-offset:3px; border-radius:4px; }
+  a { color:inherit; text-decoration:none; }
+  .ancho { max-width:568px; margin:0 auto; padding:0 24px; }
+  header { height:64px; display:flex; align-items:center; justify-content:space-between; }
+  header b { font-weight:600; letter-spacing:-.02em; color:#fff; }
+  header a.d { font-size:16px; color:var(--mut); } header a.d:hover { color:#fff; }
+
+  main.ancho { padding-block:18px 72px; }
+  input { min-width:0; }
+  input::placeholder,textarea::placeholder { color:#aaa; }
+  .rapido { margin:0 0 28px; padding-bottom:18px; border-bottom:1px solid var(--hair); }
+  .rapido h2 { margin:0; font-size:clamp(26px,5vw,32px); line-height:1.18; letter-spacing:-.04em; font-weight:600; }
+  .rapido .btn { gap:10px; margin-top:16px; }
+  .rapido svg { width:22px; height:22px; }
+  .rapido details { margin-top:10px; }
+  .rapido summary { cursor:pointer; padding:10px 0; font-weight:500; }
+  .rapido ol { margin-top:8px; }
+  .rapido a.ejemplo { color:var(--wa); text-decoration:underline; text-underline-offset:4px; display:inline-block; padding:10px 0; }
+  .baj strong { color:white; font-weight:600; }
+  .paso h1:focus { outline:none; }
+  .msg:not(:empty) { color:#ffb9ac; }
+  @media (max-width:480px) { .ancho { padding-inline:18px; } main.ancho { padding-top:10px; } }
+  @media (prefers-reduced-motion:reduce) { .paso.on { animation:none !important; } }
+  .progreso { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:18px; }
+  .progreso i { height:4px; background:var(--hair); border-radius:1px; transition:background .2s; }
+  .progreso i.on { background:var(--wa); }
+  .paso { display:none; } .paso.on { display:block; animation:entra .18s ease-out; }
+  @keyframes entra { from { opacity:0; transform:translateY(3px); } }
+  .n { font:14px "Geist Mono", monospace; color:var(--dim); margin:0 0 12px; }
+  h1 { font-size:clamp(24px,5vw,28px); line-height:1.15; font-weight:600; letter-spacing:-.04em; color:#fff; margin:0; }
+  .baj { margin:12px 0 0; font-size:16px; line-height:1.6; color:var(--mut); }
+  form, .cuerpo { margin-top:24px; }
+  label { display:block; font-size:16px; color:var(--mut); margin-bottom:8px; }
+  .fila { display:flex; gap:8px; }
+  input, textarea { width:100%; background:#000; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:0 14px; min-height:50px; font:16px "Geist", sans-serif; transition:border-color .15s; }
+  input:focus, textarea:focus { outline:none; border-color:var(--fg); }
+  textarea { height:140px; padding:12px 14px; line-height:1.5; resize:vertical; }
+  .pre { flex:0 0 64px; display:grid; place-items:center; border:1px solid var(--line); border-radius:6px; color:var(--mut); font-size:16px; }
+  .codigo { font:24px "Geist Mono", monospace; letter-spacing:.4em; text-align:center; }
+  .ayuda { margin:8px 0 0; font-size:16px; color:var(--dim); }
+  .msg { margin:16px 0 0; font-size:16px; color:#fff; min-height:0; }
+  .btn { display:inline-flex; width:100%; min-height:50px; align-items:center; justify-content:center; border-radius:6px; padding:0 20px; font:600 16px "Geist", sans-serif; border:0; cursor:pointer; margin-top:24px; transition:opacity .15s; }
+  .btn:hover { opacity:.85; } .btn:disabled { opacity:.5; cursor:default; }
+  .btn.claro { background:var(--fg); color:#000; }
+  .btn.wa { background:var(--wa); color:#000; }
+  .btn.borde { background:none; border:1px solid var(--line); color:var(--fg); } .btn.borde:hover { opacity:1; border-color:var(--fg); }
+  .link { display:block; min-height:44px; padding:10px 0; text-align:center; margin-top:16px; font-size:16px; color:var(--mut); background:none; border:0; width:100%; cursor:pointer; font-family:inherit; }
+  .link:hover { color:#fff; }
+  .copia { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:6px; padding:4px 4px 4px 14px; }
+  .copia code { flex:1; font:14px "Geist Mono", monospace; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .copia button { min-height:44px; padding:0 14px; border-radius:4px; border:0; background:var(--hair); color:var(--fg); font:500 15px "Geist", sans-serif; cursor:pointer; }
+  ol.inst { list-style:none; counter-reset:i; padding:0; margin:24px 0 0; }
+  ol.inst li { counter-increment:i; position:relative; padding:0 0 14px 32px; color:var(--mut); font-size:16px; }
+  ol.inst li::before { content:counter(i); position:absolute; left:0; top:1px; width:20px; height:20px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font:11px "Geist Mono", monospace; color:#fff; }
+  ol.inst b { color:#fff; font-weight:500; }
+  .permisos-iol { margin-top:8px; border-top:1px solid var(--line); padding-top:20px; }
+  .permisos-iol .t { margin:0 0 10px; font-size:16px; color:var(--mut); }
+  .permisos-iol ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .permisos-iol li { position:relative; padding-left:24px; font-size:16px; color:var(--fg); }
+  .permisos-iol li::before { content:"✓"; position:absolute; left:2px; color:var(--wa); font-size:16px; }
+  .pedido { border:1px solid var(--line); border-radius:6px; padding:16px; font-size:16px; color:var(--fg); line-height:1.6; white-space:pre-line; max-height:320px; overflow:auto; }
+  header.ancho { height:76px; border-bottom:1px solid #252525; }
+  header b { font-size:21px; letter-spacing:-.045em; }
+  header nav { display:flex; align-items:center; gap:22px; }
+  main.ancho { padding-block:46px 72px; }
+  .config { min-width:0; }
+  .etiqueta,.n { font:500 13px/1.6 "Geist Mono",monospace; letter-spacing:.05em; color:var(--wa); }
+  .rapido { margin:0; border:0; min-width:0; }
+  .rapido h2 { margin-top:12px; font-size:clamp(32px,3.7vw,46px); letter-spacing:-.05em; }
+  .rapido details { border-bottom:1px solid var(--hair); padding-block:5px; }
+  .atajo { color:#64e398; display:inline-block; margin-top:10px; font-weight:500; text-underline-offset:4px; }
+  .atajo:hover { text-decoration:underline; }
+  .rapido summary { list-style:none; }
+  .rapido summary::-webkit-details-marker { display:none; }
+  .rapido summary::after { float:right; content:"+"; color:var(--wa); font-size:22px; line-height:1; }
+  .rapido details[open] summary::after { content:"−"; }
+  #buscar { margin-top:22px; }
+  #buscar .btn { margin:0; width:auto; }
+  #simbolo { font-weight:500; text-transform:uppercase; }
+  #sugeridos { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 18px; }
+  #sugeridos button { font:500 14px "Geist Mono",monospace; border-radius:22px; padding:8px 14px; background:#101010; color:#ddd; border:1px solid #525252; cursor:pointer; }
+  #sugeridos button[aria-pressed=true] { background:#0e2818; border-color:var(--wa); color:#7beda6; }
+  .vista { border:1px solid #313538; border-radius:16px; background:#0b1012; display:grid; place-items:center; overflow:hidden; min-height:140px; }
+  .vista img { width:100%; height:auto; display:block; }
+  .vista [hidden] { display:none; }
+  .vista p { margin:16px; color:var(--mut); }
+  .solo-lector { position:absolute; width:1px; height:1px; clip-path:inset(100%); overflow:hidden; }
+  .btn { border-radius:9px; }
+  .btn.wa { font-weight:600; }
+  .progreso { margin-bottom:22px; }
+  @media(max-width:840px) {
+    main.ancho { padding-block:24px 50px; }
+    header.ancho { height:62px; }
+    header nav { gap:14px; }
+    header a.d { font-size:15px; }
+    #sugeridos button { padding:8px 11px; }
+  }
+

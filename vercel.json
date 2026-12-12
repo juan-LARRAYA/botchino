@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/", "destination": "/landing/index.html" },
+    { "source": "/mercado", "destination": "/mercado/index.html" },
     { "source": "/empezar", "destination": "/empezar/index.html" },
     { "source": "/dashboard", "destination": "/dashboard/index.html" },
     { "source": "/panel", "destination": "/panel/index.html" }
