@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 import { createRequire } from "node:module";
 import { iol, resumenCuenta, carteraResumida } from "./iol.mjs";
@@ -9,12 +10,17 @@ const texto = (x,y,s,size,color="#fff",bold=false,align="start") =>
   `<text x="${x}" y="${y}" text-anchor="${align}" font-size="${size}" font-weight="${bold?700:400}" fill="${color}">${String(s).replace(/[<>&]/g,"")}</text>`;
 function imagen(titulo, subtitulo, cuerpo, alto, caption) {
   const hora = new Date().toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",dateStyle:"short",timeStyle:"short"});
-  const svg = `<svg width="1080" height="${alto}" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans">
+  let mascota = "";
+  try {
+    const data = readFileSync(new URL("./idea.png",import.meta.url)).toString("base64");
+    mascota = '<image x="850" y="106" width="170" height="160" xlink:href="data:image/png;base64,'+data+'"/>';
+  } catch {}
+  const svg = `<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="${alto}" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans">
     <rect width="100%" height="100%" fill="#0b1012"/>
     ${texto(56,74,"botchino",36,verde,true)}${texto(1024,74,"IOL   /   SIMULADOR",24,gris,false,"end")}
     <path d="M56 110H1024" stroke="#344044" stroke-width="2"/>
     ${texto(56,190,titulo,54,"white",true)}${texto(56,246,subtitulo,31,gris)}
-    ${cuerpo}
+    ${mascota}${cuerpo}
     ${texto(56,alto-40,"Consulta · "+hora+" (Argentina)",24,gris)}
   </svg>`;
   return { png:new Resvg(svg,{font:{fontFiles:fonts,loadSystemFonts:false}}).render().asPng(), caption };
@@ -52,5 +58,5 @@ export async function carteraGrafica(moneda="ARS") {
       texto(1024,y,fmt(peso)+"%",31,"white",false,"end");
   }).join("");
   return imagen("Tu cartera en "+moneda,"Distribución de lo invertido · sin efectivo",barras,390+items.length*82,
-    "*Cartera en "+moneda+"* · "+items.map(f=>f.s+" "+fmt(f.peso)+"%").join(" · "));
+    "Lo que más pesa en "+moneda+" es *"+items[0].s+"* ("+fmt(items[0].peso)+" %). ¿Querés que veamos cómo te fue con esa inversión?");
 }
