@@ -16,9 +16,9 @@ Le pediste a Bochino que te avise si una empresa supera el 30% de tu cartera. Cl
 
 ## 4 · Decisión — 16 segundos
 
-Acá elegís vos. Podés sumar otra empresa, vender parte de Mercado Libre o dejar todo igual. Antes de confirmar, ves el costo y cómo cambiaría tu cartera. Sin tu confirmación, no se envía ninguna orden.
+Bochino te pregunta “¿Qué te parece si hoy compramos cuatro acciones de Galicia?”. Ya calculó el costo con comisión. Podés revisar la propuesta, explorar una venta o esperar. Vos tenés la última palabra.
 
-*Mostrá las tres alternativas. Tocá Vender 4 MELI para mostrar que su peso bajaría al 28,6%. El ejemplo es interactivo y no envía órdenes.*
+*Mostrá las tres alternativas. Tocá “Mostrame la compra”. El peso de MELI bajaría al 38,5%, todavía por encima del límite del 30%. El ejemplo es interactivo y no envía órdenes.*
 
 ## 5 · Prueba — 10 segundos
 
