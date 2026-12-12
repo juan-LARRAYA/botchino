@@ -152,7 +152,7 @@ function simulate(universe: Universe, config: Config, tapes: Map<string, Tape>, 
         order = null
         const buy = side === "buy"
         const price = bars[i].open * (1 + ((buy ? 1 : -1) * spread) / 2)
-        const budget = Math.min(cash / (1 + feeRate), (capital * s.max_position_pct) / 100, available)
+        const budget = Math.min(cash / (1 + feeRate), (capital * s.max_position_pct) / 100, s.max_position_ars ?? Infinity, available)
         const size = buy ? Math.floor(budget / price) : qty
         if (size <= 0) {
           emit(bars[i].time, "Límite", available < price ? "Exposición global" : "Capital insuficiente")

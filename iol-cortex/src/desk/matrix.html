@@ -218,7 +218,13 @@
         #price { height: 280px; }
         #equity { height: 220px; }
       }
-    </style>
+          .capbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 12px 0 8px; background: #ffffff10; }
+      .capbar > span { height: 100%; }
+      #capital .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+      #capInfo { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13px; }
+      #capInfo .why { color: var(--amber); }
+      #capInfo .order { color: var(--soft); } #capKeys i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+</style>
     <script defer src="/charts.js"></script>
     <script defer src="/matrix.js"></script>
   </head>
@@ -278,6 +284,19 @@
         <div id="connInfo"></div>
         <div id="limits" class="limits"></div>
         <div class="scroll" id="orders"></div>
+      </section>
+
+      <section id="capital">
+        <div class="head">
+          <h2>Capital <small id="capitalHint"></small></h2>
+          <div id="riskProfile" class="seg" role="group" aria-label="Perfil de riesgo"
+            ><button data-profile="conservador" aria-pressed="false">Conservador</button
+            ><button data-profile="moderado" aria-pressed="false">Moderado</button
+            ><button data-profile="agresivo" aria-pressed="false">Agresivo</button></div>
+        </div>
+        <div id="capBar" class="capbar" role="img" aria-label="Distribución del capital"></div>
+        <div id="capKeys" class="keys"></div>
+        <div id="capInfo" class="sub"></div>
       </section>
 
       <div class="hero">

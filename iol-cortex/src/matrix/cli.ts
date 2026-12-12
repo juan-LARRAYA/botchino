@@ -4,6 +4,8 @@ import { parse } from "yaml"
 import { cleanPrints, causalMid, type Print } from "../scanner"
 import { key, type Selection, type Config, type Universe } from "./signals"
 import { runMatrix, type Tape } from "./index"
+import { loadRisk } from "../capital/allocate"
+import { applyProfile, capitalReport } from "../capital/matrix"
 
 const read = (path: string) => readFileSync(path, "utf8")
 export function build(override?: Pick<Selection, "mode" | "symbols">) {
@@ -13,7 +15,11 @@ export function build(override?: Pick<Selection, "mode" | "symbols">) {
     universe.selection.mode = saved.mode
     universe.selection.symbols = saved.symbols ?? universe.selection.symbols
   }
-  const config: Config = { ...parse(read("config/strategies.yaml")), ...loadGovernance() }
+  const base: Config = { ...parse(read("config/strategies.yaml")), ...loadGovernance() }
+  // Perfil de riesgo: prorrata del capital por estrategia y techo por posición. execution.yaml sigue siendo techo duro.
+  const risk = existsSync("config/risk-profile.yaml") ? loadRisk() : null
+  const hard = existsSync("config/execution.yaml") ? Number(parse(read("config/execution.yaml")).max_position_pct) || undefined : undefined
+  const config = risk ? applyProfile(base, risk, hard).config : base
 
   function load(file: string): Print[] {
     if (file.endsWith(".json")) {
@@ -49,7 +55,8 @@ export function build(override?: Pick<Selection, "mode" | "symbols">) {
       tapes.set(key(p), { bars, spread, depth })
     }
   }
-  return runMatrix(universe, config, tapes)
+  const result = runMatrix(universe, config, tapes)
+  return { ...result, capital: risk ? capitalReport(result, risk, hard, base.strategies) : null }
 }
 
 if (import.meta.main) {

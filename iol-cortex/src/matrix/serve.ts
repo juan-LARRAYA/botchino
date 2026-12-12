@@ -6,6 +6,7 @@ import { compareVersions, evaluateStrategy, loadRegistry } from "../lab"
 import { existsSync } from "node:fs"
 import { parse } from "yaml"
 import { readFileSync } from "node:fs"
+import { setProfile } from "../capital/allocate"
 
 const connection = createConnection()
 // Una sola UI: Laboratorio (3421) y Oficina (3420) corren dentro de este proceso si sus puertos están libres.
@@ -125,6 +126,17 @@ const server = Bun.serve({
         return json(reg.map((s) => ({ id: s.id, symbols: s.symbols, versions: s.versions.map((v) => ({ version: v.version, status: v.status })) })))
       } catch {
         return json([])
+      }
+    }
+    if (url.pathname === "/api/risk" && request.method === "POST") {
+      const b = await body(request)
+      if (!b || typeof b.profile !== "string") return new Response(null, { status: 400 })
+      try {
+        setProfile(b.profile)
+        const result = regenerate()
+        return json(result.capital)
+      } catch (e) {
+        return json({ error: e instanceof Error ? e.message : "Error" }, 400)
       }
     }
     if (url.pathname === "/api/connection" && request.method === "GET") return json(connection.state())

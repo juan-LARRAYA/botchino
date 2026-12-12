@@ -1,0 +1,31 @@
+# Perfil de riesgo: cuánto capital va a estrategias, cuánto queda de reserva y qué se hace con el efectivo ocioso.
+# Porcentajes sobre el capital total de la cuenta. config/execution.yaml sigue siendo techo duro (el menor gana).
+profile: moderado
+profiles:
+  conservador:
+    max_deployed_pct: 30
+    max_position_pct: 5
+    max_daily_loss_pct: 0.5
+    cash_reserve_pct: 20
+    idle_cash: { instrument: caucion, term_days: 1, min_amount_ars: 100000 }
+  moderado:
+    max_deployed_pct: 60
+    max_position_pct: 10
+    max_daily_loss_pct: 1
+    cash_reserve_pct: 10
+    idle_cash: { instrument: caucion, term_days: 1, min_amount_ars: 100000 }
+  agresivo:
+    max_deployed_pct: 90
+    max_position_pct: 20
+    max_daily_loss_pct: 2
+    cash_reserve_pct: 5
+    idle_cash: { instrument: caucion, term_days: 1, min_amount_ars: 100000 }
+# Caución colocadora. Dato real del simulador IOL (snapshot, no se actualiza solo).
+caucion:
+  source: simulador IOL
+  as_of: "2026-12-12T16:12:00-03:00"
+  file: data/market/2026-12-12/caucion.json
+  min_amount_ars: 100000
+  tna_by_term: { 1: 20.1, 2: 19.9, 3: 20.0 }
+  # Supuesto: costo de la caución (aranceles + derechos) aproximado como % anual sobre lo colocado.
+  cost_pct_annual: 0.1

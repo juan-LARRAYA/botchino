@@ -360,10 +360,56 @@ function matrix() {
     .join("")
 }
 
+const CAP_PARTS = [
+  ["deployed", "Desplegado", "var(--mint)"],
+  ["reserve", "Reserva", "var(--amber)"],
+  ["idleToCaucion", "En caución", "#7aa7ff"],
+  ["idleCash", "Efectivo", "var(--faint)"],
+]
+function capital() {
+  const c = report.capital
+  if (!c) return ($("capital").hidden = true)
+  $("capital").hidden = false
+  const a = c.allocation
+  for (const b of $("riskProfile").children) b.setAttribute("aria-pressed", String(b.dataset.profile === c.profile))
+  const parts = { ...a, reserve: a.cashReserve + a.reservedForSignals }
+  $("capBar").innerHTML = CAP_PARTS.map(
+    ([k, label, col]) => `<span title="${label} ${money(parts[k])}" style="width:${(100 * parts[k]) / a.capital}%;background:${col}"></span>`,
+  ).join("")
+  $("capKeys").innerHTML = CAP_PARTS.map(
+    ([k, label, col]) => `<span><i style="background:${col}"></i>${label} <b>${money(parts[k])}</b></span>`,
+  ).join("")
+  const asOf = new Date(c.caucion.as_of).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hourCycle: "h23", dateStyle: "short", timeStyle: "short" })
+  $("capitalHint").textContent = "Perfil " + c.profile + " · capital " + money(a.capital)
+  const operating = conn?.mode === "operate"
+  $("capInfo").innerHTML =
+    `<span>Caución ${a.termDays} día · TNA <b>${a.tna.toFixed(1)}%</b> (neta ${a.netTna.toFixed(1)}%, costo ${c.caucion.cost_pct_annual}% anual supuesto) · dato ${escapeHTML(c.caucion.source)} ${asOf}</span>` +
+    `<span>Rendimiento estimado <b>${money(a.expectedDailyYieldArs)}</b>/día · <b>${money(c.periodYieldArs)}</b> en el período (${c.days} día${c.days === 1 ? "" : "s"})</span>` +
+    `<span>Cuenta con caución <b class="${tone(c.withCaucion)}">${signed(c.withCaucion)}</b> vs efectivo parado <b class="${tone(c.idleCash)}">${signed(c.idleCash)}</b></span>` +
+    `<span>Reserva: ${money(a.cashReserve)} efectivo libre + ${money(a.reservedForSignals)} para señales · máx. por papel ${money(a.maxPositionArs)}</span>` +
+    (a.reason ? `<span class="why">No va a caución: ${escapeHTML(a.reason)}</span>` : "") +
+    (c.proposedOrder && operating
+      ? `<span class="order">Orden de caución propuesta (dry-run, no se ejecuta): colocar ${money(c.proposedOrder.amount)} a ${c.proposedOrder.termDays} día al ${c.proposedOrder.tna}% TNA</span>`
+      : "")
+}
+$("riskProfile").addEventListener("click", async (e) => {
+  const profile = e.target.closest("button")?.dataset.profile
+  if (!profile || profile === report?.capital?.profile) return
+  try {
+    const res = await fetch("/api/risk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profile }) })
+    if (!res.ok) throw Error((await res.json().catch(() => ({}))).error ?? "No se pudo cambiar el perfil")
+    report = null
+    await refresh()
+  } catch (err) {
+    $("err").textContent = err.message
+  }
+})
+
 function render() {
   document.body.classList.toggle("shadow", shadow())
   for (const b of $("view").children) b.setAttribute("aria-pressed", String(b.dataset.view === view))
   kpi()
+  capital()
   overview()
   rows()
   matrix()
@@ -510,6 +556,7 @@ async function loadConn() {
 }
 function renderConn() {
   if (!conn) return
+  if (report) capital()
   const operating = conn.mode === "operate"
   const open = operating || $("conn").dataset.want === "1"
   $("conn").classList.toggle("open", open)

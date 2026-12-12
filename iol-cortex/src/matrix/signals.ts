@@ -30,6 +30,8 @@ export type Strategy = {
   capital: number
   max_position_pct: number
   max_daily_loss_pct: number
+  /** Techo por posición en ARS (perfil de riesgo y execution.yaml; el menor gana). */
+  max_position_ars?: number
 }
 export type Config = {
   account: { capital: number; max_exposure_pct: number }
