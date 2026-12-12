@@ -10,7 +10,7 @@ export async function generarCodigo(tel) {
   await sql`insert into codigos (telefono, hash, vence) values (${tel}, ${hash(codigo)}, now() + interval '10 minutes')
     on conflict (telefono) do update set hash = excluded.hash, vence = excluded.vence, intentos = 0`;
   await sql`insert into eventos (telefono, tipo) values (${tel}, 'codigo')`;
-  return `Tu código de Botchino es *${codigo}*. Vence en 10 minutos. Si no lo pediste, ignoralo.`;
+  return `Tu código de Bochino es *${codigo}*. Vence en 10 minutos. Si no lo pediste, ignoralo.`;
 }
 
 const SECRETO = () => process.env.SESION_SECRETO || process.env.WA_APP_SECRET;

@@ -5,7 +5,7 @@ import { sesion } from "../bot/codigo.mjs";
 import { iol, hoy, resumenCuenta, carteraResumida } from "../bot/iol.mjs";
 import { sql, preparar } from "../bot/db.mjs";
 
-// El porqué de cada compra sale de la propuesta que Botchino mandó por WhatsApp (el texto antes de "*Comprar").
+// El porqué de cada compra sale de la propuesta que Bochino mandó por WhatsApp (el texto antes de "*Comprar").
 async function porques(tel) {
   if (!(await preparar())) return {};
   const filas = await sql`select texto, creado from eventos where telefono = ${tel} and tipo = 'propuesta' order by creado desc limit 200`;

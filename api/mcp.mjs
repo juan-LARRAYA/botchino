@@ -1,4 +1,4 @@
-// Conector MCP de Botchino para Claude (HTTP, JSON-RPC). En Claude: Conectores → Agregar conector personalizado →
+// Conector MCP de Bochino para Claude (HTTP, JSON-RPC). En Claude: Conectores → Agregar conector personalizado →
 // https://<dominio>/api/mcp. Cada herramienta respeta los permisos que el dueño prende y apaga en /panel.
 import { iol, resumenCuenta, carteraResumida } from "../bot/iol.mjs";
 import { buscarSimbolo, armarPropuesta } from "../bot/cerebro.mjs";
@@ -35,7 +35,7 @@ const HERRAMIENTAS = [
   { name:"enviar_grafico", permiso:"mandar_whatsapp", description:"Envía por WhatsApp el gráfico del rango de precios de un símbolo o la distribución de la cartera en ARS o USD.", inputSchema:{type:"object",properties:{simbolo:{type:"string",description:"GGAL u otro símbolo, o CARTERA"},moneda:{type:"string",enum:["ARS","USD"]}},required:["simbolo"]} },
   { name: "ver_cartera", permiso: "ver_cartera", description: "Saldo disponible, valor total y cada papel de la cuenta de IOL del usuario, con su peso y su resultado.", inputSchema: { type: "object", properties: {} } },
   { name: "ver_precio", permiso: "ver_mercado", description: "Precio actual, variación del día y las 5 mejores puntas de compra y venta de un papel (acción, CEDEAR o bono).", inputSchema: { type: "object", properties: { simbolo: { type: "string", description: "Símbolo, por ejemplo GGAL o MELI" } }, required: ["simbolo"] } },
-  { name: "ver_estrategia", permiso: "ver_cartera", description: "La estrategia que el usuario escribió en Botchino: riesgo, plazo y qué le gustaría tener. Usala para decidir qué proponer.", inputSchema: { type: "object", properties: {} } },
+  { name: "ver_estrategia", permiso: "ver_cartera", description: "La estrategia que el usuario escribió en Bochino: riesgo, plazo y qué le gustaría tener. Usala para decidir qué proponer.", inputSchema: { type: "object", properties: {} } },
   { name: "ver_perfil", permiso: "ver_cartera", description: "Perfil de inversión del usuario (preferencias guardadas en JSON) y las preguntas que faltan responder con sus opciones válidas.", inputSchema: { type: "object", properties: {} } },
   { name: "guardar_perfil", permiso: "ver_cartera", description: "Guarda respuestas del perfil de inversión. Recibe un objeto parcial (claves: objetivo, horizonte, liquidez, experiencia, riesgo, metodo, ia, arg, frecuencia; intervalo y unidad solo si frecuencia es personal), valida contra el cuestionario y hace merge con lo guardado.", inputSchema: { type: "object", properties: { preferencias: { type: "object", description: "Ej.: {\"objetivo\":\"crecer\",\"riesgo\":\"medio\"}" } }, required: ["preferencias"] } },
   { name: "mandar_whatsapp", permiso: "mandar_whatsapp", description: "Le manda un mensaje de texto al usuario por WhatsApp (análisis, avisos, resúmenes). Breve y en castellano rioplatense.", inputSchema: { type: "object", properties: { texto: { type: "string" } }, required: ["texto"] } },
@@ -45,7 +45,7 @@ const HERRAMIENTAS = [
 async function llamar(nombre, args = {}, privado = false) {
   const h = HERRAMIENTAS.find((x) => x.name === nombre);
   if (!h) throw new Error(`No existe la herramienta ${nombre}`);
-  if (!(await permitido(h.permiso))) return `Permiso apagado: el usuario desactivó "${h.permiso}" en su panel de Botchino. No lo intentes de nuevo; contale que lo puede prender en el panel.`;
+  if (!(await permitido(h.permiso))) return `Permiso apagado: el usuario desactivó "${h.permiso}" en su panel de Bochino. No lo intentes de nuevo; contale que lo puede prender en el panel.`;
   if (nombre === "ver_cartera") {
     const c = await resumenCuenta();
     return JSON.stringify({ resumen: c.resumen, cartera: carteraResumida(c) });
@@ -70,7 +70,7 @@ async function llamar(nombre, args = {}, privado = false) {
     if (!(await preparar())) return "No hay base de datos disponible.";
     const tel = canon(dueno() || "");
     const [fila] = await sql`select telefono, preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by estrategia is not null desc limit 1`;
-    if (!fila) return "No encontré al usuario dueño en Botchino.";
+    if (!fila) return "No encontré al usuario dueño en Bochino.";
     let p = fila.preferencias ?? {};
     if (nombre === "guardar_perfil") {
       p = { ...p, ...args.preferencias };
@@ -111,8 +111,8 @@ async function atender(m, privado) {
     return res({
       protocolVersion: m.params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: "botchino", version: "1.0.0" },
-      instructions: "Botchino conecta tu Claude con WhatsApp y con la cuenta de IOL del usuario; todo opera en el simulador de IOL (no es dinero real). Al conectarte, llamá primero a ver_perfil. Si onboarding_completo es false, preguntale en el chat solo lo que está en faltan, una pregunta por vez y mostrando sus opciones, y guardá cada respuesta con guardar_perfil. Si onboarding_completo es true, no repitas el cuestionario: mostrale un resumen corto de su perfil (el campo resumen), preguntale si sigue vigente o si quiere cambiar algo, y guardá con guardar_perfil solo lo que cambie. El onboarding es en este chat: no lo mandes por WhatsApp. Leé la estrategia, revisá la cartera y escribile solo si algo se desvía. Para operar, usá proponer_orden: nada se ejecuta sin el SI del usuario.",
+      serverInfo: { name: "botchino", title: "Bochino", version: "1.0.0" },
+      instructions: "Bochino conecta tu Claude con WhatsApp y con la cuenta de IOL del usuario; todo opera en el simulador de IOL (no es dinero real). Al conectarte, llamá primero a ver_perfil. Si onboarding_completo es false, preguntale en el chat solo lo que está en faltan, una pregunta por vez y mostrando sus opciones, y guardá cada respuesta con guardar_perfil. Si onboarding_completo es true, no repitas el cuestionario: mostrale un resumen corto de su perfil (el campo resumen), preguntale si sigue vigente o si quiere cambiar algo, y guardá con guardar_perfil solo lo que cambie. El onboarding es en este chat: no lo mandes por WhatsApp. Leé la estrategia, revisá la cartera y escribile solo si algo se desvía. Para operar, usá proponer_orden: nada se ejecuta sin el SI del usuario.",
     });
   }
   if (m.method === "ping") return res({});
@@ -142,6 +142,6 @@ export async function POST(request) {
   return Response.json(lote ? salidas : salidas[0]);
 }
 export function GET() {
-  return new Response("Conector MCP de Botchino. Agregalo en Claude como conector personalizado.", { status: 405, headers: { Allow: "POST" } });
+  return new Response("Conector MCP de Bochino. Agregalo en Claude como conector personalizado.", { status: 405, headers: { Allow: "POST" } });
 }
 export function DELETE() { return new Response(null, { status: 405 }); }

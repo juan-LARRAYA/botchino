@@ -1,5 +1,5 @@
 import { generarCodigo, firmar, hash, sesion, cookie } from "../bot/codigo.mjs";
-// Cuenta de Botchino: entrar con un código por WhatsApp, guardar la estrategia y administrar los permisos del conector.
+// Cuenta de Bochino: entrar con un código por WhatsApp, guardar la estrategia y administrar los permisos del conector.
 //   POST /api/cuenta?accion=codigo     {telefono}          -> manda un código de 6 dígitos por WhatsApp
 //   POST /api/cuenta?accion=verificar  {telefono, codigo}  -> abre la sesión (cookie) y habilita el número
 //   GET  /api/cuenta?accion=yo                             -> usuario, estrategia, permisos y números

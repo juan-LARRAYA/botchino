@@ -60,7 +60,7 @@ async function buscarSimbolo(palabras) {
 }
 
 // ---------- respuestas ----------
-const AYUDA = "¡Hola! Soy Sol 👋 ¿Qué querés mirar hoy?\n\nPuedo mostrarte cómo viene tu cartera o ayudarte a simular tu primera compra en IOL.";
+const AYUDA = "¡Hola! Soy Bochino 👋 ¿Qué querés mirar hoy?\n\nPuedo mostrarte cómo viene tu cartera o ayudarte a simular tu primera compra en IOL.";
 
 async function saldo() {
   const s = await iol.saldos();
@@ -188,20 +188,24 @@ async function contexto(tel, actual) {
   return filas.map(f=>f.texto).filter(t=>t && !/^(?:s[ií]|no|c[oó]digo|compr|vend)|clave|contrase|token|pin\b/i.test(t)).slice(0,3).reverse();
 }
 
-// El MCP privado puede consultar a Sol sin escribir al chat ni operar.
+// El MCP privado puede consultar a Bochino sin escribir al chat ni operar.
 export async function consultarSol(tel, texto) {
   if (typeof texto !== "string" || !texto.trim()) throw Error("Falta la consulta");
   const lectura = await interpretar(texto);
-  if (!lectura) throw Error("Sol no pudo consultar el modelo");
+  if (!lectura) throw Error("Bochino no pudo consultar el modelo");
   if (lectura.respuesta) return lectura.respuesta;
   const resultado = await resolverComando(tel, lectura.comando, texto);
   return resultado.caption ?? resultado;
 }
 
 // El invitado no tiene identidad de cuenta. Nunca pasa por el flujo de órdenes o confirmaciones.
+const preguntaNombre = t => /^¿?(?:como te llamas|quien sos|cual es tu nombre)[?!.]*$/.test(t);
+const sinNombre = texto => texto.replace(/^(?:hola[,! ]+)?(?:bochino|botchino|sol)\b[,:! ]*/i, "").trim() || "hola";
 export async function consultarDemo(texto) {
+  texto=sinNombre(texto);
   const t=normalizar(texto);
-  if (/^(hola|buenas|ayuda|codigo|menu)\b/.test(t)) return "¡Hola! Soy Sol 👋 Estás en la demo de Botchino. Puedo mostrarte la cartera del simulador o graficar una acción. ¿Qué querés ver?\n\nhttps://bochino.vercel.app/demo";
+  if (preguntaNombre(t)) return AYUDA;
+  if (/^(hola|buenas|ayuda|codigo|menu)\b/.test(t)) return "¡Hola! Soy Bochino 👋 Estás en la demo. Puedo mostrarte la cartera del simulador o graficar una acción. ¿Qué querés ver?\n\nhttps://bochino.vercel.app/demo";
   if (/^(si|no)$|\b(compr\w*|vend\w*|invertir|confirm\w*|orden\w*)\b/.test(t))
     return "En la demo podés mirar precios y analizar la cartera sin operar. ¿Querés que te muestre un gráfico de Galicia?";
   let comando = /^(mi cartera|cartera|mis inversiones|tenencias|detalle)$/.test(t) ? "cartera"
@@ -229,8 +233,9 @@ export async function responder(tel, texto, derivarAlAgente) {
     catch { return "No pude verificar el resultado. Revisá tus operaciones en el simulador antes de volver a intentarlo."; }
   }
   const original = texto;
-  texto = texto.replace(/^(?:hola[,! ]+)?sol\b[,:! ]*/i, "").trim() || "hola";
+  texto = sinNombre(texto);
   const consulta = normalizar(texto);
+  if (preguntaNombre(consulta)) return AYUDA;
   if (/^si[.!]*$/.test(consulta)) return "Para confirmar, enviá solamente *SI*.";
   if (/^(?:dale|confirmo|de una)[.!]*$/.test(consulta)) return "Revisá la propuesta. Mandá *SI* para confirmar o *NO* para cancelar.";
   if (/^(?:el |dame el |mostrame el )?detalle[.!]*$/.test(consulta)) return resolverComando(tel,"cartera detalle");
@@ -276,7 +281,7 @@ async function resolverComando(tel, texto, pregunta = texto) {
       const [fila] = await preparar() ? await sql`select preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by preferencias is not null desc limit 1` : [];
       const perfil = resumenPerfil(fila?.preferencias ?? {});
       if (analisis) return await explicarCartera(pregunta,perfil,carteraResumida(await resumenCuenta()));
-      return (perfil ? "*Tu perfil orientativo de Botchino*\n" + perfil.split(" · ").join("\n") : "Todavía no completaste tu perfil.") + "\nhttps://bochino.vercel.app/panel";
+      return (perfil ? "*Tu perfil orientativo de Bochino*\n" + perfil.split(" · ").join("\n") : "Todavía no completaste tu perfil.") + "\nhttps://bochino.vercel.app/panel";
     }
     if (/^¿?como (compro|comprar)\b/.test(t)) return "Decime qué empresa te interesa y cuánto querés poner. Te muestro cuánto te costaría en el simulador antes de que decidas.";
     const sinPermiso = (q) => `Eso está apagado en tu panel de permisos (${q}).`;

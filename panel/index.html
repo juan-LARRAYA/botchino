@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>botchino · Mi cartera</title>
+<title>Bochino · Mi cartera</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='black'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='18' fill='white' text-anchor='middle'>b</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -91,7 +91,7 @@ header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87;
 <link href="/panel/cartera.css" rel="stylesheet">
 </head>
 <body>
-<header class="ancho"><a href="/"><b>botchino</b></a><nav aria-label="Principal"><a data-publico href="/empezar?entrar=1">Entrar</a>
+<header class="ancho"><a href="/"><b>Bochino</b></a><nav aria-label="Principal"><a data-publico href="/empezar?entrar=1">Entrar</a>
 <a data-privado hidden href="/panel">Dashboard</a>
 <a data-privado hidden href="/panel#permisos" title="Permisos" aria-label="Permisos"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2 3.5-2 1.9v4.6l2 1.9-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.6-2-.9-2.5 1.2-2-3.5 2-1.9V9.7l-2-1.9 2-3.5 2.5 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></svg></a>
 <button data-privado hidden data-salir type="button" aria-label="Cerrar sesión">Salir</button></nav></header>
@@ -108,7 +108,7 @@ header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87;
       <div class="titulo-panel"><div><small>SIMULADOR IOL</small><h1>Mis inversiones</h1></div><button id="actualizar">↻ Actualizar</button></div>
       <div id="cartera" aria-live="polite">Consultando IOL…</div>
       <div class="cortex"><div><h2>Historial de operaciones</h2><p class="sub">Mirá cuándo compraste o vendiste, a qué precio y por qué.</p></div><a class="btn" href="/dashboard">Ver historial ↗</a></div>
-      <details id="hilo"><summary>Mi conversación con Sol</summary><div id="mensajes"></div><a class="btn" href="https://wa.me/15551815844?text=Hola%20Sol" rel="noopener" target="_blank">Abrir WhatsApp ↗</a></details>
+      <details id="hilo"><summary>Mi conversación con Bochino</summary><div id="mensajes"></div><a class="btn" href="https://wa.me/15551815844?text=Hola%20Bochino" rel="noopener" target="_blank">Abrir WhatsApp ↗</a></details>
     </div>
     <div id="ajustes" hidden>
     <h1>Permisos</h1>
@@ -165,7 +165,7 @@ function activar() {
   const ajustes = location.hash === "#permisos";
   $("ajustes").hidden = !ajustes;
   $("inversiones").hidden = ajustes;
-  document.title = ajustes ? "botchino · Permisos" : "botchino · Mis inversiones";
+  document.title = ajustes ? "Bochino · Permisos" : "Bochino · Mis inversiones";
   for (const a of document.querySelectorAll("header nav a[data-privado]")) {
     if (a.hash === (ajustes ? "#permisos" : "")) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
