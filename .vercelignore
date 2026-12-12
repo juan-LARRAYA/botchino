@@ -1,0 +1,12 @@
+# a Vercel solo van la landing y las funciones; nada de credenciales ni datos locales
+*
+!landing
+!landing/**
+!api
+!api/**
+!bot
+!bot/iol.mjs
+!bot/cerebro.mjs
+!bot/whatsapp.mjs
+!vercel.json
+!package.json

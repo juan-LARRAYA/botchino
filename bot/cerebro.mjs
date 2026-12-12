@@ -1,8 +1,9 @@
 // El cerebro del asistente: entiende mensajes en castellano y contesta con datos de IOL.
 // Nada se compra ni se vende sin un SI explícito del usuario, y la propuesta vence a los 2 minutos.
-import { iol, hoy } from "./iol.mjs";
+import { iol, hoy, universo as universoIol, resumenCuenta } from "./iol.mjs";
 
-const VISOR = process.env.VISOR_URL || "http://127.0.0.1:4600";
+// Si corre al lado del visor usa su historia (caídas de la última media hora); si no, va directo a IOL.
+const VISOR = process.env.VISOR_URL || null;
 const VENCE_MS = 2 * 60 * 1000;
 const pendientes = new Map(); // telefono -> { orden, resumen, t }
 
@@ -15,6 +16,7 @@ const normalizar = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase
 // ---------- universo (símbolo -> nombre, moneda, mercado), lo lee del visor ----------
 let universo = { t: 0, mapa: new Map() };
 async function leerUniverso() {
+  if (!VISOR) return universoIol();
   if (universo.mapa.size && Date.now() - universo.t < 60_000) return universo.mapa;
   try {
     const lista = await fetch(`${VISOR}/api/universo`).then((r) => r.json());
@@ -58,7 +60,7 @@ async function saldo() {
   const comp = (m) => Number(m?.committed?.t0 ?? 0) + Number(m?.committed?.t1 ?? 0);
   let txt = `*Tu plata*\nPesos disponibles: $ ${fmt(disp(s.ars), 0)}\nDólares disponibles: US$ ${fmt(disp(s.usd))}`;
   if (comp(s.ars) || comp(s.usd)) txt += `\n_Comprometido en operaciones: $ ${fmt(comp(s.ars), 0)} · US$ ${fmt(comp(s.usd))}_`;
-  const c = await fetch(`${VISOR}/api/cuenta`).then((r) => r.json()).catch(() => null);
+  const c = await resumenCuenta().catch(() => null);
   if (c?.resumen) txt += `\n\n*Total con lo invertido*\n$ ${fmt(c.resumen.ARS.total, 0)} · US$ ${fmt(c.resumen.USD.total)}`;
   return txt;
 }
@@ -93,6 +95,12 @@ async function puntas(i) {
 }
 
 async function caidas() {
+  if (!VISOR) {
+    // sin el visor no hay historia intradiaria: usamos la variación del día de los papeles en pesos que operaron
+    const l = [...(await universoIol()).values()].filter((i) => String(i.moneda).toUpperCase() === "ARS" && i.vol > 0 && i.ask && i.tipo !== "Bonos").sort((a, b) => a.chg - b.chg).slice(0, 5);
+    if (!l.length) return "Por ahora no veo caídas claras hoy.";
+    return `*Lo que más cayó hoy* (pesos)\n${l.map((x, n) => `${n + 1}. *${x.s}* ${pct(x.chg)} → ${fmt(x.ask)}`).join("\n")}\n\nSi querés aprovechar, escribí *comprar $100.000 de ${l[0].s}*.`;
+  }
   const r = await fetch(`${VISOR}/api/ranking?minutos=30&moneda=ARS&top=5&orden=caida&spreadMax=1`).then((x) => x.json());
   const lista = Array.isArray(r) ? r : r.ranking ?? r.items ?? [];
   if (!lista.length) return "Por ahora no veo caídas claras en la última media hora.";

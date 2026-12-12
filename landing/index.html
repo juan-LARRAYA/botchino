@@ -150,8 +150,10 @@
 <footer><div class="col"><span><b>botchino</b> · equipo BotChino · HackaIOL, 12 de diciembre de 2026</span><span>No somos asesores financieros. Las decisiones son tuyas.</span></div></footer>
 
 <script>
-// El servidor del equipo (visor + bot) expone el mercado y la cuenta del simulador de IOL.
+// Precios y cuenta salen de la API de IOL a través de /api/datos (función de Vercel).
+// El visor del mercado corre en la compu del equipo.
 const SERVIDOR = "https://catalina0605.halosaur-salmon.ts.net";
+const DATOS = location.hostname.endsWith("vercel.app") || location.hostname === "localhost" && location.port === "3000" ? "/api/datos" : null;
 const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (n) => (n > 0 ? "+" : "") + fmt(n) + "%";
@@ -170,7 +172,16 @@ function msg(texto, yo, demora) {
 
 (async () => {
   let uni = [], cta = null;
-  try { [uni, cta] = await Promise.all([fetch(SERVIDOR + "/api/universo").then((r) => r.json()), fetch(SERVIDOR + "/api/cuenta").then((r) => r.json())]); } catch {}
+  try {
+    if (DATOS) {
+      const d = await fetch(DATOS).then((r) => r.json());
+      // mismo formato que el visor
+      uni = [...d.operados, d.ggal].filter(Boolean).map((i) => ({ ...i, ult: { last: i.last, chg: i.chg, vol: i.vol, asks: [{ p: i.ask }] } }));
+      cta = { resumen: d.cuenta.resumen, posiciones: { positions: { length: d.cuenta.papeles } } };
+    } else {
+      [uni, cta] = await Promise.all([fetch(SERVIDOR + "/api/universo").then((r) => r.json()), fetch(SERVIDOR + "/api/cuenta").then((r) => r.json())]);
+    }
+  } catch {}
   // cinta: los papeles más operados, con su variación del día
   const op = uni.filter((i) => i.ult?.last && i.ult?.vol).sort((a, b) => b.ult.vol - a.ult.vol).slice(0, 18);
   if (op.length) {
