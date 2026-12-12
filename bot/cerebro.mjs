@@ -76,7 +76,7 @@ async function saldo() {
 async function cartera(soloTexto) {
   const filas = carteraResumida({posiciones:await iol.posiciones()});
   if (!filas.length) return "Todavía no tenés inversiones en el simulador.";
-  const respaldo = filas.map(f => f.s+" × "+fmt(f.cantidad,0)+" · "+signo(f.moneda)+" "+fmt(f.valor,f.moneda==="ARS"?0:2)+" ("+pct(f.ganancia)+")").join("\n");
+  const respaldo = filas.map(f => f.s+" × "+fmt(f.cantidad,0)+" · "+signo(f.moneda)+" "+fmt(f.valor,f.moneda==="ARS"?0:2)+" ("+pct(f.ganancia)+")").join("\n\n");
   if (soloTexto) return respaldo;
   try {
     const { imagenTenencias } = await import("./grafico.mjs");
@@ -118,7 +118,7 @@ async function caidas() {
 
 // "comprar 10 GGAL", "comprá $100.000 de MELI", "vender 5 ggal", "compra 2 millones de ypfd"
 function leerCantidad(texto) {
-  const t = normalizar(texto).replace(/(\d)\.(\d{3})/g, "$1$2").replace(/(\d),(\d+)/g, "$1.$2");
+  const t = normalizar(texto).replace(/\b[a-z]+\d+[a-z0-9]*\b/g,"").replace(/(\d)\.(\d{3})/g, "$1$2").replace(/(\d),(\d+)/g, "$1.$2");
   const mill = /(\d+(?:\.\d+)?)\s*(millones|millon|palos|palo|m\b)/.exec(t);
   if (mill) return { monto: Number(mill[1]) * 1e6 };
   const mil = /(\d+(?:\.\d+)?)\s*(mil|k\b|lucas)/.exec(t);
@@ -130,11 +130,20 @@ function leerCantidad(texto) {
   return null;
 }
 
-async function proponer(tel, lado, texto, palabras) {
-  const i = await buscarSimbolo(palabras.filter((p) => !/^(comprar?|compra|compra|vender?|vende|vend|de|del|acciones?|por|\$.*|\d.*|mil|millones?|pesos|dolares|usd)$/.test(normalizar(p))));
-  if (!i) return `¿Qué papel querés ${lado === "buy" ? "comprar" : "vender"}? Escribí el símbolo, por ejemplo *${lado === "buy" ? "comprar" : "vender"} 10 GGAL*.`;
-  const c = leerCantidad(texto);
-  if (!c) return `¿Cuánto? Por ejemplo *${lado === "buy" ? "comprar" : "vender"} 10 ${i.s}* o *${lado === "buy" ? "comprar" : "vender"} $100.000 de ${i.s}*.`;
+async function proponer(tel, lado, texto) {
+  // Una consulta nueva invalida cualquier propuesta anterior pendiente de confirmación.
+  await tomarPropuesta(tel);
+  const accion = lado==="buy" ? "comprar" : "vender";
+  const limpio = normalizar(texto).replace(/\b(una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|cien)\b/g, n => ({un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,cien:100})[n]).replace(/\bmercado\s*libre\b/g,"meli").replace(/\b(?:banco |grupo financiero )?galicia\b/g,"ggal")
+    .replace(/\bypf\b/g,"ypfd").replace(/\bbanco macro\b/g,"bma").replace(/\bpampa energia\b/g,"pamp")
+    .replace(/\bapple\b/g,"aapl").replace(/\bgoogle\b/g,"googl").replace(/\btesla\b/g,"tsla");
+  const candidatos = limpio.split(/\s+/).filter(p=>!/^(?:comprar?|vender?|vend|de|del|acciones?|cedears?|bonos?|por|en|a|la|el|un|una|unos|unas|quiero|invertir|poner|mil|millones?|pesos|dolares|usd|lucas|porfa|favor|\$.*|\d.*)$/.test(p));
+  const i = await buscarSimbolo(candidatos);
+  if (!i) return "¿Qué te gustaría "+accion+"? Decime el nombre de la empresa o el símbolo.";
+  const c = leerCantidad(limpio);
+  if (!c) return lado==="buy" ? "¿Cuánto querés poner en "+i.s+"? Puede ser un monto en pesos o una cantidad de acciones." : "¿Cuántas unidades de "+i.s+" querés vender?";
+  if (c.monto && ((/dolares|usd|us\$|u\$s/.test(limpio) && i.moneda!=="USD") || (/pesos/.test(limpio) && i.moneda!=="ARS")))
+    return "La moneda que me pediste no coincide con la de "+i.s+". ¿Qué símbolo y moneda querés usar?";
   return armarPropuesta(tel, lado, i, c);
 }
 
@@ -154,12 +163,12 @@ export async function armarPropuesta(tel, lado, i, c, porque) {
   const m = signo(est.amount?.currency ?? i.moneda);
   const importe = Number(est.amount?.value), com = Number(est.commission?.value ?? 0);
   await guardarPropuesta(tel, orden, `${lado === "buy" ? "Compra" : "Venta"} de ${fmt(cantidad, 0)} ${i.s} a ${m} ${fmt(precio)}`, porque);
-  return `${porque ? `${porque}\n\n` : ""}*${lado === "buy" ? "Comprar" : "Vender"} ${fmt(cantidad, 0)} ${i.s}*\nPrecio: ${m} ${fmt(precio)} (la mejor punta ahora)\nImporte: ${m} ${fmt(importe)}\nComisión: ${m} ${fmt(com)}\n*Total: ${m} ${fmt(lado === "buy" ? importe + com : importe - com)}*\n\nRespondé *SI* para confirmar o *NO* para cancelar. La propuesta vence en 2 minutos.`;
+  return `${porque ? `${porque}\n\n` : ""}*${lado === "buy" ? "Comprar" : "Vender"} ${fmt(cantidad, 0)} ${i.s}* en el simulador\n\nA ${m} ${fmt(precio)} por unidad serían ${m} ${fmt(importe)}. La comisión es de ${m} ${fmt(com)}.\n\n*${lado === "buy" ? "Pagarías" : "Recibirías"} ${m} ${fmt(lado === "buy" ? importe + com : importe - com)}*\n\n¿Avanzamos? Tenés 2 minutos para responder *SI* o *NO*.`;
 }
 
 async function confirmar(tel) {
   const p = await tomarPropuesta(tel);
-  if (!p) return "No tengo ninguna operación esperando tu SI. Escribí *ayuda* para ver qué puedo hacer.";
+  if (!p) return "No hay ninguna operación pendiente. ¿Qué te gustaría hacer?";
   if (!(await permitido("ejecutar_con_si"))) return "La ejecución con SI está apagada en tu panel de permisos, así que no mandé la orden.";
   if (Date.now() - p.t > VENCE_MS) return "La propuesta venció (pasaron más de 2 minutos y el precio pudo cambiar). Pedímela de nuevo.";
   const r = await iol.ordenar(p.orden);
@@ -202,6 +211,22 @@ export async function responder(tel, texto, derivarAlAgente) {
   if (/^(?:el |dame el |mostrame el )?detalle[.!]*$/.test(consulta)) return resolverComando(tel,"cartera detalle");
   if (/^(?:un |el )?grafico[.!]*$/.test(consulta)) return resolverComando(tel,"gráfico cartera");
   if (/^(?:(?:dame|mostrame|pasame|ver|quiero ver) )?(?:(?:mi|mis|la|las) )?(?:cartera|portafolio|portfolio|tenencias|posiciones|inversiones)(?: en texto)?[.?!]*$/.test(consulta)) return resolverComando(tel,"cartera",original);
+  if (/^¿?(?:puedo|se puede|podes|como hago para|como)\b.*\b(?:compro|comprar|vender|vendo|operar|invertir)\b/.test(consulta))
+    return "Sí, acá podés practicar con plata simulada. Te muestro el precio y la comisión antes de que decidas.\n\n¿Qué operación tenías en mente?";
+  // Solo completar el monto si la última respuesta del bot pidió ese dato.
+  if (sql && /^(?:\$\s*)?\d[\d.,]*(?:\s*(?:mil|lucas|k|millones?))?(?:\s*(?:pesos|acciones|unidades))?$/.test(consulta)) {
+    const [ultima] = await sql`select texto from eventos where telefono=${tel} and tipo='sale'
+      and creado > now() - interval '3 minutes' order by id desc limit 1`;
+    const compra = /^¿Cuánto querés poner en ([A-Z0-9.]+)\?/.exec(ultima?.texto);
+    const venta = /^¿Cuántas unidades de ([A-Z0-9.]+) querés vender\?$/.exec(ultima?.texto);
+    if (compra || venta) return resolverComando(tel,(compra?"comprar ":"vender ")+consulta+" "+(compra??venta)[1],original);
+  }
+  const pedido = /^(?:(?:me gustaria|quiero|quisiera|podrias|podes|me podes|me podrias|voy a) )?(comprar|comprame|compra|invertir|poner|vender|vendeme|vende)\b(.*)$/.exec(consulta);
+  if (pedido) {
+    if (/\b(?:o|y|si|cuando|pero|no)\b/.test(pedido[2])) return "Veamos una operación por vez. ¿Cuál querés simular primero?";
+    const verbo = pedido[1].startsWith("vend") ? "vender" : "comprar";
+    return resolverComando(tel,verbo+pedido[2],original);
+  }
   const directo = /^si[.!]*$|^(?:no|cancelar?|cancela)[.!]*$|^(?:codigo|ayuda|menu|perfil|saldo|cartera|caidas|puntas|grafico|grafica)\b|^(?:compr|vend|quiero comprar|quiero vender)|^¿?como (compro|comprar)\b/;
   if (!directo.test(consulta)) {
     if (derivarAlAgente && await derivarAlAgente()) return null;
@@ -228,7 +253,7 @@ async function resolverComando(tel, texto, pregunta = texto) {
       if (analisis) return await explicarCartera(pregunta,perfil,carteraResumida(await resumenCuenta()));
       return (perfil ? "*Tu perfil orientativo de Botchino*\n" + perfil.split(" · ").join("\n") : "Todavía no completaste tu perfil.") + "\nhttps://bochino.vercel.app/panel";
     }
-    if (/^¿?como (compro|comprar)\b/.test(t)) return "1. Mandá *GGAL* para ver el precio.\n2. Con *comprar 1 GGAL* pedís una propuesta. Revisá cantidad, precio, comisión y total.\n3. *NO* cancela. Solo *SI* envía la orden al simulador dentro de los 2 minutos.";
+    if (/^¿?como (compro|comprar)\b/.test(t)) return "Decime qué empresa te interesa y cuánto querés poner. Te muestro cuánto te costaría en el simulador antes de que decidas.";
     const sinPermiso = (q) => `Eso está apagado en tu panel de permisos (${q}).`;
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero|cartera|activos|tenencias|posiciones|que tengo)/.test(t) && !(await permitido("ver_cartera"))) return sinPermiso("ver tu cartera");
     if (/^(compr|quiero comprar|vend|quiero vender)/.test(t) && !(await permitido("proponer_ordenes"))) return sinPermiso("proponer compras y ventas");
@@ -249,8 +274,8 @@ async function resolverComando(tel, texto, pregunta = texto) {
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero)/.test(t)) return await saldo();
     if (/(cartera|activos|tenencias|posiciones|que tengo)/.test(t)) return await cartera(/en texto|sin imagen/.test(normalizar(pregunta)));
     if (/(caida|caidas|cayo|bajo|barato|oportunidad)/.test(t)) return await caidas();
-    if (/^(compr|quiero comprar)/.test(t)) return await proponer(tel, "buy", texto, palabras);
-    if (/^(vend|quiero vender)/.test(t)) return await proponer(tel, "sell", texto, palabras);
+    if (/^(compr|quiero comprar)/.test(t)) return await proponer(tel, "buy", texto);
+    if (/^(vend|quiero vender)/.test(t)) return await proponer(tel, "sell", texto);
     if (/^(puntas|caja|libro|book)/.test(t)) {
       const i = await buscarSimbolo(palabras.slice(1));
       return i ? await puntas(i) : "¿De qué papel? Por ejemplo *puntas GGAL*.";
