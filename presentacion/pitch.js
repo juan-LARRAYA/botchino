@@ -70,7 +70,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='Home')go(0);
   else if(e.key==='End')go(slides.length-1);
   else if(e.key.toLowerCase()==='f')$('#full').click();
-  else if(/^[1-7]$/.test(e.key))go(Number(e.key)-1);
+  else if(/^[1-9]$/.test(e.key)&&Number(e.key)<=slides.length)go(Number(e.key)-1);
   else return;
   e.preventDefault();
 });
