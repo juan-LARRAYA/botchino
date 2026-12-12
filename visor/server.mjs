@@ -207,6 +207,42 @@ http
         .catch((e) => { res.writeHead(502, { "Content-Type": "application/json" }); res.end(JSON.stringify({ error: String(e.message ?? e) })); });
       return;
     }
+    if (url.pathname === "/api/ranking") {
+      // Lo que más cayó (o subió) en los últimos N minutos, solo instrumentos que operaron en esa ventana.
+      // ?minutos=30&moneda=ARS|USD&top=15&orden=caida|suba&spreadMax=1 (en %)
+      const min = Number(url.searchParams.get("minutos") || 30);
+      const moneda = (url.searchParams.get("moneda") || "").toUpperCase();
+      const top = Number(url.searchParams.get("top") || 15);
+      const suba = url.searchParams.get("orden") === "suba";
+      const spreadMax = Number(url.searchParams.get("spreadMax") || 1);
+      const ahora = Date.now(), corte = ahora - min * 60_000;
+      const filas = [];
+      for (const [s, arr] of ticks) {
+        if (arr.length < 2) continue;
+        const i = info.get(s) ?? {};
+        if (moneda && String(i.moneda ?? "").toUpperCase() !== moneda) continue;
+        let k = 0;
+        for (let j = arr.length - 1; j >= 0; j--) if (arr[j].t <= corte) { k = j; break; }
+        const ini = arr[k], fin = arr.at(-1);
+        const vol = Math.max(0, fin.vol - ini.vol);
+        if (!vol) continue;
+        const bid = fin.bids[0]?.p, ask = fin.asks[0]?.p;
+        const spread = bid && ask ? (ask / bid - 1) * 100 : null;
+        if (spread == null || spread > spreadMax) continue;
+        let max = -Infinity;
+        for (let j = k; j < arr.length; j++) max = Math.max(max, arr[j].last);
+        filas.push({
+          simbolo: s, tipo: i.tipo, moneda: i.moneda, nombre: i.nombre, precio: fin.last, bid, ask,
+          tamanoAsk: fin.asks[0]?.q, spreadPct: +spread.toFixed(3),
+          variacionVentanaPct: +((fin.last / ini.last - 1) * 100).toFixed(3),
+          caidaDesdeMaxPct: +((fin.last / max - 1) * 100).toFixed(3),
+          variacionDiaPct: fin.chg, volumenVentana: vol, montoVentana: Math.round(vol * fin.last),
+          ventanaRealMin: +((fin.t - ini.t) / 60_000).toFixed(1),
+        });
+      }
+      filas.sort((a, b) => (suba ? b.variacionVentanaPct - a.variacionVentanaPct : a.variacionVentanaPct - b.variacionVentanaPct));
+      return json(res, { generado: new Date(ahora).toISOString(), minutos: min, moneda: moneda || "todas", total: filas.length, ranking: filas.slice(0, top) });
+    }
     if (url.pathname === "/api/cambios") {
       // por símbolo: cómo se movió desde que el visor empezó a grabar (y desde el máximo de ese rato)
       let desde = Infinity;

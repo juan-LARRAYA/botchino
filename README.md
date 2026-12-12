@@ -27,3 +27,9 @@ Cada cambio de precio, volumen o puntas se guarda en `visor/.data/ticks-AAAA-MM-
 
 API de IOL usada (`https://api.iolinversiones.com`): `POST /auth/token`, `GET /broker/assets/types`, `/broker/assets/panels`,
 `/broker/market-data/screener`, `/broker/market-data/{simbolo}/depth`.
+
+## Operador VCA (`operador/`)
+
+`operador/PROMPT.md` es el prompt para una sesión de Claude Code dedicada solo a operar: value cost averaging en bloques de media hora,
+comprando cada bloque lo que más cayó del mercado en esa media hora (pesos y dólares por separado), con órdenes por el MCP de IOL.
+Usa el ranking del visor: `GET /api/ranking?minutos=30&moneda=ARS|USD&top=15&spreadMax=1`.
