@@ -356,6 +356,7 @@ function abrirEnZen(url) {
 }
 
 function json(res, obj) {
-  res.writeHead(200, { "Content-Type": "application/json" });
+  // la landing (en Vercel) lee el mercado y la cuenta en vivo desde acá
+  res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
   res.end(JSON.stringify(obj));
 }
