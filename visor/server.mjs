@@ -207,6 +207,11 @@ http
         .catch((e) => { res.writeHead(502, { "Content-Type": "application/json" }); res.end(JSON.stringify({ error: String(e.message ?? e) })); });
       return;
     }
+    if (url.pathname === "/api/operador") {
+      // estado del operador VCA (lo escribe la sesión de Claude que opera, en ../operador/estado.json)
+      try { return json(res, JSON.parse(fs.readFileSync(path.join(DIR, "..", "operador", "estado.json"), "utf8"))); }
+      catch { return json(res, null); }
+    }
     if (url.pathname === "/api/ranking") {
       // Lo que más cayó (o subió) en los últimos N minutos, solo instrumentos que operaron en esa ventana.
       // ?minutos=30&moneda=ARS|USD&top=15&orden=caida|suba&spreadMax=1 (en %)
