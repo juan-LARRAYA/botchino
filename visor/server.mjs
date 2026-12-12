@@ -245,6 +245,19 @@ http
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return fs.createReadStream(path.join(DIR, "index.html")).pipe(res);
     }
+    if (url.pathname === "/empezar") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return fs.createReadStream(path.join(DIR, "empezar.html")).pipe(res);
+    }
+    if (url.pathname === "/api/prompt") {
+      // el prompt del operador: lo que está debajo de la primera línea "---" de operador/PROMPT.md
+      try {
+        const md = fs.readFileSync(path.join(DIR, "..", "operador", "PROMPT.md"), "utf8");
+        const i = md.indexOf("\n---\n");
+        res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+        return res.end((i >= 0 ? md.slice(i + 5) : md).trim() + "\n");
+      } catch { res.writeHead(404); return res.end(); }
+    }
     if (url.pathname === "/api/estado") return json(res, estado);
     if (url.pathname === "/api/universo") {
       // info + último tick de cada símbolo, para la lista con filtro

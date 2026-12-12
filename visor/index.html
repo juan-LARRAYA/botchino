@@ -99,7 +99,7 @@
   <span id="hChg">—</span>
   <span class="dim">spread <b id="hSpr">—</b></span>
   <span class="dim">vol <b id="hVol">—</b></span>
-  <span class="vista" id="vista"><button data-v="chart" class="on">Gráfico</button> <button data-v="var">▲▼ Suben y bajan</button> <button data-v="activos">Mis activos</button></span>
+  <span class="vista" id="vista"><button data-v="chart" class="on">Gráfico</button> <button data-v="var">▲▼ Suben y bajan</button> <button data-v="activos">Mis activos</button> <a href="/empezar" style="color:var(--dim);font-size:12px;margin-left:6px">¿Cómo empiezo?</a></span>
   <span class="tfs" id="tfs"></span>
   <span class="tfs" id="estilo"><button data-e="velas">Velas</button><button data-e="linea">Línea</button></span>
   <span style="flex:1"></span>
@@ -483,6 +483,7 @@ async function cargarUniverso() {
   while (!st.univ.size) { await new Promise((r) => setTimeout(r, 1500)); await cargarUniverso(); }
   const ini = decodeURIComponent(location.hash.slice(1));
   await elegir(st.univ.has(ini) ? ini : [...st.univ.values()].sort((a, b) => monto(b) - monto(a))[0].s);
+  if (new URLSearchParams(location.search).get("vista") === "activos") verVista("activos");
   setInterval(() => st.sel && fetch("/api/foco?s=" + encodeURIComponent(st.sel)), 10000);
   setInterval(cargarUniverso, 30000);
   let pendiente = false;
