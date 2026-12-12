@@ -4,7 +4,7 @@ Abrí [la presentación](https://botchino-press.vercel.app). Usá **F** para pan
 
 ## 1 · Producto — 10 segundos
 
-Somos Bochino. Llevamos tu cartera de IOL a WhatsApp. Son las diez y media. Antes de abrir el broker, Bochino ya te escribió. Tu cartera sube un 0,83% y podés ver cómo se movió cada activo.
+Somos Bochino. Llevamos tu cartera de IOL a WhatsApp. Son las diez y media. Antes de abrir el broker, Bochino ya te escribió. Tu cartera sube un 0,83%. YPF es la que más subió, con un 2,08%.
 
 ## 2 · Problema — 12 segundos
 
