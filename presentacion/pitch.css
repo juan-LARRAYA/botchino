@@ -11,7 +11,7 @@ header,footer{gap:2vw;justify-content:space-between;z-index:2}
 header a{font-size:max(22px,calc(3.05 * var(--u)));font-weight:720;letter-spacing:-.06em}
 header i{height:1px;flex:1;background:var(--line)}
 .hack{display:block;width:max(100px,calc(13 * var(--u)));aspect-ratio:382/62;background:url(hackaiol.svg) center/contain no-repeat}
-.award .hack{width:6.6em;aspect-ratio:3.65;margin:0 auto .3em;border-radius:.32em;background:url(hackaiol.svg) center/88% auto no-repeat,radial-gradient(ellipse at 50% 100%,#3d338f,#20194f);box-shadow:inset 0 0 0 1px #9a8aff40}
+.award .hack{width:6.6em;aspect-ratio:3.65;margin:0 auto;border-radius:.32em;background:url(hackaiol.svg) center/88% auto no-repeat,radial-gradient(ellipse at 50% 100%,#3d338f,#20194f);box-shadow:inset 0 0 0 1px #9a8aff40}
 .iol{display:inline-block;width:1.17em;height:1.17em;vertical-align:-.225em;background:url(iol.svg) left center/auto 100% no-repeat;border-radius:50%;margin:0 .01em 0 .04em}
 #full svg{width:max(24px,calc(2.6 * var(--u)))}
 main{min-height:0}
@@ -83,8 +83,8 @@ dd{text-align:right}dt{color:#ccc}
 .pricing .plans p{margin-top:.22em}
 @media(max-aspect-ratio:11/10){.closing .bye{height:14dvh}.closing h1,.pricing h1{font-size:min(11.7vw,6.1dvh)}.pricing .plans>div{padding:.63em 0}.pricing .plans h2{font-size:1.9em}.pricing .plans p{font-size:.91em}.pricing .plans ul{font-size:.91em}}
 .award,.qr{justify-self:center}.award img{display:block;width:calc(30 * var(--u));height:calc(27 * var(--u));object-fit:contain;margin:auto}
-.award div{justify-content:center;text-align:center;gap:.7em;border-top:1px solid #444;font-size:calc(2.4 * var(--u));line-height:1.1}
-.award b{font-size:4em;letter-spacing:-.055em;color:var(--green)}
+.award div{flex-direction:column;padding-top:.5em;text-align:center;gap:.36em;border-top:1px solid #444;font-size:calc(2.4 * var(--u));line-height:1.1}
+.award b{margin-right:.12em;color:var(--green)}
 .qr img{display:block;width:calc(37 * var(--u))}
 @media(max-aspect-ratio:11/10){
 body{padding:0 5vw;grid-template-rows:8dvh 1fr 8dvh}section{display:flex;flex-direction:column;justify-content:safe center;align-items:stretch;gap:3dvh;overflow:auto}
