@@ -34,10 +34,26 @@
   .wl div.on { background:#18202b; box-shadow:inset 3px 0 var(--acc); }
   .wl small { font-size:11px; }
   #centro { display:grid; grid-template:1fr / 1fr; min-height:0; min-width:0; }
-  #chart, #var { grid-area:1 / 1; min-height:0; min-width:0; }
+  #chart, #var, #activos { grid-area:1 / 1; min-height:0; min-width:0; }
   #var { overflow:auto; background:var(--bg); padding:16px 20px 24px; display:none; z-index:2; }
   #centro.var #var { display:block; }
-  #centro.var #chart { visibility:hidden; }
+  #centro.var #chart, #centro.activos #chart { visibility:hidden; }
+  #activos { overflow:auto; background:var(--bg); padding:16px 20px 24px; display:none; z-index:2; }
+  #centro.activos #activos { display:block; }
+  .mon { margin:0 0 26px; }
+  .mon h2 { margin:0 0 10px; font-size:16px; letter-spacing:.04em; }
+  .mon h2 small { color:var(--dim); font-weight:400; font-size:12px; margin-left:8px; }
+  .kpis { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin:0 0 12px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+  .kpi .k { color:var(--dim); font-size:11px; }
+  .kpi .v { font-size:16px; font-weight:700; margin-top:2px; }
+  table.act { width:100%; border-collapse:collapse; margin:0 0 10px; }
+  table.act th { color:var(--dim); font-weight:400; font-size:11px; text-align:right; padding:4px 8px; border-bottom:1px solid var(--line); }
+  table.act th:first-child, table.act td:first-child { text-align:left; }
+  table.act td { padding:5px 8px; border-bottom:1px solid #151a22; text-align:right; }
+  table.act tr.click { cursor:pointer; } table.act tr.click:hover { background:#141a23; }
+  .mon h3 { border:none; padding:10px 0 4px; }
+  .vacio { color:var(--dim); padding:6px 0 10px; }
   #var .cab { display:flex; justify-content:space-between; color:var(--dim); font-size:11px; margin:0 0 10px; }
   .vrow { display:grid; grid-template-columns:90px 1fr 1fr 80px; align-items:center; height:22px; cursor:pointer; }
   .vrow:hover { background:#141a23; }
@@ -79,7 +95,7 @@
   <span id="hChg">—</span>
   <span class="dim">spread <b id="hSpr">—</b></span>
   <span class="dim">vol <b id="hVol">—</b></span>
-  <span class="vista" id="vista"><button data-v="chart" class="on">Gráfico</button> <button data-v="var">▲▼ Suben y bajan</button></span>
+  <span class="vista" id="vista"><button data-v="chart" class="on">Gráfico</button> <button data-v="var">▲▼ Suben y bajan</button> <button data-v="activos">Mis activos</button></span>
   <span class="tfs" id="tfs"></span>
   <span class="tfs" id="estilo"><button data-e="velas">Velas</button><button data-e="linea">Línea</button></span>
   <span style="flex:1"></span>
@@ -96,7 +112,7 @@
     </div>
     <div class="wl" id="wl"></div>
   </aside>
-  <div id="centro"><div id="chart"></div><div id="var"></div></div>
+  <div id="centro"><div id="chart"></div><div id="var"></div><div id="activos"></div></div>
   <section class="der">
     <div>
       <h3>Nuestra cuenta <span id="cuentaHora" style="float:right;letter-spacing:0"></span></h3>
@@ -291,8 +307,10 @@ $("var").onclick = (e) => {
 function verVista(v) {
   st.vista = v;
   $("centro").classList.toggle("var", v === "var");
+  $("centro").classList.toggle("activos", v === "activos");
+  if (v === "activos") dibujarActivos();
   [...$("vista").children].forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-  $("tfs").style.visibility = $("estilo").style.visibility = v === "var" ? "hidden" : "visible";
+  $("tfs").style.visibility = $("estilo").style.visibility = v !== "chart" ? "hidden" : "visible";
   dibujarWl();
 }
 $("vista").onclick = (e) => { const v = e.target.dataset.v; if (v) verVista(v); };
@@ -326,27 +344,75 @@ async function dibujarCuenta() {
   const r = await fetch("/api/cuenta").then((x) => x.json()).catch((e) => ({ error: String(e) }));
   if (r.error) { $("cuentaBox").innerHTML = `<span class="k down" style="grid-column:1/-1">No pude leer la cuenta: ${r.error.slice(0, 120)}</span>`; return; }
   const ars = r.saldos?.ars, usd = r.saldos?.usd, pos = r.posiciones?.positions ?? [];
-  const tenencias = Number(r.posiciones?.total_market_value ?? 0);
-  const pesos = Number(ars?.totals?.t0 ?? 0) + Number(ars?.totals?.t1 ?? 0) + Number(ars?.totals?.t2 ?? 0);
+  const tenencias = pos.filter((p) => String(p.instrument?.currency).toUpperCase() === "ARS").reduce((a, p) => {
+    const q = Number(p.quantity), pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
+    return a + q * Number(p.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1);
+  }, 0);
+  const pesos = Number(ars?.available?.t0 ?? 0) + Number(ars?.available?.t1 ?? 0);
   const comp = Number(ars?.committed?.t0 ?? 0) + Number(ars?.committed?.t1 ?? 0);
   const fila = (k, v, cls = "") => `<span class="k">${k}</span><span class="v ${cls}">${v}</span>`;
   $("cuentaBox").innerHTML =
     fila("Pesos", "$ " + fmt(pesos, 0)) +
-    (comp ? fila("…comprometidos en órdenes", "$ " + fmt(comp, 0), "dim") : "") +
-    fila("Dólares", "US$ " + fmt(Number(usd?.totals?.t0 ?? 0) + Number(usd?.totals?.t1 ?? 0), 2)) +
-    fila(`Tenencias (${pos.length})`, "$ " + fmt(tenencias, 0)) +
+    
+    fila("Dólares", "US$ " + fmt(Number(usd?.available?.t0 ?? 0) + Number(usd?.available?.t1 ?? 0), 2)) +
+    fila(`En papeles (pesos)`, "$ " + fmt(tenencias, 0)) +
     fila("Total en pesos", "$ " + fmt(pesos + tenencias, 0), "tot") +
     (pos.length ? `<div class="pos"><table>${pos.map((p) => {
       const s = p.symbol ?? p.instrument?.symbol ?? p.asset?.symbol ?? "?";
       const q = p.quantity ?? p.qty ?? "";
-      const val = p.market_value ?? p.valuation ?? p.value;
-      const g = p.gain_percent ?? p.gain_pct ?? p.profit_percent;
-      return `<tr><td><b>${s}</b> × ${fmt(Number(q), 0)}</td><td>$ ${fmt(Number(val), 0)}</td><td class="${g > 0 ? "up" : g < 0 ? "down" : "dim"}">${g != null ? (g > 0 ? "+" : "") + fmt(Number(g)) + "%" : ""}</td></tr>`;
+      const pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
+      const val = Number(q) * Number(p.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1);
+      const g = costo ? (val / costo - 1) * 100 : null;
+      const sig = String(p.instrument?.currency).toUpperCase() === "USD" ? "US$ " : "$ ";
+      return `<tr><td><b>${s}</b> × ${fmt(Number(q), 0)}</td><td>${sig}${fmt(val, sig === "$ " ? 0 : 2)}</td><td class="${g > 0 ? "up" : g < 0 ? "down" : "dim"}">${g != null ? (g > 0 ? "+" : "") + fmt(Number(g)) + "%" : ""}</td></tr>`;
     }).join("")}</table></div>` : "");
   $("cuentaHora").textContent = new Date(r.t).toLocaleTimeString("es-AR", { hour12: false });
 }
 dibujarCuenta();
 setInterval(dibujarCuenta, 15000);
+
+// ---- mis activos: tenencias separadas en pesos y en dólares + compras del operador ----
+async function dibujarActivos() {
+  const [c, op] = await Promise.all([
+    fetch("/api/cuenta").then((x) => x.json()).catch((e) => ({ error: String(e) })),
+    fetch("/api/operador").then((x) => x.json()).catch(() => null),
+  ]);
+  if (st.vista !== "activos") return;
+  if (c.error) { $("activos").innerHTML = `<p class="down">No pude leer la cuenta: ${c.error}</p>`; return; }
+  const pos = c.posiciones?.positions ?? [];
+  const seccion = (cod, titulo, signo, dec) => {
+    const sal = c.saldos?.[cod.toLowerCase()] ?? {};
+    const caja = Number(sal.available?.t0 ?? 0) + Number(sal.available?.t1 ?? 0);
+    const comp = Number(sal.committed?.t0 ?? 0) + Number(sal.committed?.t1 ?? 0);
+    const mias = pos.filter((p) => String(p.instrument?.currency).toUpperCase() === cod).map((p) => {
+      const q = Number(p.quantity), pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
+      const factor = q && pc ? costo / (q * pc) : 1; // bonos cotizan cada 100 nominales
+      const precio = Number(p.market_value?.current_price);
+      const valor = q * precio * factor;
+      return { s: p.instrument?.symbol, nombre: p.instrument?.name, tipo: p.instrument?.type, q, pc, precio, valor, costo, gan: valor - costo, ganPct: costo ? (valor / costo - 1) * 100 : 0, pendiente: Number(p.availability?.quantity_pending ?? 0) };
+    });
+    const tenencias = mias.reduce((a, x) => a + x.valor, 0);
+    // lo comprometido en compras ya ejecutadas (a liquidar) ya está en tenencias; la comisión pagada no vuelve
+    const total = caja + tenencias;
+    const ini = op?.[cod]?.V0 ?? (cod === "ARS" ? 10_000_000 : 10_000);
+    const obj = op?.[cod]?.objetivo_vigente;
+    const res = total - ini, resPct = (total / ini - 1) * 100;
+    const m = (n) => signo + " " + fmt(n, dec);
+    const kpi = (k, v, cls = "") => `<div class="kpi"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;
+    const ord = (op?.ordenes ?? []).filter((o) => o.moneda === cod);
+    return `<div class="mon"><h2>${titulo}<small>todo lo que se compra y se vale en ${cod === "ARS" ? "pesos" : "dólares"}</small></h2>
+      <div class="kpis">${kpi("Disponible para operar", m(caja))}${kpi("En acciones y bonos", m(tenencias))}${kpi("Total", m(total))}
+      ${kpi("Resultado vs. inicio", (res >= 0 ? "+" : "") + m(res) + ` (${res >= 0 ? "+" : ""}${fmt(resPct)}%)`, res > 0 ? "up" : res < 0 ? "down" : "")}
+      ${kpi("Objetivo", obj ? m(obj) + ` · ${fmt((total / obj) * 100, 1)}%` : "—")}</div>
+      <h3>Tenencias</h3>${mias.length ? `<table class="act"><tr><th>Papel</th><th>Cantidad</th><th>Precio de compra</th><th>Precio actual</th><th>Valor</th><th>Ganancia</th><th>Peso</th></tr>${mias.sort((a, b) => b.valor - a.valor).map((x) => `<tr class="click" data-s="${x.s}" title="${x.nombre ?? ""}"><td><b>${x.s}</b> <span class="dim">${x.tipo ?? ""}${x.pendiente ? " · a liquidar" : ""}</span></td><td>${fmt(x.q, 0)}</td><td>${fmt(x.pc)}</td><td>${fmt(x.precio)}</td><td>${m(x.valor)}</td><td class="${x.gan > 0 ? "up" : x.gan < 0 ? "down" : "dim"}">${x.gan >= 0 ? "+" : ""}${m(x.gan)} (${x.ganPct >= 0 ? "+" : ""}${fmt(x.ganPct)}%)</td><td>${fmt(total ? (x.valor / total) * 100 : 0, 1)}%</td></tr>`).join("")}</table>` : `<p class="vacio">Todavía no hay nada comprado en ${cod === "ARS" ? "pesos" : "dólares"}.</p>`}
+      <h3>Órdenes del operador</h3>${ord.length ? `<table class="act"><tr><th>Bloque</th><th>Papel</th><th>Estado</th><th>Cantidad</th><th>Precio</th><th>Importe</th><th>Comisión</th></tr>${ord.slice().reverse().map((o) => `<tr class="click" data-s="${o.papel}"><td>${o.bloque} · #${o.id}</td><td><b>${o.papel}</b></td><td class="${/termin/i.test(o.estado) ? "up" : /cancel|rechaz/i.test(o.estado) ? "dim" : ""}">${o.estado}</td><td>${o.cantidad != null ? fmt(o.cantidad, 0) : "—"}</td><td>${fmt(o.precio_ejecucion ?? o.precio)}</td><td>${o.importe != null ? m(o.importe) : m(o.monto)}</td><td>${o.comision != null ? m(o.comision) : "—"}</td></tr>`).join("")}</table>` : `<p class="vacio">El operador todavía no mandó órdenes en esta moneda.</p>`}
+    </div>`;
+  };
+  $("activos").innerHTML = `<p class="cab" style="color:var(--dim);font-size:11px;margin:0 0 12px">Cuenta del simulador · actualizado ${new Date(c.t).toLocaleTimeString("es-AR", { hour12: false })} · clic en un papel para ver su gráfico</p>` +
+    seccion("ARS", "En pesos", "$", 0) + seccion("USD", "En dólares", "US$", 2);
+}
+$("activos").onclick = (e) => { const d = e.target.closest("[data-s]"); if (d) { verVista("chart"); elegir(d.dataset.s); } };
+setInterval(() => st.vista === "activos" && dibujarActivos(), 15000);
 
 // ---- arranque ----
 async function cargarUniverso() {
