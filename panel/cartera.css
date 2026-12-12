@@ -1,0 +1,36 @@
+header nav [aria-current=page]{color:var(--wa);box-shadow:0 2px var(--wa)}
+.titulo-panel,.cortex,.cab-pos{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.titulo-panel small{display:block;color:var(--wa);font:500 13px "Geist Mono",monospace;letter-spacing:.08em;margin-bottom:8px}
+#actualizar,.monedas button{border:1px solid #454545;border-radius:8px;padding:0 14px;font-size:15px}
+#actualizar:disabled{opacity:.45}
+.monedas{display:flex;gap:6px}
+.monedas [aria-pressed=true]{border-color:var(--wa);background:#092918;color:#80f1ac}
+#cartera{margin-top:28px}
+.capital{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:18px;padding:24px 0;border-block:1px solid #333;margin-bottom:38px}
+.capital div{display:grid;gap:6px;align-content:center;color:#bbb}
+.capital b{color:#fff;font-size:clamp(19px,2.3vw,25px);letter-spacing:-.04em;font-weight:500}
+.capital div:first-child b{font-size:clamp(26px,3vw,32px)}
+.posicion{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(110px,1fr) auto;gap:24px;align-items:center;cursor:pointer;padding:18px 0;list-style:none}
+.posicion::-webkit-details-marker{display:none}
+.posicion b,.posicion small{display:block;overflow-wrap:anywhere}
+.posicion small,.compra{color:#bbb;font-size:14px}
+.posicion b{font-size:17px;font-weight:500}
+.valor{text-align:right;min-width:160px;font-variant-numeric:tabular-nums}
+.posicion .positivo{color:#58e594}.posicion .negativo{color:#ff8d92}
+.peso{display:flex;align-items:center;gap:12px;color:#ccc;font-size:14px}
+.peso i{flex:1;height:6px;border-radius:6px;background:#303030;overflow:hidden}.peso em{display:block;height:100%;background:var(--wa)}
+.activo{border-bottom:1px solid #292929}.activo[open] .posicion b:first-child{color:var(--wa)}
+.compra{padding:0 0 20px;overflow-wrap:anywhere}
+.cortex,#hilo{margin-top:30px;padding:22px 0;border-top:1px solid #333}
+#hilo{margin-top:0}#hilo summary{cursor:pointer;font-size:20px;font-weight:500}
+#mensajes{max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin:18px 0}
+#mensajes p{align-self:flex-start;margin:0;padding:10px 15px;background:#20272b;border-radius:14px;max-width:88%;white-space:pre-line;overflow-wrap:anywhere;flex-shrink:0}
+#mensajes .yo{background:#064c3b;align-self:flex-end}
+#mensajes small{display:block;color:#cfdbd8;text-align:right}
+@media(max-width:680px){
+.capital{grid-template-columns:1fr 1fr;gap:15px 6px}.capital div:first-child{grid-column:1/-1}
+.capital div{font-size:14px;min-width:0}.capital b{font-size:clamp(14px,4vw,20px);overflow-wrap:anywhere}
+.posicion{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.valor{min-width:0}.posicion b{font-size:16px}.peso{grid-column:1/-1;grid-row:2}
+.cab-pos h2{font-size:20px}.monedas button{padding:0 10px}
+}
