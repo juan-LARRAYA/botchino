@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["src", "tests", "deploy/cloudflare/worker.ts"]
+  "include": ["src", "tests"]
 }

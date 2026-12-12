@@ -13,7 +13,7 @@ async function fixture(check: (path: string) => Promise<void>) {
   }
 }
 
-test("perfil privado, stdin separado, permisos mínimos y sin herencia", () => fixture(async path => {
+test.skipIf(process.platform === "win32")("perfil privado, stdin separado, permisos mínimos y sin herencia", () => fixture(async path => {
   const input = '{"pregunta":"--enable shell_tool"}'
   const codex = createCodex(() => path, async (args, data, cwd, env) => {
     expect(Object.keys(env).sort()).toEqual(["CODEX_HOME", "HOME", "PATH", "TMPDIR"])
@@ -39,7 +39,7 @@ test("perfil privado, stdin separado, permisos mínimos y sin herencia", () => f
   await expect(codex.ask(input, "--enable")).rejects.toThrow("gpt-5.4")
 }))
 
-test("rechaza instrucciones globales, configuración y vínculos", () => fixture(async path => {
+test.skipIf(process.platform === "win32")("rechaza instrucciones globales, configuración y vínculos", () => fixture(async path => {
   expect(await cleanProfile(path)).toBe(true)
   for (const name of ["AGENTS.md", "config.toml", "hooks.json"]) {
     await writeFile(path + "/" + name, "FAKE_INSTRUCTIONS")

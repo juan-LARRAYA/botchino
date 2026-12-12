@@ -18,7 +18,7 @@ export function targets(root: string): string[] {
 export function archive(root: string, opts: { dryRun?: boolean, now?: Date } = {}) {
   const moved = targets(root)
   const stamp = (opts.now ?? new Date()).toISOString().replace(/[-:]/g, "").replace(/\..+/, "")
-  const dest = join("out/archive", stamp)
+  const dest = "out/archive/" + stamp
   if (!opts.dryRun)
     for (const p of moved) {
       const to = join(root, dest, p.replace(/^out\//, ""))
