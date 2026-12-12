@@ -19,7 +19,7 @@ const tone = (n) => (n > 0 ? "positive" : n < 0 ? "negative" : "")
 const net = (n) => `<span class="${tone(n)}">${signed(n)}</span>`
 const colors = ["#69dbb5", "#f6bb69", "#ba9bff", "#65baff", "#f58ba9", "#d7ed7e"]
 const hidden = new Set()
-let tab = new URLSearchParams(location.search).get("tab") || "operacion"
+let tab = new URLSearchParams(location.search).get("tab") || "vivo"
 let report,
   selected,
   sort = 0,
@@ -769,9 +769,10 @@ $("evalForm").onsubmit = async (e) => {
 
 
 // ── Pestañas (estado en la URL) ───────────────────────────────────
-const TABS = ["operacion", "universo", "estrategias", "improve", "agentes"]
+const TABS = ["vivo", "operacion", "universo", "estrategias", "improve", "agentes"]
 function showTab(next, push) {
-  tab = TABS.includes(next) ? next : "operacion"
+  tab = TABS.includes(next) ? next : "vivo"
+  if (tab === "vivo" && !$("live").src) $("live").src = "/live.html"
   for (const a of $("tabs").children) a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false")
   for (const el of document.querySelectorAll("[data-pane]")) el.classList.toggle("on", el.dataset.pane === tab)
   document.body.className = document.body.className.replace(/\bt-\S+/g, "").trim() + " t-" + tab

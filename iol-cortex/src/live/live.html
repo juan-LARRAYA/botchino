@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>En vivo</title>
+<style>
+  :root { --bg:#0b0f14; --panel:#12181f; --panel-2:#172029; --line:#26313c; --ink:#eef4fa; --soft:#9aa9b9; --faint:#6c7b8a; --mint:#5fe0b5; --red:#ff8b87; --amber:#f4c06a; --blue:#8ab4ff; --mono: ui-monospace, Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 13px/1.4 -apple-system, system-ui, sans-serif; }
+  body { display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; padding: 10px; height: 100vh; overflow: hidden; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .pos { color: var(--mint); } .neg { color: var(--red); }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #12342b; border-color: var(--mint); color: var(--mint); }
+  button.primary { background: var(--mint); color: #062018; border-color: var(--mint); font-weight: 600; }
+  .sep { width: 1px; height: 20px; background: var(--line); }
+  #progress { color: var(--soft); margin-left: auto; }
+  #hint { color: var(--amber); font-size: 12px; }
+  #cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; min-width: 0; }
+  .card[aria-selected="true"] { border-color: var(--mint); }
+  .card b { font-size: 14px; } .card .px { font-size: 16px; margin: 2px 0; }
+  .card small { color: var(--soft); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 10px; min-height: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-height: 0; display: flex; flex-direction: column; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 0; padding: 8px 10px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  #chart { flex: 1; min-height: 0; }
+  #legend { display: flex; gap: 10px; padding: 6px 10px; font-size: 12px; color: var(--soft); flex-wrap: wrap; }
+  #legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+  #feed { overflow-y: auto; flex: 1; padding: 4px 0; }
+  .msg { padding: 6px 10px; border-bottom: 1px solid var(--line); animation: in .25s ease-out; }
+  @keyframes in { from { background: #1c2a36; } to { background: transparent; } }
+  .msg .meta { display: flex; gap: 6px; align-items: center; font-size: 11px; color: var(--faint); }
+  .tag { font-size: 10px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--line); color: var(--soft); }
+  .tag.modelo { color: var(--blue); border-color: var(--blue); } .tag.reglas { color: var(--faint); }
+  .msg.agent { background: #111b26; } .msg .prop { color: var(--amber); font-size: 12px; margin-top: 3px; }
+  .msg.blocked { color: var(--faint); }
+  #filters button { padding: 1px 8px; font-size: 11px; }
+  footer { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  footer .total { font-size: 18px; font-weight: 600; }
+  footer span { color: var(--soft); }
+  dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; width: min(680px, 94vw); max-height: 90vh; }
+  dialog::backdrop { background: #000a; }
+  dialog label { display: block; margin: 8px 0 3px; color: var(--soft); font-size: 12px; }
+  dialog input, dialog select, dialog textarea { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; }
+  dialog .row { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+  #out { margin-top: 10px; font-size: 12px; } #out pre { white-space: pre-wrap; font-family: var(--mono); color: var(--soft); }
+  @media (max-width: 900px) { body { height: auto; overflow: auto; } #cards { grid-template-columns: repeat(3, 1fr); } main { grid-template-columns: 1fr; } #chart { height: 320px; } #feed { max-height: 360px; } }
+</style>
+</head>
+<body>
+<header>
+  <button id="play" class="primary">▶</button>
+  <span role="group" id="speeds"><button data-s="1" aria-pressed="true">×1</button> <button data-s="5">×5</button> <button data-s="20">×20</button></span>
+  <button id="reset">↺</button>
+  <span class="sep"></span>
+  <button id="gate" aria-pressed="false" title="Con gate: sólo opera si el movimiento esperado cubre costos">Gate de costo: OFF</button>
+  <button id="agents" aria-pressed="false">Agentes reales: OFF</button>
+  <button id="newStrat">+ Nueva estrategia</button>
+  <span id="hint"></span>
+  <span id="progress" class="num"></span>
+</header>
+<section id="cards"></section>
+<main>
+  <section class="panel">
+    <h2><span id="title">—</span><span style="text-transform:none">datos simulados · velas 1 min de hoy</span></h2>
+    <div id="chart"></div>
+    <div id="legend"></div>
+  </section>
+  <section class="panel">
+    <h2>Feed en vivo <span id="filters"><button data-f="all" aria-pressed="true">Todo</button> <button data-f="trade">Operaciones</button> <button data-f="agent">Agentes</button></span></h2>
+    <div id="feed"></div>
+  </section>
+</main>
+<footer><span>P&amp;L total</span><b id="total" class="total num">0</b><div id="bystrat" style="display:flex;gap:14px;flex-wrap:wrap"></div><span id="calls" style="margin-left:auto"></span></footer>
+
+<dialog id="dlg">
+  <h3 style="margin:0 0 6px">Nueva estrategia <small style="color:var(--soft)">se agrega como v1 inactiva</small></h3>
+  <div role="group"><button data-m="ask" aria-pressed="true">Pedirla</button> <button data-m="manual">Manual</button></div>
+  <div id="mAsk">
+    <label>¿Qué querés?</label>
+    <textarea id="askText" rows="2">quiero algo que compre caídas fuertes en bancos</textarea>
+    <div class="row"><button id="askBtn" class="primary">Pedir a los agentes</button></div>
+  </div>
+  <div id="mManual" hidden>
+    <label>Nombre</label><input id="fId" value="Mi estrategia" />
+    <label>Kind</label><select id="fKind"><option>breakout</option><option>vwap_reclaim</option><option>mean_reversion</option><option>ema_trend</option></select>
+    <label>Params (JSON)</label><input id="fParams" value='{"window": 10, "stop_pct": 0.7, "target_pct": 1.4}' />
+    <label>Papeles (coma)</label><input id="fSyms" value="GGAL, BMA" />
+    <div class="row"><button id="evalBtn">Evaluar</button></div>
+  </div>
+  <div id="out"></div>
+  <div class="row"><button id="addBtn" class="primary" disabled>Agregar como inactiva</button><button id="close">Cerrar</button></div>
+</dialog>
+
+<script src="/charts.js"></script>
+<script>
+const $ = (id) => document.getElementById(id)
+const COLORS = { Ruptura: "#f4c06a", VWAP: "#8ab4ff", "Reversión": "#c792ea", Tendencia: "#5fe0b5", Pares: "#ff8b87" }
+const color = (s) => COLORS[s] || "#e0e0e0"
+const money = (x) => (x >= 0 ? "+" : "") + Number(x).toLocaleString("es-AR", { maximumFractionDigits: 0 })
+const hhmm = (t) => new Date(t * 1000).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" })
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
+let info = {}, sel = "GGAL", filter = "all"
+let series = {}, last = {}, markers = {}, positions = {}, pnl = { total: 0, byStrategy: {}, bySymbol: {} }
+
+const chart = LightweightCharts.createChart($("chart"), { autoSize: true, layout: { background: { color: "transparent" }, textColor: "#9aa9b9" }, grid: { vertLines: { color: "#1b242e" }, horzLines: { color: "#1b242e" } }, timeScale: { timeVisible: true, secondsVisible: false, tickMarkFormatter: hhmm }, localization: { timeFormatter: hhmm } })
+const line = chart.addSeries(LightweightCharts.LineSeries, { color: "#eef4fa", lineWidth: 2 })
+const mk = LightweightCharts.createSeriesMarkers(line, [])
+
+function cards() {
+  $("cards").innerHTML = (info.symbols || []).map((s) => {
+    const b = last[s], ch = b ? (b.value / b.open - 1) * 100 : 0
+    const qty = Object.entries(positions).filter(([k, v]) => k.endsWith("|" + s) && v.qty).map(([k, v]) => k.split("|")[0] + " " + v.qty)
+    const p = pnl.bySymbol[s] ?? 0
+    return `<div class="card" data-s="${s}" aria-selected="${s === sel}"><b>${s}</b><div class="px num">${b ? b.value.toLocaleString("es-AR", { maximumFractionDigits: 2 }) : "—"}</div>
+      <small class="num ${ch >= 0 ? "pos" : "neg"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</small>
+      <small>${qty.length ? "pos: " + esc(qty.join(", ")) : "sin posición"}</small><small class="num ${p >= 0 ? "pos" : "neg"}">P&L ${money(p)}</small></div>`
+  }).join("")
+}
+function draw(fit) {
+  $("title").textContent = sel + " · precio y operaciones"
+  line.setData(series[sel] || [])
+  mk.setMarkers((markers[sel] || []).slice().sort((a, b) => a.time - b.time))
+  if (fit) chart.timeScale().fitContent()
+}
+function legend() {
+  $("legend").innerHTML = (info.strategies || []).map((s) => `<span><i style="background:${color(s)}"></i>${esc(s)}</span>`).join("") + "<span>▲ compra · ▼ venta · ● señal bloqueada</span>"
+}
+function footer() {
+  $("total").textContent = money(pnl.total) + " ARS"
+  $("total").className = "total num " + (pnl.total >= 0 ? "pos" : "neg")
+  $("bystrat").innerHTML = Object.entries(pnl.byStrategy).map(([s, v]) => `<span><i style="color:${color(s)}">●</i> ${esc(s)} <b class="num ${v >= 0 ? "pos" : "neg"}">${money(v)}</b></span>`).join("")
+}
+function feed(kind, html) {
+  const d = document.createElement("div")
+  d.className = "msg " + kind
+  d.dataset.k = kind === "agent" ? "agent" : "trade"
+  d.hidden = filter !== "all" && filter !== d.dataset.k
+  d.innerHTML = html
+  $("feed").prepend(d)
+  while ($("feed").children.length > 300) $("feed").lastChild.remove()
+}
+function controls(i) {
+  info = { ...info, ...i }
+  $("play").textContent = info.playing ? "⏸" : "▶"
+  for (const b of $("speeds").children) b.setAttribute("aria-pressed", Number(b.dataset.s) === info.speed)
+  $("gate").setAttribute("aria-pressed", !!info.gate); $("gate").textContent = "Gate de costo: " + (info.gate ? "ON" : "OFF")
+  $("agents").setAttribute("aria-pressed", !!info.agentsOn); $("agents").textContent = "Agentes reales: " + (info.agentsOn ? "ON" : "OFF")
+  $("progress").textContent = (info.index ?? 0) + " / " + (info.total ?? 0) + " velas"
+  $("calls").textContent = "Llamadas a Claude: " + (info.callsUsed ?? 0) + " / " + (info.maxCalls ?? 6)
+}
+function clear() {
+  series = {}; last = {}; markers = {}; positions = {}; pnl = { total: 0, byStrategy: {}, bySymbol: {} }
+  $("feed").innerHTML = ""
+}
+function on(e) {
+  switch (e.type) {
+    case "hello":
+    case "reset":
+      clear()
+      controls(e)
+      for (const [s, bars] of Object.entries(e.series || {})) { series[s] = bars.map((b) => ({ time: b.time, value: b.value })); if (bars.length) last[s] = { ...bars.at(-1), open: bars[0].value } }
+      if (!info.symbols.includes(sel)) sel = info.symbols[0]
+      legend(); cards(); draw(true); footer()
+      break
+    case "control": controls(e); break
+    case "bar":
+      (series[e.symbol] ||= []).push({ time: e.time, value: e.value })
+      last[e.symbol] = e
+      if (e.symbol === sel) line.update({ time: e.time, value: e.value })
+      break
+    case "signal":
+      if (e.symbol === sel) feed("trade", `<div class="meta"><span>${hhmm(e.time)}</span><span class="tag reglas">reglas</span><span>señal</span></div><span style="color:${color(e.strategyId)}">${esc(e.strategyId)}</span> · ${e.symbol}: ${esc(e.reason)}`)
+      break
+    case "gate_blocked":
+      (markers[e.symbol] ||= []).push({ time: e.time, position: "aboveBar", color: "#6c7b8a", shape: "circle", size: 0.5 })
+      if (e.symbol === sel) { draw(); feed("trade blocked", `<div class="meta"><span>${hhmm(e.time)}</span><span class="tag reglas">reglas</span><span>gate bloqueó</span></div>${esc(e.strategyId)} · ${e.symbol}: ${esc(e.reason)}`) }
+      break
+    case "fill": {
+      (markers[e.symbol] ||= []).push({ time: e.time, position: e.side === "buy" ? "belowBar" : "aboveBar", color: color(e.strategyId), shape: e.side === "buy" ? "arrowUp" : "arrowDown", text: e.strategyId[0] })
+      if (e.symbol === sel) draw()
+      const p = e.pnl == null ? "" : ` · <b class="num ${e.pnl >= 0 ? "pos" : "neg"}">${money(e.pnl)}</b>`
+      feed("trade", `<div class="meta"><span>${hhmm(e.time)}</span><span class="tag reglas">reglas</span><span>operación simulada</span></div><b style="color:${color(e.strategyId)}">${esc(e.strategyId)}</b> ${e.side === "buy" ? "compra" : "vende"} ${e.qty} ${e.symbol} a ${e.price.toLocaleString("es-AR")}${p}`)
+      break
+    }
+    case "position": positions[e.strategyId + "|" + e.symbol] = e; cards(); break
+    case "pnl": pnl = e; footer(); cards(); controls({ index: e.index }); break
+    case "agent_status":
+      feed("agent", `<div class="meta"><span>${hhmm(e.clock)}</span><span class="tag modelo">${esc(e.model)}</span><span>${esc(e.trigger)}</span></div><b>${esc(e.agent)}</b> está pensando… (llamada ${e.calls}/6)`)
+      controls({ callsUsed: e.calls })
+      break
+    case "agent_message": {
+      const who = e.model ? e.agent + " · " + (e.model.includes("opus") ? "Opus" : "Sonnet") : e.agent
+      feed("agent", `<div class="meta"><span>${hhmm(e.clock)}</span><span class="tag ${e.source}">${e.source === "modelo" ? esc(e.model) : "reglas"}</span><span>${esc(e.trigger)}${e.ms ? " · " + (e.ms / 1000).toFixed(1) + " s" : ""}</span></div><b>${esc(who)}:</b> ${esc(e.text)}${e.proposal ? `<div class="prop">Propuesta (no aplicada): ${esc(e.proposal)}</div>` : ""}`)
+      if (e.calls) controls({ callsUsed: e.calls })
+      break
+    }
+    case "end": controls({ playing: false }); feed("agent", `<div class="meta"><span>${hhmm(e.clock)}</span></div>Fin de la reproducción. P&L ${money(pnl.total)} ARS.`); break
+  }
+}
+new EventSource("/api/live/stream").onmessage = (m) => on(JSON.parse(m.data))
+
+const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json())
+const control = (action, value) => post("/api/live/control", { action, value }).then(controls)
+$("play").onclick = () => control(info.playing ? "pause" : "play")
+$("speeds").onclick = (e) => e.target.dataset.s && control("speed", Number(e.target.dataset.s))
+$("reset").onclick = () => control("reset")
+$("gate").onclick = () => control("gate", !info.gate)
+$("agents").onclick = async () => {
+  const st = await fetch("/api/live/status").then((r) => r.json())
+  $("hint").textContent = !info.agentsOn && !st.modelsEnabled ? "Modelos no habilitados. Arrancá: " + st.hint + " (los agentes caen a reglas)" : ""
+  control("agents", !info.agentsOn)
+}
+$("cards").onclick = (e) => { const c = e.target.closest(".card"); if (c) { sel = c.dataset.s; cards(); draw(true) } }
+$("filters").onclick = (e) => {
+  if (!e.target.dataset.f) return
+  filter = e.target.dataset.f
+  for (const b of $("filters").children) b.setAttribute("aria-pressed", b.dataset.f === filter)
+  for (const m of $("feed").children) m.hidden = filter !== "all" && filter !== m.dataset.k
+}
+fetch("/api/live/status").then((r) => r.json()).then((st) => { if (!st.modelsEnabled) $("hint").textContent = "Agentes con reglas · para modelos: " + st.hint })
+
+// ── Nueva estrategia ──
+let draft = null
+$("newStrat").onclick = () => { $("dlg").showModal(); $("out").innerHTML = ""; $("addBtn").disabled = true }
+$("close").onclick = () => $("dlg").close()
+$("dlg").querySelector("[role=group]").onclick = (e) => {
+  const m = e.target.dataset.m; if (!m) return
+  for (const b of e.currentTarget.children) b.setAttribute("aria-pressed", b.dataset.m === m)
+  $("mAsk").hidden = m !== "ask"; $("mManual").hidden = m !== "manual"
+}
+const metric = (m) => m?.error ? "error: " + esc(m.error) : m ? `neto ${money(m.netPnl)} ARS (${m.netPct}%) · ${m.trades} trades · win ${m.winRatePct}% · DD ${m.maxDrawdownPct}%` : "—"
+function show(r) {
+  if (r.error) { $("out").innerHTML = `<p class="neg">${esc(r.error)}</p>`; return }
+  draft = r.draft
+  $("out").innerHTML = (r.debate || []).map((d) => `<div class="msg agent"><div class="meta"><span class="tag ${d.source}">${d.model ? esc(d.model) : "reglas"}</span>${d.ms ? (d.ms / 1000).toFixed(1) + " s" : ""}</div><b>${esc(d.agent)}:</b> ${esc(d.text)}</div>`).join("") +
+    `<pre>${esc(JSON.stringify(r.draft, null, 1))}</pre><p>Evaluación en ${esc(r.metrics.symbol)}<br>6 meses diario: ${metric(r.metrics.daily6m)}<br>Hoy 1 min: ${metric(r.metrics.today1m)}</p>`
+  $("addBtn").disabled = false
+}
+$("askBtn").onclick = async () => {
+  $("out").innerHTML = "<p>Quant (Sonnet) → Risk (Opus) → Account Manager (Sonnet) debatiendo… puede tardar hasta 2 min.</p>"
+  show(await post("/api/live/strategy/request", { text: $("askText").value }))
+}
+function manual() {
+  try { return { id: $("fId").value, kind: $("fKind").value, params: JSON.parse($("fParams").value), symbols: $("fSyms").value.split(",").map((s) => s.trim()) } } catch { return null }
+}
+$("evalBtn").onclick = async () => {
+  const d = manual(); if (!d) return ($("out").textContent = "Params: JSON inválido")
+  const m = await post("/api/live/strategy/evaluate", d)
+  show(m.error ? m : { draft: d, debate: [], metrics: m })
+}
+$("addBtn").onclick = async () => {
+  const r = await post("/api/live/strategy/add", draft)
+  $("out").insertAdjacentHTML("beforeend", r.error ? `<p class="neg">${esc(r.error)}</p>` : `<p class="pos">Agregada «${esc(r.id)}» v1 inactiva en config/strategies.yaml (backup .bak). No opera hasta activarla.</p>`)
+  $("addBtn").disabled = true
+}
+</script>
+</body>
+</html>

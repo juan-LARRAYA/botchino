@@ -14,7 +14,7 @@ type Execute = (file: string, args: string[], input: string, cwd: string) => Pro
 const execute: Execute = (file, args, input, cwd) => new Promise((resolve, reject) => {
   const child = execFile(file, args, {
     cwd, shell: false, timeout: args.includes("--print") ? 30000 : 4000, killSignal: "SIGKILL", maxBuffer: 32768,
-    env: { HOME: process.env.HOME, PATH: "/usr/bin:/bin", DISABLE_AUTOUPDATER: "1" },
+    env: { HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.USER, PATH: "/usr/bin:/bin", DISABLE_AUTOUPDATER: "1" },
   }, (error, stdout) => {
     if (error) reject(new CliFailure(error.killed ? "Claude excedió el tiempo o la salida permitida." : "Claude falló. Revisá tu sesión local y el presupuesto."))
     else resolve(stdout)

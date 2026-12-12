@@ -194,6 +194,7 @@
       .tab > * { min-width: 0; }
       .tab.on { display: grid; }
       body:not(.t-operacion) .controls .op { display: none; }
+      body.t-vivo .controls { display: none; }
       .agents iframe { width: 100%; height: 78vh; border: 0; border-radius: 8px; margin-top: 12px; background: var(--bg); }
       .agents a { color: var(--mint); font-size: 12px; }
       #assign input, #papers input { width: 16px; height: 16px; }
@@ -238,7 +239,7 @@
       </div>
     </header>
     <nav class="tabs"><div class="wrap" id="tabs">
-      <a href="?tab=operacion" data-tab="operacion">Operación</a><a href="?tab=universo" data-tab="universo">Universo</a><a href="?tab=estrategias" data-tab="estrategias">Estrategias</a><a href="?tab=improve" data-tab="improve">Improve</a><a href="?tab=agentes" data-tab="agentes">Agentes</a>
+      <a href="?tab=vivo" data-tab="vivo">En vivo</a><a href="?tab=operacion" data-tab="operacion">Operación</a><a href="?tab=universo" data-tab="universo">Universo</a><a href="?tab=estrategias" data-tab="estrategias">Estrategias</a><a href="?tab=improve" data-tab="improve">Improve</a><a href="?tab=agentes" data-tab="agentes">Agentes</a>
     </div></nav>
     <div class="controls">
       <div class="wrap">
@@ -452,6 +453,8 @@
         <div id="improveOut"></div>
       </section>
       </div>
+
+      <div class="tab" data-pane="vivo"><iframe id="live" title="En vivo" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:0;border-radius:8px"></iframe></div>
 
       <div class="tab" data-pane="agentes">
       <section class="agents">

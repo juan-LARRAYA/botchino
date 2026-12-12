@@ -7,6 +7,8 @@ import { existsSync } from "node:fs"
 import { parse } from "yaml"
 import { readFileSync } from "node:fs"
 import { setProfile } from "../capital/allocate"
+import { live } from "../live/replay"
+import { addInactive, evaluate as evaluateDraft, requestStrategy } from "../live/strategy"
 
 const connection = createConnection()
 // Una sola UI: Laboratorio (3421) y Oficina (3420) corren dentro de este proceso si sus puertos están libres.
@@ -63,6 +65,7 @@ const assets = new Map([
   ["/", "src/desk/matrix.html"],
   ["/matrix.html", "src/desk/matrix.html"],
   ["/matrix.js", "src/desk/matrix.js"],
+  ["/live.html", "src/live/live.html"],
   ["/desk.css", "src/desk/desk.css"],
   ["/charts.js", "node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js"],
   ["/matrix.json", "out/matrix.json"],
@@ -71,10 +74,41 @@ const server = Bun.serve({
   hostname: "127.0.0.1",
   port: Number(process.env.PORT ?? 3419),
   maxRequestBodySize: 16384,
+  idleTimeout: 0, // SSE de /api/live y debates de modelos largos
   async fetch(request) {
     const url = new URL(request.url)
     if (url.pathname.startsWith("/api/") && request.method === "POST" && !local(request, url))
       return new Response(null, { status: 403 })
+    if (url.pathname === "/api/live/stream" && request.method === "GET") {
+      let off = () => {}
+      const enc = new TextEncoder()
+      const stream = new ReadableStream({
+        start(ctrl) {
+          off = live.subscribe((e) => {
+            try { ctrl.enqueue(enc.encode("data: " + JSON.stringify(e) + "\n\n")) } catch { off() }
+          })
+          request.signal.addEventListener("abort", () => { off(); try { ctrl.close() } catch {} })
+        },
+        cancel() { off() },
+      })
+      return new Response(stream, { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" } })
+    }
+    if (url.pathname === "/api/live/status" && request.method === "GET") return json(await live.status())
+    if (url.pathname === "/api/live/control" && request.method === "POST") {
+      const b = await body(request)
+      try { return json(live.control(String(b?.action), b?.value)) } catch (e) { return json({ error: (e as Error).message }, 400) }
+    }
+    if (url.pathname.startsWith("/api/live/strategy/") && request.method === "POST") {
+      const b = await body(request)
+      if (!b) return new Response(null, { status: 400 })
+      try {
+        const what = url.pathname.split("/").pop()
+        if (what === "request") return json(await requestStrategy(String(b.text ?? "")))
+        if (what === "evaluate") return json(evaluateDraft(b))
+        if (what === "add") { const entry = addInactive(b); regenerate(); return json(entry) }
+        return new Response(null, { status: 404 })
+      } catch (e) { return json({ error: (e as Error).message }, 400) }
+    }
     if (url.pathname === "/api/registry" && request.method === "GET") {
       try {
         return json(loadRegistry(undefined, false))
