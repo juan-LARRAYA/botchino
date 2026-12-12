@@ -1,0 +1,12 @@
+# Porcentajes en puntos porcentuales. Los deltas usan el capital inicial total.
+approval: auto # auto | manual
+horizon_bars: 20
+cost_multiple: 2
+depth_multiple: 5
+min_closed_trades: 3
+min_delta_pct: 0.5
+max_dd_worsening_pp: 0.5
+probation_rounds: 1
+rollback_delta_pct: 0.5
+rollback_lookback_rounds: 2
+max_drawdown_pct: 2

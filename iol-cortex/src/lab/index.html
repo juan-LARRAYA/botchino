@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Laboratorio · IOL Cortex</title>
+    <link rel="stylesheet" href="/lab.css" />
+    <script defer src="/vendor/lightweight-charts.js"></script>
+    <script defer src="/lab.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1><span class="brand">IOL Cortex</span> · Laboratorio de estrategias</h1>
+        <span class="badge">EVALUATE_STRATEGY</span>
+        <span id="updated"></span>
+      </div>
+    </header>
+    <div class="wrap layout">
+      <aside id="tree" aria-label="Estrategias y versiones"></aside>
+      <main>
+        <section class="controls-card">
+          <div class="head">
+            <h2 id="title">Estrategia <small id="subtitle"></small></h2>
+          </div>
+          <form id="form" class="controls">
+            <label class="group"><span>Papel</span><select id="symbol"></select></label>
+            <div class="group"><span>Datos</span>
+              <div class="seg" id="tf">
+                <button type="button" data-tf="1m">1 min hoy</button>
+                <button type="button" data-tf="1d" aria-pressed="true">Diario 12 meses</button>
+              </div>
+            </div>
+            <div class="group"><span>Desde</span><input type="date" id="from" /></div>
+            <div class="group"><span>Hasta</span><input type="date" id="to" /></div>
+            <div class="seg" id="presets">
+              <button type="button" data-m="1">1M</button><button type="button" data-m="3">3M</button>
+              <button type="button" data-m="6">6M</button><button type="button" data-m="12" aria-pressed="true">12M</button>
+            </div>
+            <label class="group"><span>Comparar últimas</span><select id="last"><option>1</option><option>3</option><option selected>5</option><option>10</option><option value="99">todas</option></select></label>
+            <button type="submit" id="run" class="primary">Evaluar estrategia</button>
+          </form>
+          <div id="warnings"></div>
+        </section>
+        <section>
+          <div class="head"><h2>Cómo operó <small id="chartNote"></small></h2><div id="kpis" class="kpis"></div></div>
+          <div id="price" class="chart"></div>
+          <div class="legend" id="legend"></div>
+          <div id="equity" class="chart small"></div>
+          <div id="position" class="chart tiny"></div>
+        </section>
+        <section>
+          <div class="head"><h2>Progreso por versión <small>mismo tramo, mismos costos</small></h2></div>
+          <div class="table-wrap"><table id="progress"></table></div>
+          <p class="foot">Señal con el cierre de la vela i, ejecución en la apertura de i+1. Spread del libro 0,40% + comisión 0,05% por lado. Valuación al bid estimado.</p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

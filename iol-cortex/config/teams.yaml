@@ -1,0 +1,34 @@
+# El equipo y el miembro deben estar habilitados. Ver src/debate/README.md.
+teams:
+  - id: analisis
+    name: Análisis
+    enabled: true
+  - id: control
+    name: Control
+    enabled: true
+  - id: investigacion
+    name: Investigación pública
+    enabled: false
+
+members:
+  - id: analista
+    name: Analista
+    team: analisis
+    role: analista
+    enabled: true
+    tools: [replay.metrics, replay.strategies]
+    hooks: [round:end]
+  - id: riesgo
+    name: Riesgo
+    team: control
+    role: riesgo
+    enabled: true
+    tools: [replay.metrics, replay.strategies, debate.proposal]
+    hooks: [round:end]
+  - id: contexto
+    name: Investigación pública
+    team: investigacion
+    role: investigacion
+    enabled: false
+    tools: []
+    hooks: []

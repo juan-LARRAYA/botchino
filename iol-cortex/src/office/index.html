@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oficina de agentes · IOL Cortex</title>
+  <link rel="stylesheet" href="/office.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="5" r="2.6" fill="currentColor"/><circle cx="5" cy="18" r="2.6" fill="currentColor" opacity=".7"/><circle cx="19" cy="18" r="2.6" fill="currentColor" opacity=".7"/><path d="M12 7.6v4.4M12 12l-6 4M12 12l6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <div><strong>IOL Cortex</strong><span>Oficina de agentes</span></div>
+    </div>
+    <div class="meta">
+      <span class="pill" id="mode-pill">orquestador · reglas</span>
+      <span class="src" id="sources">—</span>
+      <span class="live"><i></i>en vivo · 2 s</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel tree" aria-label="Jerarquía de agentes">
+      <div class="panel-head"><h2>Organigrama</h2><span class="count" id="agent-count"></span></div>
+      <div id="tree" class="tree-body"></div>
+      <div class="legend">
+        <span><i class="dot idle"></i>idle</span><span><i class="dot trabajando"></i>trabajando</span>
+        <span><i class="dot esperando"></i>esperando</span><span><i class="dot deshabilitado"></i>apagado</span>
+      </div>
+    </aside>
+
+    <section class="panel feed" aria-label="Feed de mensajes">
+      <div class="panel-head">
+        <div class="tabs" role="tablist"><button class="tab" data-tab="feed" aria-selected="true">Actividad</button><button class="tab" data-tab="sessions" aria-selected="false">Sesiones <span id="session-count"></span></button></div>
+        <div class="filters" id="feed-filters">
+          <div class="chips" id="channels" role="tablist" aria-label="Canal"></div>
+          <select id="team-filter" aria-label="Equipo"></select>
+        </div>
+        <div class="filters" id="session-filters" hidden>
+          <select id="strategy-filter" aria-label="Estrategia"></select>
+        </div>
+      </div>
+      <ol id="feed" class="feed-list"></ol>
+      <div id="sessions" class="sessions" hidden>
+        <p class="note">Cada despertar (retro, @equipo, comando) abre una <b>sesión nueva</b> sin historial de chat · contexto: memoria (out/memory.json + resumen de su sesión anterior) + evidencia del evento. Logs en out/sessions/&lt;id&gt;/.</p>
+        <table><thead><tr><th>Hora</th><th>Agente</th><th>Modelo</th><th>Disparador</th><th>Duración</th><th>Resultado</th></tr></thead><tbody id="session-rows"></tbody></table>
+      </div>
+    </section>
+
+    <section class="panel chat" aria-label="Chat con el orquestador">
+      <div class="panel-head">
+        <h2>Account Manager</h2><span class="sub">orquestador</span>
+      </div>
+      <ol id="thread" class="thread"></ol>
+      <div class="suggest" id="suggest"></div>
+      <form id="composer" class="composer" autocomplete="off">
+        <input id="input" name="text" placeholder="Escribí un pedido… ej. @risk ¿exposición?" maxlength="600" aria-label="Mensaje al orquestador">
+        <button type="submit" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </form>
+      <p class="foot">Cada respuesta indica su fuente. Las propuestas no editan configs.</p>
+    </section>
+  </main>
+
+  <dialog id="evidence">
+    <form method="dialog" class="ev-head"><div><small id="ev-source"></small><strong id="ev-path"></strong></div><button aria-label="Cerrar">✕</button></form>
+    <pre id="ev-data"></pre>
+  </dialog>
+  <dialog id="cfg">
+    <form id="cfg-form" class="cfg">
+      <div class="ev-head"><div><small>config/agents.yaml · se guarda con backup .bak</small><strong id="cfg-title"></strong></div><button type="button" id="cfg-close" aria-label="Cerrar">✕</button></div>
+      <div class="cfg-body">
+        <label>Alcance<select name="scope"><option value="agent">Este agente</option><option value="team">Su equipo</option><option value="default">Default global</option></select></label>
+        <label>Proveedor<select name="provider"></select></label>
+        <label>Modelo<input name="model" placeholder="claude-sonnet-5-5 · claude-opus-5-5 · gpt-6.3" list="models"></label>
+        <datalist id="models"><option value="claude-opus-5-5"><option value="claude-sonnet-5-5"><option value="claude-haiku-5-5"><option value="gpt-6.3"></datalist>
+        <label>Llamadas por ronda<input name="budget_per_round" type="number" min="0" max="10" value="1"></label>
+        <p class="note" id="cfg-note"></p>
+        <p class="err" id="cfg-err"></p>
+      </div>
+      <div class="cfg-foot"><button type="submit" class="primary">Guardar</button></div>
+    </form>
+  </dialog>
+  <script src="/office.js"></script>
+</body>
+</html>

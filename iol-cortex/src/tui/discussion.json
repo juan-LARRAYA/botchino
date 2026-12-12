@@ -1,0 +1,38 @@
+{
+  "1": [
+    {
+      "team": "Estrategia · Astra",
+      "action": "¿Probamos Ruptura con 6 velas en vez de 4 contra v1?",
+      "evidence": "Ruptura perdió $879,62 netos en dos ventas y quedó sin posición."
+    },
+    {
+      "team": "Riesgo · Opus",
+      "action": "Objeción: n=2 ventas no sostiene cambiar la ventana. Decisión: sigue v1; 6 velas sólo como prueba inactiva.",
+      "evidence": "Cierre R1: Ruptura −$879,62, n=2, 0 abiertas; VWAP 20 abiertas; caída 1,00%. 6 velas aún no simulado."
+    }
+  ],
+  "2": [
+    {
+      "team": "Estrategia · Astra",
+      "action": "¿Medimos la caída con un tope conjunto de 30 GGAL?",
+      "evidence": "v2 empató con v1 en −$1.074,28 netos. Ambas cerraron con 39 GGAL abiertas."
+    },
+    {
+      "team": "Riesgo · Opus",
+      "action": "Objeción: Δ $0,00 no prueba equivalencia y el tope de 30 no se simuló. Decisión: sigue v1; tope queda como hipótesis.",
+      "evidence": "Tramo −$1.074,28; acumulado −$2.270,19, caída 1,51%. 39 GGAL ≈ 96% de $200.000 a precio de compra."
+    }
+  ],
+  "3": [
+    {
+      "team": "Estrategia · Astra",
+      "action": "Propongo descartar v3 y repetir el control en otra sesión.",
+      "evidence": "v3 perdió $2.263,03 más que v1. La caída máxima fue 2,09% frente a 1,36%."
+    },
+    {
+      "team": "Riesgo · Opus",
+      "action": "Coincido en rechazar v3, no en descartar stop 0,35% por una sesión. Decisión: sigue v1, v3 inactiva, otra sesión.",
+      "evidence": "Tramo v3 −$2.463,87, caída 2,09%, n=8 vs 6. v1 acumula −$2.471,03 y caída 2,26%: el control no está validado."
+    }
+  ]
+}

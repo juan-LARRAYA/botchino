@@ -1,0 +1,19 @@
+{
+  "id": "s-20261212185156-quant-1",
+  "agent": "quant",
+  "agentName": "Quant",
+  "trigger": "@quant: top del scanner",
+  "startedAt": "2026-12-12T18:51:56.976Z",
+  "provider": "codex",
+  "model": "gpt-6.3",
+  "strategies": [],
+  "proposals": [],
+  "reads": [
+    "out/memory.json",
+    "out/desk.json"
+  ],
+  "endedAt": "2026-12-12T18:51:56.977Z",
+  "durationMs": 1,
+  "result": "Gate de gobernanza: movimiento mediano a 20 velas vs 1,00% requerido. Top 3: BMA 0,37% (no cumple, Observar) · PAMP 0,33% (no cumple, Observar) · GGAL 0,31% (no cumple, Observar). Universo: 6 en Observar.",
+  "executedWith": "reglas (OFFICE_LLM≠1; configurado codex/gpt-6.3)"
+}

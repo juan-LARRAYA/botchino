@@ -1,0 +1,18 @@
+# Los cambios desde el Monitor tienen prioridad sobre mode y symbols.
+selection:
+  mode: auto
+  symbols: [GGAL, YPFD, BMA, PAMP, ALUA, TXAR]
+  auto: { top_n: 3, rank_by: edge_after_cost, require_gates: true }
+# Un archivo de libros por mercado. Cada papel usa ticks time,price,volume.
+markets:
+  - { id: BCBA, enabled: true, status: habilitado, quotes: data/market/2026-12-12/quotes.json }
+  - { id: NYSE, enabled: false, status: pendiente de datos }
+  - { id: NASDAQ, enabled: false, status: pendiente de datos }
+# candidate | active | paused | retired
+symbols:
+  - { market: BCBA, symbol: GGAL, status: active, added: 2026-12-12, file: src/rounds/ggal.json }
+  - { market: BCBA, symbol: YPFD, status: active, added: 2026-12-12, file: data/market/2026-12-12/YPFD.intraday.csv }
+  - { market: BCBA, symbol: BMA, status: active, added: 2026-12-12, file: data/market/2026-12-12/BMA.intraday.csv }
+  - { market: BCBA, symbol: PAMP, status: active, added: 2026-12-12, file: data/market/2026-12-12/PAMP.intraday.csv }
+  - { market: BCBA, symbol: ALUA, status: active, added: 2026-12-12, file: data/market/2026-12-12/ALUA.intraday.csv }
+  - { market: BCBA, symbol: TXAR, status: active, added: 2026-12-12, file: data/market/2026-12-12/TXAR.intraday.csv }

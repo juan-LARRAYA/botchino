@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BotChino VCA · IOL Cortex</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        background: #0c1015;
+        color: #eef4fa;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      body {
+        padding: 16px 2%;
+      }
+      header,
+      nav,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 24px;
+        letter-spacing: -0.8px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      small,
+      p {
+        color: #a8b6c6;
+      }
+      small {
+        font-size: 13px;
+      }
+      button,
+      input::file-selector-button {
+        font: inherit;
+        color: inherit;
+        background: #202c38;
+        border: 1px solid #425568;
+        border-radius: 6px;
+        padding: 7px 12px;
+        cursor: pointer;
+      }
+      button:hover,
+      input::file-selector-button:hover {
+        border-color: #65dfb8;
+      }
+      input {
+        max-width: 100%;
+        min-width: 0;
+      }
+      nav {
+        justify-content: flex-start;
+        margin: 18px 0;
+      }
+      section,
+      details {
+        background: #13191f;
+        border: 1px solid #2a343f;
+        border-radius: 10px;
+        padding: 16px;
+        overflow-wrap: anywhere;
+      }
+      #cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+        gap: 12px;
+      }
+      strong {
+        font-size: 23px;
+        font-variant-numeric: tabular-nums;
+      }
+      b {
+        color: #65dfb8;
+      }
+      .line {
+        padding: 6px 0;
+        border-bottom: 1px solid #2a343f;
+        font-variant-numeric: tabular-nums;
+      }
+      section p,
+      details,
+      #history {
+        margin-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      #status {
+        color: #f4c574;
+        margin-bottom: 12px;
+      }
+      #status.error {
+        color: #ff8b87;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>BotChino VCA</h1>
+        <p>Bloques de 30 min · 14:00–16:50 ART · 12 dic 2026</p>
+      </div>
+      <b>Simulación local · Sin envío de órdenes</b>
+    </header>
+    <nav>
+      <label for="file">Importar capturas JSON</label
+      ><input id="file" type="file" accept=".json" /><button id="demo">Ver ejemplo sintético</button
+      ><button id="clear">Limpiar</button>
+    </nav>
+    <p id="status" role="status">
+      Sin capturas. Faltan saldo T0, cartera, ranking del visor y puntas BCBA T1. No hay resultados.
+    </p>
+    <div id="cards"></div>
+    <div id="history"></div>
+  </body>
+</html>

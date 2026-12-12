@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Monitor · IOL Cortex</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f14;
+        --panel: #12181f;
+        --panel-2: #172029;
+        --line: #26313c;
+        --ink: #eef4fa;
+        --soft: #9aa9b9;
+        --faint: #6c7b8a;
+        --mint: #5fe0b5;
+        --mint-bg: #12342b;
+        --red: #ff8b87;
+        --red-bg: #3a1d1f;
+        --amber: #f4c06a;
+        --amber-bg: #3a2c12;
+        --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); }
+      h1, h2, h3, p { margin: 0; }
+      .wrap { width: 100%; max-width: 1540px; margin: 0 auto; padding: 0 16px; }
+      .positive { color: var(--mint); }
+      .negative { color: var(--red); }
+      .watch { color: var(--amber); }
+      small { color: var(--soft); font-size: 12px; }
+      .num, td, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+      header { border-bottom: 1px solid var(--line); }
+      header .wrap { display: flex; align-items: center; gap: 12px; height: 52px; }
+      header h1 { font-size: 17px; letter-spacing: -0.2px; }
+      .brand { color: var(--mint); font-weight: 600; }
+      .badge { font-size: 10px; letter-spacing: 1px; padding: 4px 8px; border-radius: 5px; background: var(--mint-bg); color: var(--mint); }
+      #updated { margin-left: auto; color: var(--soft); font-size: 12px; white-space: nowrap; }
+
+      /* Barra de control: vista y modo de selección */
+      .controls { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+      .controls .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding-top: 10px; padding-bottom: 10px; }
+      .group { display: flex; align-items: center; gap: 8px; }
+      .group > span { color: var(--soft); font-size: 12px; }
+      .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
+      .seg button { font: inherit; font-size: 13px; font-weight: 500; line-height: 1; color: var(--soft); background: transparent; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; min-height: 34px; }
+      .seg button:hover { color: var(--ink); }
+      .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--ink); box-shadow: 0 0 0 1px #ffffff14; }
+      #view button[data-view="shadow"][aria-pressed="true"] { background: var(--amber-bg); color: var(--amber); }
+      #view button[data-view="gate"][aria-pressed="true"] { background: var(--mint-bg); color: var(--mint); }
+      #mode button[aria-pressed="true"] { color: var(--mint); }
+      button:disabled { opacity: 0.5; cursor: wait; }
+
+      main { padding: 16px 0 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      main > * { min-width: 0; }
+      section { background: var(--panel); border-radius: 12px; padding: 16px 18px; box-shadow: 0 0 0 1px #ffffff0b; min-width: 0; }
+      h2 { font-size: 15px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      h2 small { font-weight: 400; }
+      .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+      /* KPI */
+      .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; }
+      .kpi { display: flex; flex-direction: column; justify-content: center; gap: 6px; background: linear-gradient(135deg, #10241f, var(--panel) 70%); }
+      .kpi .label { color: var(--soft); font-size: 13px; }
+      .kpi strong { font: 650 clamp(32px, 5vw, 52px)/1.05 var(--mono); letter-spacing: -1.5px; color: var(--mint); }
+      .kpi .sub { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12px var(--mono); color: var(--soft); }
+      .kpi .sub b { color: var(--ink); font-weight: 500; }
+      #byStrategy { display: grid; gap: 9px; margin-top: 12px; }
+      .bar-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 112px; align-items: center; gap: 10px; font-size: 13px; }
+      .bar-row .track { height: 8px; background: #1e2832; border-radius: 4px; overflow: hidden; }
+      .bar-row .fill { height: 100%; border-radius: 4px; background: var(--c); }
+      .bar-row .val { text-align: right; font-family: var(--mono); }
+      .bar-row .ops { color: var(--faint); font: 11px var(--mono); }
+
+      /* Banner sombra */
+      #shadowBanner { display: none; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--amber-bg); color: var(--amber); border: 1px solid #6b5224; font-size: 13px; }
+      #shadowBanner b { letter-spacing: 0.6px; text-transform: uppercase; font-size: 12px; }
+      body.shadow #shadowBanner { display: flex; }
+      .tag-shadow { display: none; font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: 0.6px; text-transform: uppercase; color: var(--amber); background: var(--amber-bg); padding: 4px 7px; border-radius: 4px; }
+      body.shadow .tag-shadow { display: inline-block; }
+
+      /* Universo */
+      #universe { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+      .chip { border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; background: var(--panel-2); display: grid; gap: 2px; }
+      .chip label { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+      .chip .st { font-size: 11px; }
+      .chip .mono { font-size: 12px; color: var(--soft); }
+      .chip.on { border-color: #24705d; }
+      details { margin-top: 10px; }
+      summary { cursor: pointer; color: var(--soft); font-size: 12px; }
+
+      /* Métricas */
+      #metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+      #metrics div { background: var(--panel); border-radius: 10px; padding: 11px 14px; box-shadow: 0 0 0 1px #ffffff0b; min-width: 0; }
+      #metrics strong { display: block; font: 600 18px var(--mono); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      body.shadow #metrics div { box-shadow: 0 0 0 1px #6b522466; }
+
+      /* Tablas */
+      .scroll { overflow: auto; margin-top: 12px; -webkit-overflow-scrolling: touch; }
+      table { border-spacing: 0; width: 100%; white-space: nowrap; text-align: right; font-size: 12px; }
+      th, td { padding: 8px 7px; border-bottom: 1px solid var(--line); }
+      th { font: 500 11px -apple-system, BlinkMacSystemFont, sans-serif; color: var(--soft); position: sticky; top: 0; background: var(--panel); z-index: 1; text-transform: uppercase; letter-spacing: 0.4px; }
+      td:first-child, th:first-child, .left { text-align: left; }
+      #running { max-height: 380px; }
+      #running td:last-child { white-space: normal; min-width: 180px; color: var(--soft); }
+      tbody tr[data-index] { cursor: pointer; }
+      tbody tr[data-index]:hover { background: #18232d; }
+      tr[aria-selected="true"] { background: #17303a; box-shadow: inset 3px 0 var(--mint); }
+      body.shadow tr[aria-selected="true"] { box-shadow: inset 3px 0 var(--amber); }
+      .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font: 500 11px -apple-system, sans-serif; background: #1e2832; color: var(--soft); }
+      .pill.ok { background: var(--mint-bg); color: var(--mint); }
+      .pill.bad { background: var(--red-bg); color: var(--red); }
+      .pill.warn { background: var(--amber-bg); color: var(--amber); }
+      #sort { font: inherit; padding: 0; border: 0; background: transparent; color: var(--mint); cursor: pointer; text-transform: inherit; letter-spacing: inherit; }
+      .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 1px; }
+
+      /* Gráficos */
+      .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .chart { margin-top: 12px; }
+      #price { height: 360px; }
+      #equity { height: 260px; }
+      .keys { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+      .keys button { font: inherit; font-size: 12px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; cursor: pointer; min-height: 30px; }
+      .keys button[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
+      .keys > span { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; font-family: var(--mono); }
+      .hint { display: block; margin-top: 8px; font-size: 11px; color: var(--faint); }
+
+      /* Matriz */
+      #matrix td { vertical-align: top; }
+      #matrix td small { display: block; font-size: 11px; }
+      #matrix td.cell { background: var(--t, transparent); }
+      #matrix th small { display: block; text-transform: none; letter-spacing: 0; color: var(--faint); }
+      tfoot td { background: #19222b; font-weight: 600; }
+
+      select { font: inherit; font-size: 12px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-height: 32px; }
+      #feed { max-height: 320px; }
+      #feed table { text-align: left; }
+      #scope { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; font-size: 13px; }
+      #scope > div { background: var(--panel-2); border-radius: 8px; padding: 9px 11px; }
+      #scope small { display: block; }
+      #err:not(:empty) { color: var(--red); background: var(--red-bg); padding: 10px 14px; border-radius: 10px; }
+      footer { color: var(--faint); font-size: 11px; }
+      input { accent-color: var(--mint); }
+
+
+      /* Conexión */
+      .conn-group { margin-left: auto; }
+      #connMode button[data-conn="operate"][aria-pressed="true"] { background: var(--red-bg); color: var(--red); }
+      #connMode button[data-conn="sim"][aria-pressed="true"] { background: var(--mint-bg); color: var(--mint); }
+      .kill { font: inherit; font-weight: 700; font-size: 13px; color: #fff; background: #c4312c; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; min-height: 36px; letter-spacing: 0.4px; }
+      .kill[aria-pressed="true"] { background: #5a1513; color: var(--red); box-shadow: 0 0 0 2px var(--red); }
+      #conn { display: none; border: 1px solid #5a2a2a; }
+      #conn.open { display: block; }
+      .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; align-items: end; }
+      .form label { display: grid; gap: 4px; font-size: 12px; color: var(--soft); }
+      .form input[type="text"], .form input[type="password"], .form input[type="number"], .form input[type="date"], .form select {
+        font: inherit; font-size: 13px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-height: 34px; width: 100%; }
+      .form .check { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+      .btn { font: inherit; font-size: 13px; font-weight: 600; color: var(--bg); background: var(--mint); border: 0; border-radius: 7px; padding: 8px 14px; cursor: pointer; min-height: 34px; }
+      .btn.ghost { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); }
+      .warn-box { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--amber-bg); color: var(--amber); font-size: 13px; display: grid; gap: 8px; }
+      .ok-box { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--mint-bg); color: var(--mint); font-size: 13px; }
+      .limits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; font: 12px var(--mono); }
+      .limits span { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; }
+      .switch { font: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; background: var(--panel); color: var(--soft); float: right; }
+      .switch[aria-pressed="true"] { background: var(--mint-bg); color: var(--mint); border-color: #24705d; }
+      .shortcuts { display: flex; gap: 4px; }
+      .shortcuts button { font: inherit; font-size: 12px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; cursor: pointer; }
+      #evalChart { height: 300px; }
+      #evalEquity { height: 200px; }
+      .verdict { font-size: 18px; font-weight: 700; padding: 10px 14px; border-radius: 9px; display: inline-block; margin-top: 12px; }
+      .verdict.ok { background: var(--mint-bg); color: var(--mint); }
+      .verdict.no { background: var(--red-bg); color: var(--red); }
+      #evalMetrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
+      #evalMetrics div { background: var(--panel-2); border-radius: 8px; padding: 8px 11px; }
+      #evalMetrics strong { display: block; font: 600 16px var(--mono); }
+      .gates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
+      #improveOut { margin-top: 12px; display: grid; gap: 8px; font-size: 13px; }
+      .iter { background: var(--panel-2); border-radius: 8px; padding: 8px 11px; }
+
+
+      /* Pestañas */
+      .tabs { border-bottom: 1px solid var(--line); overflow-x: auto; }
+      .tabs .wrap { display: flex; gap: 4px; }
+      .tabs a { color: var(--soft); text-decoration: none; padding: 11px 14px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+      .tabs a:hover { color: var(--ink); }
+      .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--mint); }
+      .tab { display: none; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+      .tab > * { min-width: 0; }
+      .tab.on { display: grid; }
+      body:not(.t-operacion) .controls .op { display: none; }
+      .agents iframe { width: 100%; height: 78vh; border: 0; border-radius: 8px; margin-top: 12px; background: var(--bg); }
+      .agents a { color: var(--mint); font-size: 12px; }
+      #assign input, #papers input { width: 16px; height: 16px; }
+      .tree { display: grid; gap: 6px; }
+      .node { display: grid; grid-template-columns: 70px 110px minmax(0, 1fr); gap: 10px; padding: 7px 10px; border-left: 2px solid var(--line); background: var(--panel-2); border-radius: 0 6px 6px 0; font-size: 12px; }
+      .node.activa { border-left-color: var(--mint); }
+
+      @media (max-width: 1100px) {
+        .hero, .two { grid-template-columns: 1fr; }
+        #metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      @media (max-width: 600px) {
+        header .wrap { height: auto; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; row-gap: 4px; }
+        #updated { margin-left: 0; width: 100%; }
+        .controls .wrap { gap: 8px; }
+        .group { width: 100%; justify-content: space-between; }
+        .seg { flex: 1; }
+        .seg button { flex: 1; padding: 8px 6px; }
+        #metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .bar-row { grid-template-columns: 84px minmax(0, 1fr) 96px; gap: 8px; font-size: 12px; }
+        section { padding: 14px; }
+        #price { height: 280px; }
+        #equity { height: 220px; }
+      }
+          .capbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 12px 0 8px; background: #ffffff10; }
+      .capbar > span { height: 100%; }
+      #capital .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+      #capInfo { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13px; }
+      #capInfo .why { color: var(--amber); }
+      #capInfo .order { color: var(--soft); } #capKeys i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+</style>
+    <script defer src="/charts.js"></script>
+    <script defer src="/matrix.js"></script>
+  </head>
+  <body class="shadow">
+    <header>
+      <div class="wrap">
+        <span class="brand">◈ IOL Cortex</span>
+        <h1>Monitor</h1>
+        <span class="badge">SIMULACIÓN</span>
+        <span id="updated"></span>
+      </div>
+    </header>
+    <nav class="tabs"><div class="wrap" id="tabs">
+      <a href="?tab=operacion" data-tab="operacion">Operación</a><a href="?tab=universo" data-tab="universo">Universo</a><a href="?tab=estrategias" data-tab="estrategias">Estrategias</a><a href="?tab=improve" data-tab="improve">Improve</a><a href="?tab=agentes" data-tab="agentes">Agentes</a>
+    </div></nav>
+    <div class="controls">
+      <div class="wrap">
+        <div class="group op">
+          <span>Vista</span>
+          <div id="view" class="seg" role="group" aria-label="Vista">
+            <button data-view="shadow" aria-pressed="true">Sin gate (sombra)</button
+            ><button data-view="gate" aria-pressed="false">Con gate de costo</button>
+          </div>
+        </div>
+        <div class="group">
+          <span>Selección</span>
+          <div id="mode" class="seg" role="group" aria-label="Modo de selección">
+            <button data-mode="auto">Auto · Quant</button><button data-mode="manual">Manual</button>
+          </div>
+        </div>
+        <div class="group conn-group">
+          <span>Conexión</span>
+          <div id="connMode" class="seg" role="group" aria-label="Conexión">
+            <button data-conn="sim" aria-pressed="true">Simulación</button
+            ><button data-conn="operate" aria-pressed="false">Operar (paper IOL)</button>
+          </div>
+          <button id="kill" class="kill" aria-pressed="false" title="Corta todo envío de órdenes">■ CORTE</button>
+        </div>
+      </div>
+    </div>
+    <main class="wrap">
+      <div id="err" role="alert"></div>
+      <div class="tab" data-pane="operacion">
+      <section id="conn">
+        <div class="head">
+          <h2>Operar en paper IOL <small id="connStatus">Sin conexión</small></h2>
+          <button id="disconnect" class="btn ghost" hidden>Desconectar</button>
+        </div>
+        <form id="connForm" class="form" autocomplete="off">
+          <label>Usuario IOL<input type="text" name="username" autocomplete="off" /></label>
+          <label>Contraseña<input type="password" name="password" autocomplete="new-password" /></label>
+          <label>o token<input type="password" name="token" autocomplete="off" /></label>
+          <label>Patrimonio apertura · ARS<input type="number" name="openEquity" min="1" step="0.01" /></label>
+          <label class="check"><input type="checkbox" name="dryRun" /> Prueba sin red (dry-run)</label>
+          <button class="btn" type="submit">Conectar y verificar</button>
+        </form>
+        <div id="connInfo"></div>
+        <div id="limits" class="limits"></div>
+        <div class="scroll" id="orders"></div>
+      </section>
+
+      <section id="capital">
+        <div class="head">
+          <h2>Capital <small id="capitalHint"></small></h2>
+          <div id="riskProfile" class="seg" role="group" aria-label="Perfil de riesgo"
+            ><button data-profile="conservador" aria-pressed="false">Conservador</button
+            ><button data-profile="moderado" aria-pressed="false">Moderado</button
+            ><button data-profile="agresivo" aria-pressed="false">Agresivo</button></div>
+        </div>
+        <div id="capBar" class="capbar" role="img" aria-label="Distribución del capital"></div>
+        <div id="capKeys" class="keys"></div>
+        <div id="capInfo" class="sub"></div>
+      </section>
+
+      <div class="hero">
+        <section class="kpi">
+          <span class="label">Pérdida evitada por el gate de costo</span>
+          <strong id="avoided">—</strong>
+          <div class="sub" id="avoidedSub"></div>
+        </section>
+        <section>
+          <h2>Por estrategia <small>Pérdida evitada · ARS</small></h2>
+          <div id="byStrategy"></div>
+        </section>
+      </div>
+
+      <div id="shadowBanner"><b>Simulación sombra</b> Lo que habría pasado sin gate de costo · mismos datos, comisiones y ejecución</div>
+
+      <div id="metrics"></div>
+
+      <section>
+        <h2>Estrategias en marcha <span class="tag-shadow">sombra</span> <small id="active"></small></h2>
+        <div class="scroll" id="running">
+          <table>
+            <thead>
+              <tr>
+                <th>Estrategia</th>
+                <th class="left">Papel</th>
+                <th class="left">Estado</th>
+                <th><button id="sort">Neto ↕</button></th>
+                <th>Ops.</th>
+                <th>Gan.</th>
+                <th>Posición</th>
+                <th>Entrada</th>
+                <th>P&amp;L bid</th>
+                <th>Stop</th>
+                <th>Objetivo</th>
+                <th>Comisión</th>
+                <th class="left">Última señal · ART</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <div class="head">
+          <h2><span id="title">Precio</span> <span class="tag-shadow">sombra</span></h2>
+          <div id="legend" class="keys"></div>
+        </div>
+        <div id="price" class="chart"></div>
+        <span class="hint" id="legendText">▲ Compra · ▼ Venta · ┄ Stop / objetivo · Medio 60 s · Velas 1 min · ART</span>
+      </section>
+
+      <div class="two">
+        <section>
+          <h2>Patrimonio <span class="tag-shadow">sombra</span> <small>Variación · ARS</small></h2>
+          <div id="equityKeys" class="keys" style="margin-top: 10px"></div>
+          <div id="equity" class="chart"></div>
+        </section>
+        <section>
+          <h2>Matriz <span class="tag-shadow">sombra</span> <small id="matrixHint"></small></h2>
+          <div id="matrix" class="scroll"></div>
+        </section>
+      </div>
+
+      <section>
+        <div class="head">
+          <h2>Eventos <span class="tag-shadow">sombra</span></h2>
+          <div class="keys">
+            <select id="strategy" aria-label="Estrategia"></select
+            ><select id="paper" aria-label="Papel"></select
+            ><select id="type" aria-label="Evento"></select>
+          </div>
+        </div>
+        <div id="feed" class="scroll"></div>
+      </section>
+
+      </div>
+
+      <div class="tab" data-pane="universo">
+      <section>
+        <div class="head">
+          <h2>Universo analizado <small id="rank"></small></h2>
+        </div>
+        <div id="universe"></div>
+        <details>
+          <summary>Detalle de costos y ventaja</summary>
+          <div class="scroll"><table id="analysis"></table></div>
+        </details>
+      </section>
+
+      <section>
+        <h2>Papeles monitoreados <small id="uniCount"></small></h2>
+        <form id="addForm" class="form">
+          <label>Símbolo<input type="text" name="symbol" placeholder="COME" required /></label>
+          <label>Mercado<select name="market"><option>BCBA</option><option>NYSE</option><option>NASDAQ</option></select></label>
+          <button class="btn" type="submit">Agregar papel</button>
+          <span id="addOut" class="hint"></span>
+        </form>
+        <div class="scroll"><table id="papers"></table></div>
+      </section>
+      <section>
+        <h2>Asignación <small>Estrategia × papel · escribe applies_to</small></h2>
+        <div class="scroll"><table id="assign"></table></div>
+      </section>
+      </div>
+
+      <div class="tab" data-pane="estrategias">
+      <section>
+        <h2>Estrategias <small>Activar / desactivar · capital y límites</small></h2>
+        <div id="scope"></div>
+      </section>
+
+      <section>
+        <h2>Versiones <small id="verTitle"></small></h2>
+        <div id="versions" class="scroll"></div>
+      </section>
+      <section id="evaluate">
+        <h2>Evaluar estrategia <small>Contra comprar y mantener · gates de governance</small></h2>
+        <form id="evalForm" class="form">
+          <label>Estrategia<select name="strategyId" id="evStrategy"></select></label>
+          <label>Versión<select name="version" id="evVersion"></select></label>
+          <label>Papel<select name="symbol" id="evSymbol"></select></label>
+          <label>Desde<input type="date" name="from" /></label>
+          <label>Hasta<input type="date" name="to" /></label>
+          <label>Atajos<span class="shortcuts"><button type="button" data-m="1">1M</button><button type="button" data-m="3">3M</button><button type="button" data-m="6">6M</button><button type="button" data-m="12">12M</button></span></label>
+          <label>Timeframe<select name="timeframe"><option value="1d">Diario</option><option value="1m">1 min · hoy</option></select></label>
+          <label>Datos<select name="source" id="evSource"><option value="local">Datos locales</option><option value="iol">API IOL</option></select></label>
+          <button class="btn" type="submit">Evaluar</button>
+        </form>
+        <div id="evalOut"></div>
+        <div id="evalMetrics"></div>
+        <div id="evalChart" class="chart"></div>
+        <div id="evalEquity" class="chart"></div>
+        <span class="hint" id="evalHint"></span>
+        <div id="compare" class="scroll"></div>
+      </section>
+      </div>
+
+      <div class="tab" data-pane="improve">
+      <section>
+        <h2>Improve <small>Retro de mejora con agentes · entrenamiento / prueba</small></h2>
+        <form id="impForm" class="form">
+          <label>Estrategia<select name="strategyId" id="impStrategy"></select></label>
+          <label>Papel<select name="symbol" id="impSymbol"></select></label>
+          <label>Desde<input type="date" name="from" /></label>
+          <label>Hasta<input type="date" name="to" /></label>
+          <label>Timeframe<select name="timeframe"><option value="1d">Diario</option><option value="1m">1 min · hoy</option></select></label>
+          <label>Iteraciones<input type="number" name="iterations" min="1" max="10" value="3" /></label>
+          <label style="grid-column: 1 / -1">Steering<input type="text" name="steer" placeholder="che, probá stops más amplios…" /></label>
+          <button class="btn" type="submit">Iniciar</button>
+        </form>
+        <div id="improveOut"></div>
+      </section>
+      </div>
+
+      <div class="tab" data-pane="agentes">
+      <section class="agents">
+        <div class="head"><h2>Agentes <small>Organigrama · modelos · feed · sesiones · chat</small></h2><a id="officeLink" target="_blank" rel="noopener">Abrir aparte ↗</a></div>
+        <iframe id="office" title="Oficina de agentes" loading="lazy"></iframe>
+      </section>
+      </div>
+      <footer id="source"></footer>
+    </main>
+  </body>
+</html>
