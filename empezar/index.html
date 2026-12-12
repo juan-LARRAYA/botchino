@@ -54,6 +54,11 @@
   ol.inst li { counter-increment:i; position:relative; padding:0 0 14px 32px; color:var(--mut); font-size:15px; }
   ol.inst li::before { content:counter(i); position:absolute; left:0; top:1px; width:20px; height:20px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font:11px "Geist Mono", monospace; color:#fff; }
   ol.inst b { color:#fff; font-weight:500; }
+  .permisos-iol { margin-top:8px; border-top:1px solid var(--line); padding-top:20px; }
+  .permisos-iol .t { margin:0 0 10px; font-size:14px; color:var(--mut); }
+  .permisos-iol ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .permisos-iol li { position:relative; padding-left:24px; font-size:15px; color:var(--fg); }
+  .permisos-iol li::before { content:"✓"; position:absolute; left:2px; color:var(--wa); font-size:13px; }
   .pedido { border:1px solid var(--line); border-radius:6px; padding:14px; font-size:14px; color:var(--fg); line-height:1.6; }
 </style>
 </head>
@@ -121,13 +126,21 @@
     <h1>Sumá el conector de IOL</h1>
     <p class="baj">Es el conector oficial de InvertirOnline para Claude: así tu Claude lee tu cartera. Botchino nunca ve tu contraseña.</p>
     <div class="cuerpo">
+      <label>Dirección del conector de IOL</label>
+      <div class="copia"><code id="urlIol">https://mcp.invertironline.com</code><button type="button" data-copiar="urlIol">Copiar</button></div>
       <ol class="inst">
-        <li>En Claude tocá <b>Explorar conectores</b> y buscá <b>IOL InvertirOnline</b>.</li>
-        <li>Tocá <b>Conectar</b> e iniciá sesión con tu cuenta de IOL.</li>
+        <li>En Claude tocá <b>Agregar conector personalizado</b>.</li>
+        <li>Ponele de nombre <b>IOL</b> y pegá la dirección.</li>
+        <li>Tocá <b>Conectar</b> e iniciá sesión con tu cuenta de IOL. Es la página de IOL: Botchino no la ve.</li>
         <li>Volvé a esta pestaña.</li>
       </ol>
-      <a class="btn borde" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Explorar conectores</a>
+      <div class="permisos-iol">
+        <p class="t">Con este conector tu Claude puede</p>
+        <ul><li>Ver tu saldo y tu cartera</li><li>Ver cotizaciones y la caja de puntas</li><li>Preparar órdenes, que siempre confirmás vos</li></ul>
+      </div>
+      <a class="btn borde" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Abrir conectores de Claude</a>
       <button type="button" class="btn claro" data-ir="5">Listo, sigo</button>
+      <p class="ayuda" style="text-align:center">¿Ya lo tenías? También aparece en <b style="color:var(--mut);font-weight:500">Explorar conectores</b> como IOL InvertirOnline.</p>
     </div>
   </section>
 
