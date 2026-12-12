@@ -15,6 +15,10 @@ main.ancho:has([data-p="1"].on) { max-width:474px; padding-top:clamp(50px,15vh,1
 [data-p="1"] h1 { font-size:clamp(27px,5vw,34px); }
 [data-p="1"] .ayuda { font-size:14px; }
 [data-p="1"] .btn { margin-top:20px; }
+[data-p="1"] [hidden] { display:none!important; }
+#rescate { margin:20px 0; }
+#rescate .btn { margin-top:10px; }
+#rescate p { margin:0; line-height:1.45; }
 </style>
 <style>
 header nav { display:flex; gap:clamp(14px,2.5vw,26px); align-items:center; }
@@ -42,7 +46,10 @@ header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87;
     <p class="baj" id="indica">Te mandamos un código de 6 dígitos.</p>
     <a id="invitado" hidden class="btn wa" href="/demo" style="margin-bottom:24px">Probar sin código ↗</a>
     <script type="module">import {demoActiva} from "/comun/demo.js";document.getElementById("invitado").hidden=!demoActiva()</script>
-    <a class="link" href="https://wa.me/15551815844?text=Hola%20Bochino" target="_blank" rel="noopener">¿No llegó el código? Hablar con Bochino por WhatsApp ↗</a>
+    <div id="rescate" hidden>
+      <p id="ayudaWA"></p>
+      <a class="btn wa" id="pedir" href="https://wa.me/15551815844?text=c%C3%B3digo" target="_blank" rel="noopener">Abrir WhatsApp ↗</a>
+    </div>
     <form id="fTel">
       <label for="tel">Tu número de WhatsApp</label>
       <div class="fila"><span class="pre">+54</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9 11 2345 6789" required /></div>
@@ -56,7 +63,7 @@ header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87;
       <input id="cod" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required />
       <p role="status" class="msg" id="mCod"></p>
       <button class="btn claro" id="bCod">Entrar</button>
-      <a class="link" id="pedir" href="https://wa.me/15551815844?text=c%C3%B3digo" target="_blank" rel="noopener">Pedir código desde WhatsApp ↗</a>
+
       <button class="link" id="otro" type="button">Cambiar número</button>
     </form>
   </section>
@@ -186,45 +193,74 @@ document.querySelectorAll("[data-copiar]").forEach((b) => (b.onclick = async () 
 async function api(accion, cuerpo) {
   const r = await fetch("/api/cuenta?accion=" + accion, { method: cuerpo ? "POST" : "GET", headers: { "Content-Type": "application/json" }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || "Algo falló. Probá de nuevo.");
+  if (!r.ok) throw Object.assign(new Error(j.error || "Algo falló. Probá de nuevo."),{status:r.status});
   return j;
 }
 const numero = () => $("tel").value.replace(/\D/g, "");
 
+function mostrarWhatsApp(antes, modo="reintento") {
+  const invitado = modo==="invitado";
+  $("ayudaWA").textContent = invitado
+    ? "También podés abrir el chat de WhatsApp. El número de prueba de Meta puede limitar las respuestas."
+    : modo==="inicio" ? "Mandá el mensaje «código» y volvé acá con los 6 dígitos."
+    : "¿No te llegó el código? Abrí WhatsApp y enviá el mensaje «código» a Bochino.";
+  $("pedir").href="https://wa.me/15551815844?text="+encodeURIComponent(invitado?"Hola Bochino":"código");
+  $("pedir").textContent=invitado?"Hablar con Bochino ↗":"Abrir WhatsApp ↗";
+  antes.before($("rescate"));
+  $("rescate").hidden=false;
+}
 $("fTel").onsubmit = async e => {
   e.preventDefault();
+  $("rescate").hidden=true;
   $("bTel").disabled = true;
   $("mTel").textContent = "";
   try {
     const res = await api("codigo", { telefono:numero() });
-    if(res.demo)return location.replace("/demo");
+    if(res.demo){
+      $("mTel").textContent="Este número tiene acceso de invitado. Podés probar la demo sin código.";
+      mostrarWhatsApp($("bTel"),"invitado");
+      $("bTel").hidden=true;
+      $("rescate").scrollIntoView({block:"nearest"});
+      return;
+    }
     $("fTel").hidden = true;
     $("fCod").hidden = false;
     $("indica").textContent = res.iniciarChat
-      ? "Enviá «código» desde WhatsApp y volvé con los 6 dígitos."
+      ? "Iniciá el chat para recibir tu código."
       : "Ingresá los 6 dígitos que enviamos al " + res.telefono + ".";
-    $("pedir").className = res.iniciarChat ? "btn wa" : "link";
-    if (res.iniciarChat) $("fCod").before($("pedir"));
-    $("cod").focus();
-  } catch (err) { $("mTel").textContent = err.message; }
+    if(res.iniciarChat){
+      mostrarWhatsApp($("fCod"),"inicio");
+      $("pedir").focus();
+    } else {
+      mostrarWhatsApp($("otro"));
+      $("cod").focus();
+    }
+  } catch (err) {
+    $("mTel").textContent = err.message;
+    if(err.status===400)return;
+    mostrarWhatsApp($("bTel"),err.status===403?"invitado":"reintento");
+    $("rescate").scrollIntoView({block:"nearest"});
+  }
   finally { $("bTel").disabled = false; }
 };
 $("yaTengo").onclick = () => {
   if (!$("tel").reportValidity()) return;
   $("fTel").hidden=true; $("fCod").hidden=false;
-  $("pedir").className="link";
+  mostrarWhatsApp($("otro"));
   $("indica").textContent="Ingresá el código que recibiste por WhatsApp.";
   $("cod").focus();
 };
+$("tel").oninput=()=>{ $("bTel").hidden=false; $("rescate").hidden=true; $("mTel").textContent=""; };
 $("otro").onclick = () => {
-  $("otro").before($("pedir"));
+  $("bTel").hidden=false;
+  $("rescate").hidden=true;
   $("fTel").hidden = false; $("fCod").hidden = true;
   $("indica").textContent = "Te mandamos un código de 6 dígitos.";
   $("mCod").textContent = ""; $("cod").value = ""; $("tel").focus();
 };
 $("fCod").onsubmit = async (e) => {
   e.preventDefault(); $("bCod").disabled = true; $("mCod").textContent = "";
-  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); if(soloEntrar) return location.replace("/panel"); window.mostrarSesion?.(true); conector(y); $("otro").before($("pedir")); leerEst = armarEstrategia($("est"), y.usuario.preferencias); ir(2); }
+  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); if(soloEntrar) return location.replace("/panel"); window.mostrarSesion?.(true); conector(y); $("rescate").hidden=true; leerEst = armarEstrategia($("est"), y.usuario.preferencias); ir(2); }
   catch (x) { $("mCod").textContent = x.message; }
   $("bCod").disabled = false;
 };
