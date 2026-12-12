@@ -254,7 +254,7 @@
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button id="resetCancel" type="button">Cancelar</button><button id="resetGo" type="button" class="danger">Archivar y limpiar</button></div>
     </dialog>
     <nav class="tabs"><div class="wrap" id="tabs">
-      <a href="?tab=vivo" data-tab="vivo">En vivo</a><a href="?tab=operacion" data-tab="operacion">Operación</a><a href="?tab=universo" data-tab="universo">Universo</a><a href="?tab=estrategias" data-tab="estrategias">Estrategias</a><a href="?tab=improve" data-tab="improve">Improve</a><a href="?tab=agentes" data-tab="agentes">Agentes</a>
+      <a href="?tab=vivo" data-tab="vivo">En vivo</a><a href="?tab=operacion" data-tab="operacion">Operación</a><a href="?tab=universo" data-tab="universo">Universo</a><a href="?tab=estrategias" data-tab="estrategias">Estrategias</a><a href="?tab=improve" data-tab="improve">Improve</a><a href="?tab=agentes" data-tab="agentes">Agentes</a><a href="?tab=convs" data-tab="convs">Conversaciones</a>
     </div></nav>
     <div class="controls">
       <div class="wrap">
@@ -475,6 +475,12 @@
       <section class="agents">
         <div class="head"><h2>Agentes <small>Organigrama · modelos · feed · sesiones · chat</small></h2><a id="officeLink" target="_blank" rel="noopener">Abrir aparte ↗</a></div>
         <iframe id="office" title="Oficina de agentes" loading="lazy"></iframe>
+      </section>
+      </div>
+      <div class="tab" data-pane="convs">
+      <section class="panel">
+        <div class="head"><h2>Conversaciones <small>web y WhatsApp · se actualiza cada 3 s</small></h2><a href="http://127.0.0.1:3422/" target="_blank" rel="noopener">Abrir asistente ↗</a></div>
+        <div class="scroll"><table id="convs" style="text-align:left"></table></div>
       </section>
       </div>
       <footer id="source"></footer>

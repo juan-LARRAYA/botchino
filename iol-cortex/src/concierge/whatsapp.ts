@@ -8,7 +8,7 @@ import { createConcierge } from "./core"
 
 export type WaState = { status: "apagado" | "escuchando" | "conectado" | "error"; error?: string; lastPollAt?: string; handled: number }
 export type WaEvent = { at: string; dir: "in" | "out"; text: string }
-type Handle = (m: { userId: string; channel: "whatsapp"; text: string }) => Promise<{ reply: string }>
+type Handle = (m: { userId: string; channel: "whatsapp"; text: string; name?: string }) => Promise<{ reply: string }>
 
 export function readEnv(): { url: string; token: string } | null {
   const file = process.env.CORTEX_ENV_FILE
@@ -22,7 +22,7 @@ export function readEnv(): { url: string; token: string } | null {
   return token ? { url: url.replace(/\/$/, ""), token } : null
 }
 
-const plain = (s: string) => s.replace(/[*_`#>]/g, "").slice(0, 700)
+const plain = (s: string) => s.replace(/\*\*/g, "*").replace(/[_`#>]/g, "").slice(0, 700) // WhatsApp: *negrita* se conserva
 
 export function createWhatsAppBridge(handle: Handle, opts: { fetch?: typeof fetch; env?: () => ReturnType<typeof readEnv>; everyMs?: number; onEvent?: (e: WaEvent) => void } = {}) {
   const f = opts.fetch ?? fetch
@@ -50,13 +50,15 @@ export function createWhatsAppBridge(handle: Handle, opts: { fetch?: typeof fetc
     busy = true
     try {
       const raw = await call("leer_whatsapp", {})
-      const msgs: { id: string; texto: string }[] = JSON.parse(raw || "[]")
+      const msgs: { id: string; texto: string; [k: string]: unknown }[] = JSON.parse(raw || "[]")
       state.status = "escuchando"; state.error = undefined; state.lastPollAt = new Date().toISOString()
       for (const m of msgs) {
         if (seen.has(m.id)) continue
         seen.add(m.id)
         opts.onEvent?.({ at: new Date().toISOString(), dir: "in", text: m.texto })
-        const r = await handle({ userId: "wa:dueno", channel: "whatsapp", text: m.texto })
+        const from = String(m.de ?? m.from ?? m.numero ?? m.telefono ?? m.remitente ?? "").replace(/^whatsapp:/, "").replace(/\D/g, "")
+        const name = [m.nombre, m.name, m.pushName].find(x => typeof x === "string" && x) as string | undefined
+        const r = await handle({ userId: from.length >= 8 ? "wa:+" + from : "wa:dueno", channel: "whatsapp", text: m.texto, name })
         const reply = plain(r.reply)
         await call("responder_whatsapp", { id: m.id, texto: reply })
         opts.onEvent?.({ at: new Date().toISOString(), dir: "out", text: reply })

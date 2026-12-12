@@ -1,6 +1,7 @@
 // Asistente HTTP: POST /api/assistant/message, GET /api/assistant/tasks/<id>, POST /api/assistant/whatsapp, GET / (chat).
 import { join } from "node:path"
 import { createConcierge } from "./core"
+import { loadConversations } from "./conversations"
 import { createWhatsAppBridge, type WaEvent } from "./whatsapp"
 
 const root = join(import.meta.dir, "../..")
@@ -8,7 +9,7 @@ const c = createConcierge({ root })
 const waEvents: WaEvent[] = []
 const wa = createWhatsAppBridge(c.handleMessage, { onEvent: e => { waEvents.push(e); if (waEvents.length > 200) waEvents.shift() } })
 if (process.env.CORTEX_WA === "1") wa.start()
-const json = (x: unknown, status = 200) => Response.json(x, { status })
+const json = (x: unknown, status = 200) => Response.json(x, { status, headers: { "access-control-allow-origin": "*" } })
 const port = Number(process.env.PORT ?? 3422)
 
 Bun.serve({
@@ -20,6 +21,11 @@ Bun.serve({
       const b = await req.json().catch(() => null)
       if (!b || typeof b.userId !== "string" || typeof b.text !== "string") return json({ error: "userId y text requeridos" }, 400)
       return json(await c.handleMessage({ userId: b.userId, channel: b.channel === "whatsapp" ? "whatsapp" : "web", text: b.text }))
+    }
+    if (url.pathname === "/api/assistant/conversations") return json(loadConversations(root).list())
+    if (url.pathname.startsWith("/api/assistant/conversations/")) {
+      const id = decodeURIComponent(url.pathname.slice("/api/assistant/conversations/".length)), cv = loadConversations(root), s = cv.summary(id)
+      return s ? json({ ...s, thread: cv.thread(id) }) : json({ error: "no existe" }, 404)
     }
     if (url.pathname.startsWith("/api/assistant/tasks/")) {
       const t = c.getTask(decodeURIComponent(url.pathname.split("/").pop()!))

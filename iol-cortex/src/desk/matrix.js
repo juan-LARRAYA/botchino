@@ -769,7 +769,7 @@ $("evalForm").onsubmit = async (e) => {
 
 
 // ── Pestañas (estado en la URL) ───────────────────────────────────
-const TABS = ["vivo", "operacion", "universo", "estrategias", "improve", "agentes"]
+const TABS = ["vivo", "operacion", "universo", "estrategias", "improve", "agentes", "convs"]
 function showTab(next, push) {
   tab = TABS.includes(next) ? next : "vivo"
   if (tab === "vivo" && !$("live").src) $("live").src = "/live.html"
@@ -793,6 +793,7 @@ function showTab(next, push) {
     equity()
   }
   if (tab === "estrategias") versionTree()
+  if (tab === "convs") setTimeout(() => pollConvs(), 0)
 }
 $("tabs").onclick = (e) => {
   const a = e.target.closest("a[data-tab]")
@@ -1056,3 +1057,16 @@ if (runParam)
     for (const id of ["live", "office"]) if ($(id).src) $(id).src = $(id).src
   }
 }
+
+// Conversaciones del asistente (3422, CORS): lista compacta, click abre el hilo en el asistente.
+async function pollConvs() {
+  if (tab !== "convs") return
+  try {
+    const list = await fetch("http://127.0.0.1:3422/api/assistant/conversations").then((r) => r.json())
+    const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
+    $("convs").innerHTML = "<thead><tr><th>Canal</th><th>Usuario</th><th>Último</th><th>Msjs</th><th>Intent</th><th>Tareas</th><th>Onboarding</th></tr></thead><tbody>" +
+      list.map((c) => `<tr style="cursor:pointer" data-id="${e(c.userId)}"><td>${c.channel === "whatsapp" ? "WhatsApp" : "web"}</td><td>${e(c.nombre ? c.nombre + " " : "")}${e(c.numeroEnmascarado ?? c.userId)}</td><td>${new Date(c.ultimoMensaje).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })} · ${e(c.ultimoTexto.slice(0, 40))}</td><td>${c.cantidad}</td><td>${e(c.ultimoIntent)}</td><td>${c.tareasAbiertas}</td><td>${e(c.onboarding)}</td></tr>`).join("") + "</tbody>"
+  } catch { $("convs").innerHTML = "<tr><td>Asistente (3422) no disponible.</td></tr>" }
+}
+$("convs").onclick = (ev) => { const r = ev.target.closest("tr[data-id]"); if (r) window.open("http://127.0.0.1:3422/?c=" + encodeURIComponent(r.dataset.id), "cortex-asistente") }
+setInterval(pollConvs, 3000); pollConvs()

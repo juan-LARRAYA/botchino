@@ -1,6 +1,6 @@
 // Asistente: única capa que habla con el usuario. Independiente del canal (web | whatsapp).
 // Intents determinísticos por palabras clave; nunca inventa números: todo sale de out/matrix.json, src/lab y el monitor.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { evaluateStrategy, loadRegistry, listSymbols } from "../lab"
@@ -18,7 +18,7 @@ export type Ctx = {
   wait?: boolean // tests: esperar a que la tarea termine
 }
 type Cfg = { name: string; tone: string; voseo: boolean; emojis: boolean; max_reply_chars: number; onboarding: { key: string; question: string; options?: string[] }[] }
-type User = { id: string; channel: Channel; step: number; tone?: string; risk?: string; symbols?: string[]; pendingActivate?: string }
+type User = { id: string; channel: Channel; step: number; tone?: string; risk?: string; symbols?: string[]; pendingActivate?: string; pendingOrder?: { symbol: string; qty: number; price: number } }
 export type Task = { id: string; userId: string; symbol: string; status: "running" | "done"; sessionId?: string; createdAt: string; result?: any; reply?: string }
 
 const dirs = (root: string) => ({ base: join(root, "out/concierge"), users: join(root, "out/concierge/users"), tasks: join(root, "out/concierge/tasks") })
@@ -26,6 +26,20 @@ const safe = (s: string) => s.replace(/[^A-Za-z0-9._+-]/g, "_").slice(0, 60)
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim()
 const ars = (n: number) => "$" + Math.round(n).toLocaleString("es-AR")
 const pct = (n: number) => (n >= 0 ? "+" : "−") + Math.abs(n).toLocaleString("es-AR", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + "%"
+
+const NAMES: Record<string, string> = { GGAL: "Grupo Financiero Galicia", YPFD: "YPF", PAMP: "Pampa Energía", ALUA: "Aluar", TXAR: "Ternium Argentina", BMA: "Banco Macro" }
+const ALIAS: Record<string, string> = { galicia: "GGAL", ypf: "YPFD", pampa: "PAMP", aluar: "ALUA", ternium: "TXAR", macro: "BMA" }
+const num = (n: number, d = 2) => n.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d })
+
+export function loadQuotes(root: string): Record<string, any> {
+  const dir = join(root, "data/market")
+  if (!existsSync(dir)) return {}
+  for (const day of readdirSync(dir).sort().reverse()) {
+    const f = join(dir, day, "quotes.json")
+    if (existsSync(f)) try { return Object.fromEntries((JSON.parse(readFileSync(f, "utf8")).quotes ?? []).map((q: any) => [q.symbol, q])) } catch {}
+  }
+  return {}
+}
 
 export function loadConfig(root: string): Cfg {
   return parse(readFileSync(join(root, "config/assistant.yaml"), "utf8"))
@@ -131,7 +145,8 @@ export function createConcierge(ctx: Ctx) {
     log({ type: "task.done", taskId: t.id, userId: t.userId, reply: t.reply, sessionId: s.id })
   }
 
-  async function handleMessage(m: { userId: string; channel: Channel; text: string }): Promise<Reply> {
+  async function handleMessage(m: { userId: string; channel: Channel; text: string; name?: string }): Promise<Reply> {
+    const t0 = Date.now()
     const u = getUser(m.userId, m.channel)
     const text = (m.text ?? "").trim()
     const n = norm(text)
@@ -139,7 +154,7 @@ export function createConcierge(ctx: Ctx) {
     const notes = pending[u.id]?.splice(0) ?? []
     const res = { ...out, reply: say(u, [...notes, out.reply].join("\n\n")) }
     saveUser(u)
-    log({ type: "message", userId: u.id, channel: m.channel, text, reply: res.reply, actions: res.actions, taskId: res.taskId })
+    log({ type: "message", userId: u.id, channel: m.channel, ...(m.name ? { name: m.name } : {}), text, reply: res.reply, actions: res.actions, taskId: res.taskId, ms: Date.now() - t0 })
     return res
   }
 
@@ -158,8 +173,45 @@ export function createConcierge(ctx: Ctx) {
       return { reply: `Listo. Te hablo ${u.tone}, perfil ${u.risk}${u.symbols?.length ? `, seguimos ${u.symbols.join(", ")}` : ""}. Preguntame "¿cómo va mi cuenta?" o "quiero operar YPFD".`, actions: [{ type: "onboarding.done", tone: u.tone, risk: u.risk, symbols: u.symbols }] }
     }
 
+    if (u.pendingOrder && /^(si|no)\b/.test(n)) {
+      const o = u.pendingOrder; u.pendingOrder = undefined
+      if (n.startsWith("no")) return { reply: `Listo, cancelé la orden de ${o.qty} ${o.symbol}.`, actions: [{ type: "order.cancel", ...o }] }
+      const id = `o-${Date.now().toString(36)}`
+      writeFileSync(join(d.tasks, `${id}.order.json`), JSON.stringify({ id, userId: u.id, side: "buy", ...o, mode: "dry-run", status: "proposal", at: new Date().toISOString() }, null, 2))
+      return { reply: `*Orden registrada (simulación)*\nComprar ${o.qty} ${o.symbol} a $ ${num(o.price)}\nQuedó como propuesta: no se envió ninguna orden real a IOL.`, actions: [{ type: "order.proposal", id, ...o }] }
+    }
+    const buy = n.match(/^compr\w*\s+(\d+)\s+([a-z0-9]{2,6})\b/)
+    if (buy) {
+      const sym = ALIAS[buy[2]] ?? buy[2].toUpperCase(), q = loadQuotes(ctx.root)[sym], qty = Number(buy[1])
+      if (!q) return { reply: `No tengo precio de ${sym} para preparar la orden.`, actions: [{ type: "order.noquote", symbol: sym }] }
+      const price = q.ask?.price ?? q.last
+      u.pendingOrder = { symbol: sym, qty, price }
+      return { reply: `*Comprar ${qty} ${sym}*\nPrecio $ ${num(price)}\nImporte sin comisión $ ${num(price * qty)}\n\nRespondé *SI* para confirmar o *NO* para cancelar`, actions: [{ type: "order.prepare", symbol: sym, qty, price }] }
+    }
+    if (/cuanta plata|cuanto dinero|mi plata|saldo/.test(n)) {
+      const p = join(ctx.root, "out/matrix.json"), m = existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null
+      const now = m?.capital?.profiles?.[m.capital.profile]?.now
+      if (!now) return { reply: "Todavía no tengo datos de tu saldo.", actions: [{ type: "cash" }] }
+      return { reply: `*Tu plata*\nPesos $ ${num(now.capital - now.deployed)}\nDólares US$ ${num(0)}`, actions: [{ type: "cash" }] }
+    }
+    if (/cartera|portafolio|portfolio|tenencia/.test(n)) {
+      const p = join(ctx.root, "out/matrix.json"), m = existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null
+      const by: Record<string, number> = {}
+      for (const c of m?.cells ?? []) by[c.symbol] = (by[c.symbol] ?? 0) + (c.capital ?? 0)
+      const tot = Object.values(by).reduce((a, b) => a + b, 0)
+      if (!tot) return { reply: "Todavía no tenés papeles asignados.", actions: [{ type: "portfolio" }] }
+      const rows = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${num((v / tot) * 100, 1)}%`)
+      return { reply: `*Tu cartera*\n${rows.join("\n")}`, actions: [{ type: "portfolio" }] }
+    }
+    const px = n.match(/a cuanto (?:esta|cotiza)\s+([a-z0-9]{2,12})/) ?? n.match(/precio (?:de )?([a-z0-9]{2,12})/)
+    if (px) {
+      const sym = ALIAS[px[1]] ?? px[1].toUpperCase(), q = loadQuotes(ctx.root)[sym]
+      if (!q) return { reply: `No tengo cotización de ${sym}.`, actions: [{ type: "quote", symbol: sym, ok: false }] }
+      const v = q.variationPct ?? (q.prevClose ? (q.last / q.prevClose - 1) * 100 : 0)
+      return { reply: `*${sym}*${NAMES[sym] ? " · " + NAMES[sym] : ""}\n$ ${num(q.last)} (${v >= 0 ? "+" : "−"}${num(Math.abs(v))}% hoy)`, actions: [{ type: "quote", symbol: sym, ok: true }] }
+    }
     if (/^(hola|buenas|buen dia)\b/.test(n)) return { reply: `Hola, ¿en qué te ayudo? Podés preguntarme cómo va tu cuenta o pedirme operar un papel.`, actions: [] }
-    if (/^(ayuda|help|\?|menu)/.test(n)) return { reply: `Puedo: "¿cómo va mi cuenta?", "quiero operar YPFD", "¿qué estrategias tengo?", "activá/pausá <estrategia>", "pará todo".`, actions: [] }
+    if (/^(ayuda|help|\?|menu)/.test(n)) return { reply: `Podés pedirme tu *cartera*, consultar el precio de *GGAL* o preparar una orden. Siempre espero tu *SI* antes de operar.`, actions: [{ type: "help" }] }
     if (/(como va|estado de (la )?cuenta|mis inversiones|mi cuenta|resumen)/.test(n)) return { reply: account(), actions: [{ type: "account.summary" }] }
     if (/(para|frena|deten)\w* todo|kill/.test(n)) {
       const r = await monitor("/api/connection", { action: "kill", value: true })
