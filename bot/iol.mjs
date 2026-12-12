@@ -62,3 +62,54 @@ export const iol = {
   estimar: (orden) => pedir("POST", "/broker/orders/estimate", orden),
   ordenar: (orden) => pedir("POST", "/broker/orders", orden),
 };
+
+// ---------- universo: todas las acciones, CEDEARs y bonos del screener (cacheado 1 minuto) ----------
+let fuentes = null;
+let univ = { t: 0, mapa: new Map() };
+export async function universo() {
+  if (univ.mapa.size && Date.now() - univ.t < 60_000) return univ.mapa;
+  if (!fuentes) {
+    fuentes = [];
+    const tipos = await pedir("GET", "/broker/assets/types?country=AR");
+    for (const t of tipos.filter((x) => /acciones|cedears|bonos/i.test(x.name))) {
+      const panels = await pedir("GET", `/broker/assets/panels?country=AR&asset_type=${encodeURIComponent(t.id)}`);
+      const p = panels.find((x) => /general|todos|todas/i.test(`${x.id} ${x.name}`)) ?? panels[0];
+      if (p) fuentes.push({ tipo: t.name, assetType: t.id, panel: p.id });
+    }
+  }
+  const mapa = new Map();
+  await Promise.all(fuentes.map(async (f) => {
+    const filas = await pedir("GET", `/broker/market-data/screener?country=AR&asset_type=${encodeURIComponent(f.assetType)}&panel=${encodeURIComponent(f.panel)}&term=T1`);
+    for (const r of filas ?? []) {
+      const s = r.instrument?.symbol;
+      if (!s) continue;
+      mapa.set(s.toUpperCase(), {
+        s, nombre: r.instrument?.name, tipo: f.tipo, moneda: r.instrument?.currency, mercado: r.instrument?.market || "BCBA",
+        last: Number(r.quotes?.last), chg: Number(r.quotes?.change_percent), vol: Number(r.quotes?.volume ?? 0),
+        bid: Number(r.book?.bid?.price), ask: Number(r.book?.ask?.price),
+      });
+    }
+  }));
+  univ = { t: Date.now(), mapa };
+  return mapa;
+}
+
+// ---------- valor de la cuenta por moneda: disponible + órdenes abiertas + papeles ----------
+export async function resumenCuenta() {
+  const [saldos, posiciones] = await Promise.all([iol.saldos(), iol.posiciones()]);
+  const out = {};
+  for (const cod of ["ARS", "USD"]) {
+    const sal = saldos?.[cod.toLowerCase()] ?? {};
+    const caja = Number(sal.available?.t0 ?? 0) + Number(sal.available?.t1 ?? 0);
+    const comprometido = Number(sal.committed?.t0 ?? 0) + Number(sal.committed?.t1 ?? 0);
+    let papeles = 0, aLiquidar = 0;
+    for (const p of posiciones?.positions ?? []) {
+      if (String(p.instrument?.currency).toUpperCase() !== cod) continue;
+      const q = Number(p.quantity), pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
+      papeles += q * Number(p.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1); // bonos: precio cada 100
+      if (Number(p.availability?.quantity_pending ?? 0) > 0) aLiquidar += costo * 1.005; // compras sin liquidar
+    }
+    out[cod] = { caja, enOrdenes: Math.max(0, comprometido - aLiquidar), papeles, total: caja + Math.max(0, comprometido - aLiquidar) + papeles };
+  }
+  return { saldos, posiciones, resumen: out };
+}
