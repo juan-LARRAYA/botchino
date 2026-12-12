@@ -1,0 +1,1987 @@
+{
+  "ok": true,
+  "runId": "improve-9b4a0649-3967-4774-abc5-3988acf878cb",
+  "status": "completed",
+  "generatedAt": "2026-12-12T19:06:34.689Z",
+  "steer": "probá stops más amplios y menos operaciones",
+  "steerParsed": {
+    "stop": "increase",
+    "frequency": "decrease"
+  },
+  "steerSource": "reglas",
+  "input": {
+    "strategyId": "Ruptura",
+    "symbol": "GGAL",
+    "from": "2025-12-12",
+    "to": "2026-12-12",
+    "timeframe": "1d",
+    "iterations": 3
+  },
+  "governance": {
+    "approval": "auto",
+    "horizon_bars": 20,
+    "cost_multiple": 2,
+    "depth_multiple": 5,
+    "min_closed_trades": 3,
+    "min_delta_pct": 0.5,
+    "max_dd_worsening_pp": 0.5,
+    "probation_rounds": 1,
+    "rollback_delta_pct": 0.5,
+    "rollback_lookback_rounds": 2,
+    "max_drawdown_pct": 2
+  },
+  "costs": {
+    "spreadPct": 0.4,
+    "feePct": 0.05
+  },
+  "ranges": {
+    "train": {
+      "fromTime": 1765569599,
+      "toTime": 1784577599,
+      "bars": 145
+    },
+    "test": {
+      "fromTime": 1784664559,
+      "toTime": 1797022801,
+      "bars": 98
+    },
+    "folds": [
+      {
+        "fromTime": 1784664559,
+        "toTime": 1788465594,
+        "bars": 32
+      },
+      {
+        "fromTime": 1788551992,
+        "toTime": 1792612803,
+        "bars": 33
+      },
+      {
+        "fromTime": 1792699205,
+        "toTime": 1797022801,
+        "bars": 33
+      }
+    ]
+  },
+  "initial": {
+    "id": "Ruptura@v1",
+    "version": 1,
+    "params": {
+      "window": 5,
+      "stop_pct": 0.65,
+      "target_pct": 1.2
+    },
+    "maxPositionPct": 80
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "sessionId": "s-20261212190634-improve-3988acf878cb-0",
+      "champion": {
+        "id": "Ruptura@v1",
+        "version": 1,
+        "params": {
+          "window": 5,
+          "stop_pct": 0.65,
+          "target_pct": 1.2
+        },
+        "maxPositionPct": 80
+      },
+      "train": {
+        "netPnl": 6629.38,
+        "netPct": 3.31,
+        "trades": 11,
+        "winRatePct": 45.45,
+        "fees": 1719.1,
+        "maxDrawdownPct": 6.34,
+        "avgExposurePct": 8.8,
+        "capital": 200000,
+        "bars": 145
+      },
+      "test": {
+        "netPnl": -11606.29,
+        "netPct": -5.8,
+        "trades": 2,
+        "winRatePct": 0,
+        "fees": 307.27,
+        "maxDrawdownPct": 5.8,
+        "avgExposurePct": 7.46,
+        "capital": 200000,
+        "bars": 32
+      },
+      "testWindow": {
+        "fromTime": 1784664559,
+        "toTime": 1788465594,
+        "bars": 32
+      },
+      "challengers": [
+        {
+          "id": "Ruptura@v2",
+          "version": 2,
+          "params": {
+            "window": 5,
+            "stop_pct": 0.78,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 0.78
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -11606.29,
+            "netPct": -5.8,
+            "trades": 2,
+            "winRatePct": 0,
+            "fees": 307.27,
+            "maxDrawdownPct": 5.8,
+            "avgExposurePct": 7.46,
+            "capital": 200000,
+            "bars": 32
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 2 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "rejected",
+          "reason": "Falla · 2 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00",
+          "changeReport": {
+            "previous": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "proposed": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 0.29,
+              "deltaInterval95": [
+                -3423.56,
+                3423.56
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v2",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 0.78
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v3",
+          "version": 3,
+          "params": {
+            "window": 5,
+            "stop_pct": 0.65,
+            "target_pct": 1.2,
+            "cooldownBars": 1
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Ajustar la pausa tras pérdidas para controlar reentradas.",
+          "changes": {
+            "cooldownBars": {
+              "from": 0,
+              "to": 1
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -11606.29,
+            "netPct": -5.8,
+            "trades": 2,
+            "winRatePct": 0,
+            "fees": 307.27,
+            "maxDrawdownPct": 5.8,
+            "avgExposurePct": 7.46,
+            "capital": 200000,
+            "bars": 32
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 2 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "proposed": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 0.29,
+              "deltaInterval95": [
+                -3423.56,
+                3423.56
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v3",
+            "author": "Risk",
+            "hypothesis": "Ajustar la pausa tras pérdidas para controlar reentradas.",
+            "changes": {
+              "cooldownBars": {
+                "from": 0,
+                "to": 1
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v4",
+          "version": 4,
+          "params": {
+            "window": 5,
+            "stop_pct": 0.9,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 0.9
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -11606.29,
+            "netPct": -5.8,
+            "trades": 2,
+            "winRatePct": 0,
+            "fees": 307.27,
+            "maxDrawdownPct": 5.8,
+            "avgExposurePct": 7.46,
+            "capital": 200000,
+            "bars": 32
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 2 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "proposed": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 0.29,
+              "deltaInterval95": [
+                -3423.56,
+                3423.56
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v4",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 0.9
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v5",
+          "version": 5,
+          "params": {
+            "window": 7,
+            "stop_pct": 0.65,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Quant",
+          "hypothesis": "Ajustar la ventana para cambiar la frecuencia de entrada.",
+          "changes": {
+            "window": {
+              "from": 5,
+              "to": 7
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": -4786.18,
+            "netPct": -2.39,
+            "trades": 10,
+            "winRatePct": 40,
+            "fees": 1558.23,
+            "maxDrawdownPct": 6.69,
+            "avgExposurePct": 8.72,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": 0,
+            "netPct": 0,
+            "trades": 0,
+            "winRatePct": 0,
+            "fees": 0,
+            "maxDrawdownPct": 0,
+            "avgExposurePct": 0,
+            "capital": 200000,
+            "bars": 32
+          },
+          "deltaTrain": -11415.56,
+          "deltaVsChampion": 11606.29,
+          "gates": [
+            "Falla · 0 cierres, mínimo 3",
+            "Cumple · Δ $11606.29, debe superar $1000.00",
+            "Cumple · Δ caída -5.80 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "proposed": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 32
+            },
+            "delta": 11606.29,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 0,
+              "probabilityBetter": null,
+              "deltaInterval95": null
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 10684.51
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 11145.4
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 11606.29
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "Faltan cierres para remuestrear ambas versiones.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v5",
+            "author": "Quant",
+            "hypothesis": "Ajustar la ventana para cambiar la frecuencia de entrada.",
+            "changes": {
+              "window": {
+                "from": 5,
+                "to": 7
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v6",
+          "version": 6,
+          "params": {
+            "window": 5,
+            "stop_pct": 1.02,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 1.02
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -11606.29,
+            "netPct": -5.8,
+            "trades": 2,
+            "winRatePct": 0,
+            "fees": 307.27,
+            "maxDrawdownPct": 5.8,
+            "avgExposurePct": 7.46,
+            "capital": 200000,
+            "bars": 32
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 2 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "proposed": {
+              "netPnl": -11606.29,
+              "netPct": -5.8,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 307.27,
+              "maxDrawdownPct": 5.8,
+              "avgExposurePct": 7.46,
+              "capital": 200000,
+              "bars": 32
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 0.29,
+              "deltaInterval95": [
+                -3423.56,
+                3423.56
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v6",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 1.02
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        }
+      ],
+      "selectedId": "Ruptura@v2",
+      "author": "Risk",
+      "decision": "rejected",
+      "reason": "Falla · 2 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00",
+      "deltaVsChampion": 0,
+      "next": {
+        "id": "Ruptura@v1",
+        "version": 1,
+        "params": {
+          "window": 5,
+          "stop_pct": 0.65,
+          "target_pct": 1.2
+        },
+        "maxPositionPct": 80
+      }
+    },
+    {
+      "iteration": 2,
+      "sessionId": "s-20261212190634-improve-3988acf878cb-1",
+      "champion": {
+        "id": "Ruptura@v1",
+        "version": 1,
+        "params": {
+          "window": 5,
+          "stop_pct": 0.65,
+          "target_pct": 1.2
+        },
+        "maxPositionPct": 80
+      },
+      "train": {
+        "netPnl": 6629.38,
+        "netPct": 3.31,
+        "trades": 11,
+        "winRatePct": 45.45,
+        "fees": 1719.1,
+        "maxDrawdownPct": 6.34,
+        "avgExposurePct": 8.8,
+        "capital": 200000,
+        "bars": 145
+      },
+      "test": {
+        "netPnl": 0,
+        "netPct": 0,
+        "trades": 0,
+        "winRatePct": 0,
+        "fees": 0,
+        "maxDrawdownPct": 0,
+        "avgExposurePct": 0,
+        "capital": 200000,
+        "bars": 33
+      },
+      "testWindow": {
+        "fromTime": 1788551992,
+        "toTime": 1792612803,
+        "bars": 33
+      },
+      "challengers": [
+        {
+          "id": "Ruptura@v7",
+          "version": 7,
+          "params": {
+            "window": 5,
+            "stop_pct": 0.9,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 0.9
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": 0,
+            "netPct": 0,
+            "trades": 0,
+            "winRatePct": 0,
+            "fees": 0,
+            "maxDrawdownPct": 0,
+            "avgExposurePct": 0,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 0 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "rejected",
+          "reason": "Falla · 0 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00",
+          "changeReport": {
+            "previous": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 0,
+              "probabilityBetter": null,
+              "deltaInterval95": null
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v7",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 0.9
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v8",
+          "version": 8,
+          "params": {
+            "window": 5,
+            "stop_pct": 0.65,
+            "target_pct": 1.2,
+            "cooldownBars": 2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Ajustar la pausa tras pérdidas para controlar reentradas.",
+          "changes": {
+            "cooldownBars": {
+              "from": 0,
+              "to": 2
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": 0,
+            "netPct": 0,
+            "trades": 0,
+            "winRatePct": 0,
+            "fees": 0,
+            "maxDrawdownPct": 0,
+            "avgExposurePct": 0,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 0 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 0,
+              "probabilityBetter": null,
+              "deltaInterval95": null
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v8",
+            "author": "Risk",
+            "hypothesis": "Ajustar la pausa tras pérdidas para controlar reentradas.",
+            "changes": {
+              "cooldownBars": {
+                "from": 0,
+                "to": 2
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v9",
+          "version": 9,
+          "params": {
+            "window": 5,
+            "stop_pct": 1.02,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 1.02
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": 0,
+            "netPct": 0,
+            "trades": 0,
+            "winRatePct": 0,
+            "fees": 0,
+            "maxDrawdownPct": 0,
+            "avgExposurePct": 0,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 0 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 0,
+              "probabilityBetter": null,
+              "deltaInterval95": null
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v9",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 1.02
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v10",
+          "version": 10,
+          "params": {
+            "window": 8,
+            "stop_pct": 0.65,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Quant",
+          "hypothesis": "Ajustar la ventana para cambiar la frecuencia de entrada.",
+          "changes": {
+            "window": {
+              "from": 5,
+              "to": 8
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": -2529.6,
+            "netPct": -1.26,
+            "trades": 9,
+            "winRatePct": 44.44,
+            "fees": 1405.91,
+            "maxDrawdownPct": 6.62,
+            "avgExposurePct": 8.11,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": 0,
+            "netPct": 0,
+            "trades": 0,
+            "winRatePct": 0,
+            "fees": 0,
+            "maxDrawdownPct": 0,
+            "avgExposurePct": 0,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": -9158.98,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 0 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 0,
+              "probabilityBetter": null,
+              "deltaInterval95": null
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v10",
+            "author": "Quant",
+            "hypothesis": "Ajustar la ventana para cambiar la frecuencia de entrada.",
+            "changes": {
+              "window": {
+                "from": 5,
+                "to": 8
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v11",
+          "version": 11,
+          "params": {
+            "window": 5,
+            "stop_pct": 1.15,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 1.15
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 1746.61,
+            "netPct": 0.87,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1716.65,
+            "maxDrawdownPct": 7.06,
+            "avgExposurePct": 9.93,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": 0,
+            "netPct": 0,
+            "trades": 0,
+            "winRatePct": 0,
+            "fees": 0,
+            "maxDrawdownPct": 0,
+            "avgExposurePct": 0,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": -4882.77,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 0 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": 0,
+              "netPct": 0,
+              "trades": 0,
+              "winRatePct": 0,
+              "fees": 0,
+              "maxDrawdownPct": 0,
+              "avgExposurePct": 0,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 0,
+              "probabilityBetter": null,
+              "deltaInterval95": null
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v11",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 1.15
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        }
+      ],
+      "selectedId": "Ruptura@v7",
+      "author": "Risk",
+      "decision": "rejected",
+      "reason": "Falla · 0 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00",
+      "deltaVsChampion": 0,
+      "next": {
+        "id": "Ruptura@v1",
+        "version": 1,
+        "params": {
+          "window": 5,
+          "stop_pct": 0.65,
+          "target_pct": 1.2
+        },
+        "maxPositionPct": 80
+      }
+    },
+    {
+      "iteration": 3,
+      "sessionId": "s-20261212190634-improve-3988acf878cb-2",
+      "champion": {
+        "id": "Ruptura@v1",
+        "version": 1,
+        "params": {
+          "window": 5,
+          "stop_pct": 0.65,
+          "target_pct": 1.2
+        },
+        "maxPositionPct": 80
+      },
+      "train": {
+        "netPnl": 6629.38,
+        "netPct": 3.31,
+        "trades": 11,
+        "winRatePct": 45.45,
+        "fees": 1719.1,
+        "maxDrawdownPct": 6.34,
+        "avgExposurePct": 8.8,
+        "capital": 200000,
+        "bars": 145
+      },
+      "test": {
+        "netPnl": -6033.67,
+        "netPct": -3.02,
+        "trades": 2,
+        "winRatePct": 0,
+        "fees": 311.74,
+        "maxDrawdownPct": 3.02,
+        "avgExposurePct": 4.77,
+        "capital": 200000,
+        "bars": 33
+      },
+      "testWindow": {
+        "fromTime": 1792699205,
+        "toTime": 1797022801,
+        "bars": 33
+      },
+      "challengers": [
+        {
+          "id": "Ruptura@v12",
+          "version": 12,
+          "params": {
+            "window": 5,
+            "stop_pct": 1.02,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 1.02
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -8886.52,
+            "netPct": -4.44,
+            "trades": 2,
+            "winRatePct": 0,
+            "fees": 310.31,
+            "maxDrawdownPct": 4.44,
+            "avgExposurePct": 7.16,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": -2852.85,
+          "gates": [
+            "Falla · 2 cierres, mínimo 3",
+            "Falla · Δ $-2852.85, debe superar $1000.00",
+            "Falla · Δ caída 1.42 pp, máximo +0.5 pp"
+          ],
+          "decision": "rejected",
+          "reason": "Falla · 2 cierres, mínimo 3 · Falla · Δ $-2852.85, debe superar $1000.00 · Falla · Δ caída 1.42 pp, máximo +0.5 pp",
+          "changeReport": {
+            "previous": {
+              "netPnl": -6033.67,
+              "netPct": -3.02,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 311.74,
+              "maxDrawdownPct": 3.02,
+              "avgExposurePct": 4.77,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": -8886.52,
+              "netPct": -4.44,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 310.31,
+              "maxDrawdownPct": 4.44,
+              "avgExposurePct": 7.16,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": -2852.85,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 0,
+              "deltaInterval95": [
+                -5705.7,
+                0
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": -2857.14
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": -2854.99
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": -2852.85
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v12",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 1.02
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v13",
+          "version": 13,
+          "params": {
+            "window": 5,
+            "stop_pct": 0.65,
+            "target_pct": 1.2,
+            "cooldownBars": 3
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Ajustar la pausa tras pérdidas para controlar reentradas.",
+          "changes": {
+            "cooldownBars": {
+              "from": 0,
+              "to": 3
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 6629.38,
+            "netPct": 3.31,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1719.1,
+            "maxDrawdownPct": 6.34,
+            "avgExposurePct": 8.8,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -6033.67,
+            "netPct": -3.02,
+            "trades": 2,
+            "winRatePct": 0,
+            "fees": 311.74,
+            "maxDrawdownPct": 3.02,
+            "avgExposurePct": 4.77,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": 0,
+          "deltaVsChampion": 0,
+          "gates": [
+            "Falla · 2 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": -6033.67,
+              "netPct": -3.02,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 311.74,
+              "maxDrawdownPct": 3.02,
+              "avgExposurePct": 4.77,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": -6033.67,
+              "netPct": -3.02,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 311.74,
+              "maxDrawdownPct": 3.02,
+              "avgExposurePct": 4.77,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 0.339,
+              "deltaInterval95": [
+                -5319.02,
+                5319.02
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v13",
+            "author": "Risk",
+            "hypothesis": "Ajustar la pausa tras pérdidas para controlar reentradas.",
+            "changes": {
+              "cooldownBars": {
+                "from": 0,
+                "to": 3
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v14",
+          "version": 14,
+          "params": {
+            "window": 5,
+            "stop_pct": 1.15,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 1.15
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": 1746.61,
+            "netPct": 0.87,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1716.65,
+            "maxDrawdownPct": 7.06,
+            "avgExposurePct": 9.93,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -8886.52,
+            "netPct": -4.44,
+            "trades": 2,
+            "winRatePct": 0,
+            "fees": 310.31,
+            "maxDrawdownPct": 4.44,
+            "avgExposurePct": 7.16,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": -4882.77,
+          "deltaVsChampion": -2852.85,
+          "gates": [
+            "Falla · 2 cierres, mínimo 3",
+            "Falla · Δ $-2852.85, debe superar $1000.00",
+            "Falla · Δ caída 1.42 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": -6033.67,
+              "netPct": -3.02,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 311.74,
+              "maxDrawdownPct": 3.02,
+              "avgExposurePct": 4.77,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": -8886.52,
+              "netPct": -4.44,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 310.31,
+              "maxDrawdownPct": 4.44,
+              "avgExposurePct": 7.16,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": -2852.85,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 0,
+              "deltaInterval95": [
+                -5705.7,
+                0
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": -2857.14
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": -2854.99
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": -2852.85
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v14",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 1.15
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v15",
+          "version": 15,
+          "params": {
+            "window": 9,
+            "stop_pct": 0.65,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Quant",
+          "hypothesis": "Ajustar la ventana para cambiar la frecuencia de entrada.",
+          "changes": {
+            "window": {
+              "from": 5,
+              "to": 9
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": -2529.6,
+            "netPct": -1.26,
+            "trades": 9,
+            "winRatePct": 44.44,
+            "fees": 1405.91,
+            "maxDrawdownPct": 6.62,
+            "avgExposurePct": 8.11,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -1687.08,
+            "netPct": -0.84,
+            "trades": 1,
+            "winRatePct": 0,
+            "fees": 155.42,
+            "maxDrawdownPct": 0.87,
+            "avgExposurePct": 2.36,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": -9158.98,
+          "deltaVsChampion": 4346.59,
+          "gates": [
+            "Falla · 1 cierre, mínimo 3",
+            "Cumple · Δ $4346.59, debe superar $1000.00",
+            "Cumple · Δ caída -2.15 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": -6033.67,
+              "netPct": -3.02,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 311.74,
+              "maxDrawdownPct": 3.02,
+              "avgExposurePct": 4.77,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": -1687.08,
+              "netPct": -0.84,
+              "trades": 1,
+              "winRatePct": 0,
+              "fees": 155.42,
+              "maxDrawdownPct": 0.87,
+              "avgExposurePct": 2.36,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": 4346.59,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 1,
+              "deltaInterval95": [
+                1687.08,
+                7006.1
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 3877.64
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 4112.12
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 4346.59
+              }
+            ],
+            "signChanged": false,
+            "fragile": true,
+            "verdict": "mejora frágil",
+            "reason": "Menos de 3 cierres en alguna versión.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v15",
+            "author": "Quant",
+            "hypothesis": "Ajustar la ventana para cambiar la frecuencia de entrada.",
+            "changes": {
+              "window": {
+                "from": 5,
+                "to": 9
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        },
+        {
+          "id": "Ruptura@v16",
+          "version": 16,
+          "params": {
+            "window": 5,
+            "stop_pct": 1.27,
+            "target_pct": 1.2
+          },
+          "maxPositionPct": 80,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+          "changes": {
+            "stop_pct": {
+              "from": 0.65,
+              "to": 1.27
+            }
+          },
+          "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1",
+          "train": {
+            "netPnl": -4961.58,
+            "netPct": -2.48,
+            "trades": 11,
+            "winRatePct": 45.45,
+            "fees": 1713.29,
+            "maxDrawdownPct": 8.76,
+            "avgExposurePct": 11.1,
+            "capital": 200000,
+            "bars": 145
+          },
+          "test": {
+            "netPnl": -8886.52,
+            "netPct": -4.44,
+            "trades": 2,
+            "winRatePct": 0,
+            "fees": 310.31,
+            "maxDrawdownPct": 4.44,
+            "avgExposurePct": 7.16,
+            "capital": 200000,
+            "bars": 33
+          },
+          "deltaTrain": -11590.96,
+          "deltaVsChampion": -2852.85,
+          "gates": [
+            "Falla · 2 cierres, mínimo 3",
+            "Falla · Δ $-2852.85, debe superar $1000.00",
+            "Falla · Δ caída 1.42 pp, máximo +0.5 pp"
+          ],
+          "decision": "not_selected",
+          "reason": "No ganó en entrenamiento.",
+          "changeReport": {
+            "previous": {
+              "netPnl": -6033.67,
+              "netPct": -3.02,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 311.74,
+              "maxDrawdownPct": 3.02,
+              "avgExposurePct": 4.77,
+              "capital": 200000,
+              "bars": 33
+            },
+            "proposed": {
+              "netPnl": -8886.52,
+              "netPct": -4.44,
+              "trades": 2,
+              "winRatePct": 0,
+              "fees": 310.31,
+              "maxDrawdownPct": 4.44,
+              "avgExposurePct": 7.16,
+              "capital": 200000,
+              "bars": 33
+            },
+            "delta": -2852.85,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 1000,
+              "probabilityBetter": 0,
+              "deltaInterval95": [
+                -5705.7,
+                0
+              ]
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": -2857.14
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": -2854.99
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": -2852.85
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera.",
+            "previousId": "Ruptura@v1",
+            "proposedId": "Ruptura@v16",
+            "author": "Risk",
+            "hypothesis": "Probar otro margen de stop en múltiplos del costo.",
+            "changes": {
+              "stop_pct": {
+                "from": 0.65,
+                "to": 1.27
+              }
+            },
+            "evidence": "Entrenamiento · 11 cierres · neto $6629.38 · caída 6.34% · comisiones $1719.1"
+          }
+        }
+      ],
+      "selectedId": "Ruptura@v12",
+      "author": "Risk",
+      "decision": "rejected",
+      "reason": "Falla · 2 cierres, mínimo 3 · Falla · Δ $-2852.85, debe superar $1000.00 · Falla · Δ caída 1.42 pp, máximo +0.5 pp",
+      "deltaVsChampion": -2852.85,
+      "next": {
+        "id": "Ruptura@v1",
+        "version": 1,
+        "params": {
+          "window": 5,
+          "stop_pct": 0.65,
+          "target_pct": 1.2
+        },
+        "maxPositionPct": 80
+      }
+    }
+  ],
+  "active": {
+    "id": "Ruptura@v1",
+    "version": 1,
+    "params": {
+      "window": 5,
+      "stop_pct": 0.65,
+      "target_pct": 1.2
+    },
+    "maxPositionPct": 80
+  },
+  "summary": "Ninguna mejora superó los gates.",
+  "comparison": {
+    "original": {
+      "netPnl": -18933.45,
+      "netPct": -9.47,
+      "trades": 5,
+      "winRatePct": 0,
+      "fees": 773.71,
+      "maxDrawdownPct": 9.47,
+      "avgExposurePct": 4.99,
+      "capital": 200000,
+      "bars": 98
+    },
+    "final": {
+      "netPnl": -18933.45,
+      "netPct": -9.47,
+      "trades": 5,
+      "winRatePct": 0,
+      "fees": 773.71,
+      "maxDrawdownPct": 9.47,
+      "avgExposurePct": 4.99,
+      "capital": 200000,
+      "bars": 98
+    },
+    "delta": 0
+  },
+  "note": "Selección en el primer 60%. Decisiones sobre bloques consecutivos del 40% restante, con cartera reiniciada en cada bloque. El resumen vuelve a comparar ambas versiones sobre todo el 40% y es descriptivo. Las promociones se limitan a esta corrida.",
+  "warnings": [
+    "GGAL: vela del 2026-12-12 excluida (rueda en curso, parcial)"
+  ]
+}

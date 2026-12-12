@@ -1,0 +1,377 @@
+{
+  "updatedAt": "2026-12-12T18:56:29.993Z",
+  "versions": [
+    {
+      "id": "Ruptura@v1",
+      "strategyId": "Ruptura",
+      "version": 1,
+      "parent": null,
+      "params": {
+        "window": 5,
+        "stop_pct": 0.65,
+        "target_pct": 1.2
+      },
+      "createdAt": "2026-12-12T18:56:29.993Z",
+      "origin": "config"
+    },
+    {
+      "id": "VWAP@v1",
+      "strategyId": "VWAP",
+      "version": 1,
+      "parent": null,
+      "params": {
+        "window": 10,
+        "stop_pct": 0.7,
+        "target_pct": 1.5
+      },
+      "createdAt": "2026-12-12T18:56:29.993Z",
+      "origin": "config"
+    },
+    {
+      "id": "Reversión@v1",
+      "strategyId": "Reversión",
+      "version": 1,
+      "parent": null,
+      "params": {
+        "window": 12,
+        "k": 1.5,
+        "stop_pct": 0.8
+      },
+      "createdAt": "2026-12-12T18:56:29.993Z",
+      "origin": "config"
+    },
+    {
+      "id": "Tendencia@v1",
+      "strategyId": "Tendencia",
+      "version": 1,
+      "parent": null,
+      "params": {
+        "fast": 5,
+        "slow": 15,
+        "stop_pct": 0.8,
+        "target_pct": 1.8
+      },
+      "createdAt": "2026-12-12T18:56:29.993Z",
+      "origin": "config"
+    },
+    {
+      "id": "Pares@v1",
+      "strategyId": "Pares",
+      "version": 1,
+      "parent": null,
+      "params": {
+        "window": 20,
+        "k": 2.5,
+        "stop_pct": 0.8
+      },
+      "createdAt": "2026-12-12T18:56:29.993Z",
+      "origin": "config"
+    },
+    {
+      "id": "ggal-v1",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 1,
+      "parent": null,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v2",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 2,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 30,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v3",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 3,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0.5,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v4",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 4,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "mid60s",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v5",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 5,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 5,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v6",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 6,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.8,
+        "takePct": 1.2,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v7",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 7,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 1005
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v8",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 8,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 30,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v9",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 9,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0.5,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v10",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 10,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "mid60s",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v11",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 11,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 5,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v12",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 12,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.8,
+        "takePct": 1.2,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v13",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 13,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 30,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v14",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 14,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0.5,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v15",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 15,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "mid60s",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v16",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 16,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 5,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v17",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 17,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.8,
+        "takePct": 1.2,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 0
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    },
+    {
+      "id": "ggal-v18",
+      "strategyId": "GGAL-aprendizaje",
+      "version": 18,
+      "parent": 1,
+      "params": {
+        "stopPct": 0.45,
+        "takePct": 0.6,
+        "maxQty": 0,
+        "minMovePct": 0,
+        "signal": "print",
+        "cooldownBars": 0,
+        "exitMinuteART": 1005
+      },
+      "createdAt": "2026-12-12T18:55:11.189Z",
+      "origin": "learning"
+    }
+  ]
+}

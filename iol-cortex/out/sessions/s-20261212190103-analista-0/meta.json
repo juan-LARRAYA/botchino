@@ -1,0 +1,28 @@
+{
+  "id": "s-20261212190103-analista-0",
+  "agent": "analista",
+  "agentName": "Performance Analyst",
+  "trigger": "improve · GGAL · 1/3",
+  "startedAt": "2026-12-12T19:01:03.467Z",
+  "provider": "none",
+  "model": null,
+  "strategies": [
+    "Ruptura",
+    "Ruptura@v1"
+  ],
+  "proposals": [
+    "Ruptura@v2",
+    "Ruptura@v3",
+    "Ruptura@v4",
+    "Ruptura@v5",
+    "Ruptura@v6"
+  ],
+  "reads": [
+    "config/governance.yaml",
+    "src/lab · GGAL 1m"
+  ],
+  "endedAt": "2026-12-12T19:01:03.468Z",
+  "durationMs": 1,
+  "result": "Ruptura@v5 · Falla · 1 cierre, mínimo 3 · Falla · Δ $597.47, debe superar $1000.00 Δ $597.47",
+  "executedWith": "reglas"
+}

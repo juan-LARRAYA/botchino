@@ -1,0 +1,8 @@
+mode: sim
+base_url: https://api.iolinversiones.com
+account: simulator
+max_order_ars: 10000
+max_position_pct: 10
+max_daily_loss_ars: 2000
+allowed_symbols: [GGAL, YPFD, BMA, PAMP, ALUA, TXAR]
+kill_switch: false

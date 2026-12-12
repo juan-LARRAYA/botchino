@@ -1,0 +1,29 @@
+{
+  "id": "s-20261212190534-improve-d9b92af3f15b-0",
+  "agent": "improve-d9b92af3f15b",
+  "agentName": "Improve · Performance Analyst, Risk y Quant",
+  "trigger": "improve · GGAL · 1/3",
+  "startedAt": "2026-12-12T19:05:34.145Z",
+  "provider": "none",
+  "model": null,
+  "strategies": [
+    "Ruptura",
+    "Ruptura@v1"
+  ],
+  "proposals": [
+    "Ruptura@v2",
+    "Ruptura@v3",
+    "Ruptura@v4",
+    "Ruptura@v5",
+    "Ruptura@v6"
+  ],
+  "reads": [
+    "config/governance.yaml",
+    "config/agents.yaml",
+    "src/lab · GGAL 1m"
+  ],
+  "endedAt": "2026-12-12T19:05:34.148Z",
+  "durationMs": 3,
+  "result": "Ruptura@v4 · Falla · 1 cierre, mínimo 3 · Falla · Δ $655.80, debe superar $1000.00 Δ $655.8",
+  "executedWith": "reglas"
+}

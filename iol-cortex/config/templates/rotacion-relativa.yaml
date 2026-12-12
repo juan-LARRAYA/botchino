@@ -1,0 +1,49 @@
+id: rotacion-relativa
+name: Rotación relativa
+description: Comparación manual de GGAL y BMA para rotar entre ambos bancos.
+horizon: daily
+idle_cash: cash
+teams:
+  - { id: analisis, name: Análisis, enabled: true }
+  - { id: control, name: Control, enabled: true }
+members:
+  - id: analista
+    name: Analista
+    team: analisis
+    role: analista
+    enabled: true
+    hooks: [round:end]
+    tools: [replay.metrics, replay.strategies]
+  - id: riesgo
+    name: Risk
+    team: control
+    role: riesgo
+    enabled: true
+    hooks: [blocked, fill, round:end]
+    tools: [replay.metrics, replay.strategies, debate.proposal, replay.hooks]
+model_calls_per_round:
+  analista: 1
+  riesgo: 1
+strategies: [Reversión]
+universe:
+  market: BCBA
+  pairs: [[GGAL, BMA]]
+  selection:
+    mode: manual
+    symbols: [GGAL, BMA]
+    auto: { top_n: 2, rank_by: edge_after_cost, require_gates: true }
+governance:
+  approval: manual
+  horizon_bars: 5
+  cost_multiple: 2
+  depth_multiple: 5
+  min_closed_trades: 3
+  min_delta_pct: 0.5
+  max_dd_worsening_pp: 0.5
+  probation_rounds: 2
+  rollback_delta_pct: 0.5
+  max_drawdown_pct: 2
+risk:
+  max_exposure_pct: 40
+  max_daily_loss_pct: 1
+  max_trades_per_day: 4

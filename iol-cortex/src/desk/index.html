@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mesa de inversión · IOL Cortex</title>
+  <link rel="stylesheet" href="/desk.css">
+  <script defer src="/charts.js"></script>
+  <script defer src="/desk.js"></script>
+</head>
+<body>
+  <header><div class="wrap">
+    <strong><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 12v11m6-16v12m6-8v11m6-19v13"/></svg>IOL Cortex</strong>
+    <span class="badge">SIMULADOR IOL</span>
+    <span id="approval" class="badge" hidden></span>
+    <label>Estrategia
+      <select id="strategy">
+        <option value="ggal">GGAL · Ruptura + VWAP</option>
+        <option value="botchino">BotChino VCA</option>
+      </select>
+    </label>
+    <span id="example" hidden>datos de ejemplo</span>
+    <span id="updated"></span>
+  </div></header>
+  <main class="wrap">
+    <div id="botchino" hidden></div>
+    <div id="learning">
+    <p id="status" role="status">Leyendo el informe…</p>
+    <div id="desk" hidden>
+      <h1>Mesa de inversión</h1>
+      <div id="summary"></div>
+      <section id="rules" hidden></section>
+      <section id="improvement">
+        <h2>Mejora iterativa <small>Simulación independiente · 60% entrenamiento · 40% prueba</small></h2>
+        <form id="improve">
+          <label>Estrategia<select name="strategyId" required></select></label>
+          <label>Papel<select name="symbol" required></select></label>
+          <label>Velas<select name="timeframe"><option value="1d">Diarias</option><option value="1m">1 minuto</option></select></label>
+          <label>Desde<input type="date" name="from" required></label>
+          <label>Hasta<input type="date" name="to" required></label>
+          <label>Iteraciones<input type="number" name="iterations" min="1" max="10" value="3" required></label>
+          <label>Orientación opcional<input name="steer" maxlength="1200" placeholder="Stops más amplios y menos operaciones"></label>
+          <button disabled>Mejorar estrategia</button>
+        </form>
+        <div id="improve-result" role="status"></div>
+      </section>
+      <div class="grid">
+        <section><h2>Por qué perdimos <small id="control"></small></h2><div id="loss"></div></section>
+        <section><h2>Dónde entrar <small>Scanner</small></h2><div id="scanner"></div></section>
+        <section class="wide"><h2>Rondas <small>Hooks determinísticos · evaluación en la ronda siguiente</small></h2><div id="rounds"></div></section>
+        <section><h2>Cadena causal <small id="latest"></small></h2><ol id="events"></ol></section>
+        <section><h2>Memoria</h2><div id="memory"></div></section>
+        <section class="wide">
+          <h2>Precio de ejecución <select id="symbol" aria-label="Símbolo"></select></h2>
+          <p id="legend"></p><div id="chart"></div>
+          <a href="https://www.tradingview.com/" target="_blank" rel="noopener">Gráfico de TradingView Lightweight Charts™</a>
+        </section>
+      </div>
+      <footer id="source"></footer>
+    </div>
+    </div>
+  </main>
+</body>
+</html>

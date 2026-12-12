@@ -1,0 +1,87 @@
+{
+  "synthetic": true,
+  "frames": [
+    {
+      "at": "14:00:00",
+      "account": {
+        "ARS": {
+          "available": {
+            "t0": 10000000
+          },
+          "positions": {}
+        },
+        "USD": {
+          "available": {
+            "t0": 10000
+          },
+          "positions": {}
+        }
+      },
+      "rankings": {
+        "ARS": {
+          "generado": "2026-12-12T17:00:00Z",
+          "minutos": 30,
+          "moneda": "ARS",
+          "total": 1,
+          "ranking": [
+            {
+              "moneda": "ARS",
+              "simbolo": "DEMOA",
+              "bid": 100,
+              "ask": 100.5,
+              "precio": 100,
+              "volumenVentana": 10000,
+              "montoVentana": 1000000,
+              "variacionVentanaPct": -2,
+              "ventanaRealMin": 24
+            }
+          ]
+        },
+        "USD": {
+          "generado": "2026-12-12T17:00:00Z",
+          "minutos": 30,
+          "moneda": "USD",
+          "total": 1,
+          "ranking": [
+            {
+              "moneda": "USD",
+              "simbolo": "DEMOU",
+              "bid": 100,
+              "ask": 100.5,
+              "precio": 100,
+              "volumenVentana": 10000,
+              "montoVentana": 1000000,
+              "variacionVentanaPct": -2,
+              "ventanaRealMin": 24
+            }
+          ]
+        }
+      },
+      "quotes": {
+        "ARS": {
+          "DEMOA": {
+            "market": "BCBA",
+            "term": "t1",
+            "at": "14:00:00",
+            "asks": [
+              101,
+              100.5
+            ]
+          }
+        },
+        "USD": {
+          "DEMOU": {
+            "market": "BCBA",
+            "term": "t1",
+            "at": "14:00:00",
+            "asks": [
+              101,
+              100.5
+            ]
+          }
+        }
+      },
+      "allowSimulation": true
+    }
+  ]
+}
