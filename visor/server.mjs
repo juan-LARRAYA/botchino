@@ -8,7 +8,7 @@
 //   este visor muestra SOLO datos de la cuenta de IOL (el simulador del hackathon), nunca datos inventados.
 //
 // Variables: IOL_USER, IOL_PASS, IOL_BASE (def. https://api.iolinversiones.com), PLAZO (T1),
-// TIPOS (def. "Acciones,Cedears,Bonos"), PANEL (forzar nombre de panel), INTERVALO_MS (3000),
+// TIPOS (def. "Acciones,Cedears,Bonos,Opciones"), PANEL (forzar nombre de panel), INTERVALO_MS (3000),
 // PUERTO (4600), ABRIR (1 = abrir el visor en Zen al arrancar), HOST (127.0.0.1; 0.0.0.0 para verlo en la red local).
 import http from "node:http";
 import fs from "node:fs";
@@ -24,7 +24,7 @@ const CFG = {
   base: process.env.IOL_BASE || "https://api.iolinversiones.com",
   user: process.env.IOL_USER,
   pass: process.env.IOL_PASS,
-  tipos: (process.env.TIPOS || "Acciones,Cedears,Bonos").split(",").map((s) => s.trim()).filter(Boolean),
+  tipos: (process.env.TIPOS || "Acciones,Cedears,Bonos,Opciones").split(",").map((s) => s.trim()).filter(Boolean),
   panel: process.env.PANEL || null,
   plazo: (process.env.PLAZO || "T1").toUpperCase(),
   intervalo: Number(process.env.INTERVALO_MS || 3000),

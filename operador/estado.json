@@ -1,28 +1,43 @@
 {
-  "nota": "Presupuesto por bloque indicado por el usuario: arranque 13:30 con $1.500.000 / US$ 1.500 (3 bloques perdidos desde las 12:00) y +$500.000 / +US$ 500 por cada bloque siguiente. El MCP de IOL tiene un tope de US$ 1.000 por orden.",
+  "nota": "Presupuesto por bloque indicado por el usuario: arranque 13:30 con $1.500.000 / US$ 1.500 (3 bloques perdidos desde las 12:00) y +$500.000 / +US$ 500 por cada bloque siguiente. El MCP de IOL tiene un tope de US$ 1.000 por orden. Horas de envío, ejecución y cancelación tomadas de get_order_status de IOL (hora argentina).",
   "TF": "16:55",
+  "opciones": { "papel": "GFGC5000DI", "tope_ars": 3000000, "nota": "Aparte del presupuesto VCA por bloque; no cuenta en ARS.invertido. Solo compra, se aguanta al cierre." },
   "ARS": {
     "V0": 10000000,
     "T0": "2026-12-12T13:42:00-03:00",
     "O": 100000000,
     "objetivo_vigente": 100000000,
-    "presupuesto_acumulado": 2000000,
-    "invertido": 1996313.11
+    "presupuesto_acumulado": 4500000,
+    "invertido": 4493329.35
   },
   "USD": {
     "V0": 10000,
     "T0": "2026-12-12T13:42:00-03:00",
     "O": 100000,
     "objetivo_vigente": 100000,
-    "presupuesto_acumulado": 2000,
-    "invertido": 987.71
+    "presupuesto_acumulado": 4500,
+    "invertido": 4471.98
   },
-  "bloque": 2,
+  "bloque": 7,
+  "detenido": "2026-12-12T16:36:00-03:00",
   "ordenes": [
-    { "bloque": 1, "id": 24518, "moneda": "ARS", "papel": "MELI", "monto": 1500000, "precio": 21138.08, "estado": "cancelada (sin ejecutar)" },
-    { "bloque": 1, "id": 24519, "moneda": "USD", "papel": "DIAC", "monto": 1000, "precio": 23.44, "estado": "terminada", "cantidad": 42, "precio_ejecucion": 23.4, "importe": 982.8, "comision": 4.91 },
-    { "bloque": 1, "id": 24520, "moneda": "ARS", "papel": "MELI", "monto": 1500000, "precio": 21237.18, "estado": "terminada", "cantidad": 70, "precio_ejecucion": 21220.17, "importe": 1485411.9, "comision": 7427.06 },
-    { "bloque": 2, "id": 24544, "moneda": "ARS", "papel": "GOOGL", "monto": 507000, "precio": 8086.5, "estado": "terminada", "cantidad": 62, "precio_ejecucion": 8080.15, "importe": 500969.3, "comision": 2504.85 },
-    { "bloque": 2, "id": 24545, "moneda": "USD", "papel": "EEMC", "monto": 1000, "precio": 11.13, "estado": "iniciada (no se pudo cancelar: MCP en read_only)" }
+    { "bloque": 1, "id": 24518, "moneda": "ARS", "papel": "MELI", "monto": 1500000, "precio": 21138.08, "estado": "cancelada (sin ejecutar)", "enviada": "2026-12-12T13:42:11-03:00", "ejecuciones": [] },
+    { "bloque": 1, "id": 24519, "moneda": "USD", "papel": "DIAC", "monto": 1000, "precio": 23.44, "estado": "terminada", "cantidad": 42, "precio_ejecucion": 23.4, "importe": 982.8, "comision": 4.91, "enviada": "2026-12-12T13:42:15-03:00", "ejecuciones": [{ "hora": "2026-12-12T13:42:15-03:00", "cantidad": 42, "precio": 23.4 }] },
+    { "bloque": 1, "id": 24520, "moneda": "ARS", "papel": "MELI", "monto": 1500000, "precio": 21237.18, "estado": "terminada", "cantidad": 70, "precio_ejecucion": 21220.17, "importe": 1485411.9, "comision": 7427.06, "enviada": "2026-12-12T13:42:55-03:00", "ejecuciones": [{ "hora": "2026-12-12T13:42:55-03:00", "cantidad": 70, "precio": 21220.17 }] },
+    { "bloque": 2, "id": 24544, "moneda": "ARS", "papel": "GOOGL", "monto": 507000, "precio": 8086.5, "estado": "terminada", "cantidad": 62, "precio_ejecucion": 8080.15, "importe": 500969.3, "comision": 2504.85, "enviada": "2026-12-12T14:05:50-03:00", "ejecuciones": [{ "hora": "2026-12-12T14:05:50-03:00", "cantidad": 62, "precio": 8080.15 }] },
+    { "bloque": 2, "id": 24545, "moneda": "USD", "papel": "EEMC", "monto": 1000, "precio": 11.13, "estado": "terminada", "cantidad": 89, "precio_ejecucion": 11.12, "importe": 989.68, "comision": 4.95, "enviada": "2026-12-12T14:05:51-03:00", "ejecuciones": [{ "hora": "2026-12-12T14:08:03-03:00", "cantidad": 89, "precio": 11.12 }] },
+    { "bloque": "opciones", "id": 24622, "moneda": "ARS", "papel": "GFGC5000DI", "monto": 100000, "precio": 235.002, "estado": "terminada", "cantidad": 400, "precio_ejecucion": 226.985, "importe": 90794, "comision": 453.97, "enviada": "2026-12-12T14:27:11-03:00", "ejecuciones": [{ "hora": "2026-12-12T14:27:11-03:00", "cantidad": 400, "precio": 226.985 }] },
+    { "bloque": "opciones", "id": 24630, "moneda": "ARS", "papel": "GFGC5000DI", "monto": 2900000, "precio": 229.317, "estado": "terminada", "cantidad": 12600, "precio_ejecucion": 228.77, "importe": 2882500.8, "comision": 14412.5, "enviada": "2026-12-12T14:27:33-03:00", "ejecuciones": [{ "hora": "2026-12-12T14:27:33-03:00", "cantidad": 6900, "precio": 229.206 }, { "hora": "2026-12-12T14:28:03-03:00", "cantidad": 3600, "precio": 228.634 }, { "hora": "2026-12-12T14:29:21-03:00", "cantidad": 2100, "precio": 227.57 }] },
+    { "bloque": 3, "id": 24655, "moneda": "ARS", "papel": "GLD", "monto": 503000, "precio": 11952.15, "estado": "terminada", "cantidad": 42, "precio_ejecucion": 11946.17, "importe": 501739.14, "comision": 2508.7, "enviada": "2026-12-12T14:31:12-03:00", "ejecuciones": [{ "hora": "2026-12-12T14:31:12-03:00", "cantidad": 42, "precio": 11946.17 }] },
+    { "bloque": 3, "id": 24656, "moneda": "USD", "papel": "METAD", "monto": 517, "precio": 30.13, "estado": "terminada", "cantidad": 17, "precio_ejecucion": 30.13, "importe": 512.21, "comision": 2.56, "enviada": "2026-12-12T14:31:14-03:00", "ejecuciones": [{ "hora": "2026-12-12T14:31:27-03:00", "cantidad": 17, "precio": 30.13 }] },
+    { "bloque": 6, "id": 25037, "moneda": "ARS", "papel": "COME", "monto": 1499000, "precio": 36.45, "estado": "cancelada con ejecución parcial", "cantidad": 746, "precio_ejecucion": 36.446, "importe": 27188.54, "comision": 135.95, "enviada": "2026-12-12T16:21:45-03:00", "cancelada": "2026-12-12T16:21:53-03:00", "ejecuciones": [{ "hora": "2026-12-12T16:21:45-03:00", "cantidad": 316, "precio": 36.44 }, { "hora": "2026-12-12T16:21:47-03:00", "cantidad": 430, "precio": 36.45 }] },
+    { "bloque": 6, "id": 25039, "moneda": "ARS", "papel": "SPY", "monto": 1470000, "precio": 20581.51, "estado": "terminada", "cantidad": 71, "precio_ejecucion": 20564.77, "importe": 1460098.67, "comision": 7300.49, "enviada": "2026-12-12T16:22:00-03:00", "ejecuciones": [{ "hora": "2026-12-12T16:22:00-03:00", "cantidad": 71, "precio": 20564.77 }] },
+    { "bloque": 6, "id": 25038, "moneda": "USD", "papel": "METAD", "monto": 1000, "precio": 30.01, "estado": "terminada", "cantidad": 33, "precio_ejecucion": 30.01, "importe": 990.33, "comision": 4.95, "enviada": "2026-12-12T16:21:47-03:00", "ejecuciones": [{ "hora": "2026-12-12T16:22:36-03:00", "cantidad": 33, "precio": 30.01 }] },
+    { "bloque": 7, "id": 25046, "moneda": "ARS", "papel": "SPY", "monto": 504000, "precio": 20654.07, "estado": "terminada", "cantidad": 24, "precio_ejecucion": 20648.58, "importe": 495565.92, "comision": 2477.83, "enviada": "2026-12-12T16:31:57-03:00", "ejecuciones": [{ "hora": "2026-12-12T16:31:57-03:00", "cantidad": 24, "precio": 20648.58 }] },
+    { "bloque": 7, "id": 25047, "moneda": "USD", "papel": "QQQC", "monto": 1000, "precio": 30.46, "estado": "terminada", "cantidad": 32, "precio_ejecucion": 30.46, "importe": 974.72, "comision": 4.87, "enviada": "2026-12-12T16:31:58-03:00", "ejecuciones": [{ "hora": "2026-12-12T16:32:47-03:00", "cantidad": 32, "precio": 30.46 }] },
+    { "bloque": "cierre 1", "id": 25048, "moneda": "ARS", "papel": "SPY", "monto": 418000, "precio": 20629.17, "estado": "terminada", "cantidad": 20, "precio_ejecucion": 20619.34, "importe": 412386.8, "comision": 2061.93, "enviada": "2026-12-12T16:33:30-03:00", "ejecuciones": [{ "hora": "2026-12-12T16:33:30-03:00", "cantidad": 20, "precio": 20619.34 }] },
+    { "bloque": "cierre 1", "id": 25049, "moneda": "USD", "papel": "QQQC", "monto": 921, "precio": 30.52, "estado": "terminada", "cantidad": 30, "precio_ejecucion": 30.48, "importe": 914.4, "comision": 4.57, "enviada": "2026-12-12T16:33:32-03:00", "ejecuciones": [{ "hora": "2026-12-12T16:33:36-03:00", "cantidad": 30, "precio": 30.48 }] },
+    { "bloque": "cierre 2", "id": 25051, "moneda": "ARS", "papel": "YPFD", "monto": 420000, "precio": 5875.28, "estado": "cancelada (sin ejecutar)", "enviada": "2026-12-12T16:34:32-03:00", "cancelada": "2026-12-12T16:34:56-03:00", "ejecuciones": [] },
+    { "bloque": "cierre 2", "id": 25052, "moneda": "USD", "papel": "MSFTD", "monto": 921, "precio": 15.55, "estado": "terminada", "cantidad": 59, "precio_ejecucion": 15.55, "importe": 917.45, "comision": 4.59, "enviada": "2026-12-12T16:34:34-03:00", "ejecuciones": [{ "hora": "2026-12-12T16:34:36-03:00", "cantidad": 59, "precio": 15.55 }] }
   ]
 }

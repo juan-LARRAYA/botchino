@@ -79,7 +79,11 @@
   .vista button.on { color:#000; background:#ededed; border-color:#ededed; }
   #var .chips.per { margin:0 0 10px; align-items:center; }
   #var .periodo { margin:0 0 6px; font-size:14px; color:var(--txt); }
-  section.der { border-left:1px solid var(--line); display:grid; grid-template-rows:auto auto 1fr; min-height:0; }
+  section.der { border-left:1px solid var(--line); display:grid; grid-template-rows:auto auto auto 1fr; min-height:0; }
+  #misOrdBox { max-height:190px; overflow:auto; }
+  #misOrd td { font-family:"Geist Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums; padding:2px 8px; }
+  #misOrd td:first-child { text-align:left; }
+  #misOrd tr.cancel td { color:var(--dim); }
   .cuenta-box { padding:8px 12px 10px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:1fr auto; row-gap:3px; }
   .cuenta-box .k { color:var(--dim); }
   .cuenta-box .v { text-align:right; font-weight:700; }
@@ -134,6 +138,10 @@
       <h3>Nuestra cuenta <span id="cuentaHora" style="float:right;letter-spacing:0"></span></h3>
       <div class="cuenta-box" id="cuentaBox"><span class="k">Cargando…</span></div>
     </div>
+    <div id="misOrdWrap" style="display:none">
+      <h3 id="misOrdTit">Nuestras compras</h3>
+      <div id="misOrdBox"><table id="misOrd"></table></div>
+    </div>
     <div>
       <h3>Caja de puntas</h3>
       <table id="book"></table>
@@ -147,7 +155,7 @@
 <script>
 const TF = [["5s",5],["15s",15],["1m",60],["5m",300],["15m",900]];
 const OFFSET = -3 * 3600; // mostrar hora argentina
-const st = { vista: "chart", periodo: "dia", cambios: null, soloOperados: true, soloPesos: true, univ: new Map(), sel: null, tf: 15, ticks: [], trades: [], q: "", tipo: "Todos", orden: "monto" };
+const st = { vista: "chart", periodo: "dia", cambios: null, soloOperados: true, soloPesos: true, univ: new Map(), sel: null, tf: 15, ticks: [], trades: [], q: "", tipo: "Todos", orden: "monto", op: null, barTimes: [] };
 const fmt = (n, d) => n == null || !isFinite(n) ? "—" : Number(n).toLocaleString("es-AR", { minimumFractionDigits: d ?? 2, maximumFractionDigits: d ?? 2 });
 const $ = (id) => document.getElementById(id);
 const monto = (u) => (u.ult?.vol ?? 0) * (u.ult?.last ?? 0);
@@ -203,6 +211,52 @@ function barras(arr, tf) {
 function dibujarChart() {
   const { out, vol, bid, ask } = barras(st.ticks, st.tf);
   velas.setData(out); linea.setData(out.map((c) => ({ time: c.time, value: c.close }))); volumen.setData(vol); lBid.setData(bid); lAsk.setData(ask);
+  st.barTimes = out.map((c) => c.time);
+  marcarOrdenes();
+}
+
+// ---- nuestras órdenes (de ../operador/estado.json, con la hora de cada ejecución según IOL) ----
+const horaAR = (iso) => new Date(iso).toLocaleTimeString("es-AR", { hour12: false, timeZone: "America/Argentina/Buenos_Aires" });
+const ordenesDe = (s) => (st.op?.ordenes ?? []).filter((o) => o.papel === s);
+// hora (o horas, si entró en partes) en que se ejecutó una orden; si no entró nada, cuándo se canceló
+function horaEjec(o) {
+  const ej = o.ejecuciones ?? [];
+  if (ej.length) return ej.map((e) => horaAR(e.hora) + (ej.length > 1 ? ` <span class="dim">(${fmt(e.cantidad, 0)})</span>` : "")).join("<br>");
+  if (o.cancelada) return `<span class="dim">no entró · cancelada ${horaAR(o.cancelada)}</span>`;
+  return `<span class="dim">${o.enviada ? "enviada " + horaAR(o.enviada) : "—"}</span>`;
+}
+async function traerOperador() {
+  st.op = await fetch("/api/operador").then((x) => x.json()).catch(() => st.op);
+  marcarOrdenes(); dibujarMisOrdenes();
+}
+// Una flecha bajo la vela de cada ejecución. La vela es la del período donde cayó la hora (o la más cercana si
+// el visor no grabó ticks en ese período); el texto lleva la hora exacta.
+function marcarOrdenes() {
+  const tiempos = st.barTimes;
+  const marcas = [];
+  if (tiempos.length) for (const o of ordenesDe(st.sel)) for (const e of o.ejecuciones ?? []) {
+    const t = Math.floor(Date.parse(e.hora) / 1000 / st.tf) * st.tf + OFFSET;
+    let mejor = tiempos[0];
+    for (const x of tiempos) if (Math.abs(x - t) < Math.abs(mejor - t)) mejor = x;
+    if (Math.abs(mejor - t) > Math.max(300, st.tf)) continue; // el visor no grabó ese rato: la hora queda solo en la lista
+    marcas.push({ time: mejor, position: "belowBar", color: "#25d366", shape: "arrowUp", text: `${horaAR(e.hora)} compra ${fmt(e.cantidad, 0)} a ${fmt(e.precio)}` });
+  }
+  marcas.sort((a, b) => a.time - b.time);
+  velas.setMarkers(marcas); linea.setMarkers(marcas);
+}
+function dibujarMisOrdenes() {
+  const ords = ordenesDe(st.sel);
+  $("misOrdWrap").style.display = ords.length ? "" : "none";
+  if (!ords.length) return;
+  const filas = [];
+  for (const o of ords) {
+    const sig = o.moneda === "USD" ? "US$ " : "$ ";
+    for (const e of o.ejecuciones ?? []) filas.push({ t: Date.parse(e.hora), html: `<tr title="orden #${o.id} · bloque ${o.bloque}"><td>${horaAR(e.hora)}</td><td class="up">compra ${fmt(e.cantidad, 0)}</td><td>${sig}${fmt(e.precio)}</td></tr>` });
+    if (o.cancelada) filas.push({ t: Date.parse(o.cancelada), html: `<tr class="cancel" title="orden #${o.id} · bloque ${o.bloque}"><td>${horaAR(o.cancelada)}</td><td>cancelada</td><td>#${o.id}</td></tr>` });
+  }
+  filas.sort((a, b) => b.t - a.t);
+  $("misOrdTit").textContent = `Nuestras compras en ${st.sel}`;
+  $("misOrd").innerHTML = filas.map((f) => f.html).join("");
 }
 function actualizarChart(t) {
   const b = balde(t, st.tf);
@@ -352,7 +406,7 @@ async function elegir(s) {
   if (st.sel !== s) return;
   st.ticks = []; st.trades = [];
   for (const t of arr) procesar(t);
-  dibujarHeader(); dibujarLibro(); dibujarTape(); dibujarChart(); chart.timeScale().scrollToRealTime();
+  dibujarHeader(); dibujarLibro(); dibujarTape(); dibujarChart(); dibujarMisOrdenes(); chart.timeScale().scrollToRealTime();
 }
 
 // ---- nuestra cuenta: plata disponible, dólares y tenencias ----
@@ -464,7 +518,7 @@ async function dibujarActivos() {
       ${kpi("Resultado vs. inicio", (res >= 0 ? "+" : "") + m(res) + ` (${res >= 0 ? "+" : ""}${fmt(resPct)}%)`, res > 0 ? "up" : res < 0 ? "down" : "")}
       ${kpi("Objetivo", obj ? m(obj) + ` · ${fmt((total / obj) * 100, 1)}%` : "—")}</div>
       <h3>Tenencias</h3>${mias.length ? `<table class="act"><tr><th>Papel</th><th>Cantidad</th><th>Precio de compra</th><th>Precio actual</th><th>Valor</th><th>Ganancia</th><th>Peso</th></tr>${mias.sort((a, b) => b.valor - a.valor).map((x) => `<tr class="click" data-s="${x.s}" title="${x.nombre ?? ""}"><td><b>${x.s}</b> <span class="dim">${x.tipo ?? ""}${x.pendiente ? " · a liquidar" : ""}</span></td><td>${fmt(x.q, 0)}</td><td>${fmt(x.pc)}</td><td>${fmt(x.precio)}</td><td>${m(x.valor)}</td><td class="${x.gan > 0 ? "up" : x.gan < 0 ? "down" : "dim"}">${x.gan >= 0 ? "+" : ""}${m(x.gan)} (${x.ganPct >= 0 ? "+" : ""}${fmt(x.ganPct)}%)</td><td>${fmt(total ? (x.valor / total) * 100 : 0, 1)}%</td></tr>`).join("")}</table>` : `<p class="vacio">Todavía no hay nada comprado en ${cod === "ARS" ? "pesos" : "dólares"}.</p>`}
-      <h3>Órdenes del operador</h3>${ord.length ? `<table class="act"><tr><th>Bloque</th><th>Papel</th><th>Estado</th><th>Cantidad</th><th>Precio</th><th>Importe</th><th>Comisión</th></tr>${ord.slice().reverse().map((o) => `<tr class="click" data-s="${o.papel}"><td>${o.bloque} · #${o.id}</td><td><b>${o.papel}</b></td><td class="${/termin/i.test(o.estado) ? "up" : /cancel|rechaz/i.test(o.estado) ? "dim" : ""}">${o.estado}</td><td>${o.cantidad != null ? fmt(o.cantidad, 0) : "—"}</td><td>${fmt(o.precio_ejecucion ?? o.precio)}</td><td>${o.importe != null ? m(o.importe) : m(o.monto)}</td><td>${o.comision != null ? m(o.comision) : "—"}</td></tr>`).join("")}</table>` : `<p class="vacio">El operador todavía no mandó órdenes en esta moneda.</p>`}
+      <h3>Órdenes del operador</h3>${ord.length ? `<table class="act"><tr><th>Bloque</th><th>Hora de ejecución</th><th>Papel</th><th>Estado</th><th>Cantidad</th><th>Precio</th><th>Importe</th><th>Comisión</th></tr>${ord.slice().reverse().map((o) => `<tr class="click" data-s="${o.papel}"><td>${o.bloque} · #${o.id}</td><td title="enviada ${o.enviada ? horaAR(o.enviada) : "—"}">${horaEjec(o)}</td><td><b>${o.papel}</b></td><td class="${/termin/i.test(o.estado) ? "up" : /cancel|rechaz/i.test(o.estado) ? "dim" : ""}">${o.estado}</td><td>${o.cantidad != null ? fmt(o.cantidad, 0) : "—"}</td><td>${fmt(o.precio_ejecucion ?? o.precio)}</td><td>${o.importe != null ? m(o.importe) : m(o.monto)}</td><td>${o.comision != null ? m(o.comision) : "—"}</td></tr>`).join("")}</table>` : `<p class="vacio">El operador todavía no mandó órdenes en esta moneda.</p>`}
     </div>`;
   };
   dibujarCaminos(op);
@@ -485,7 +539,8 @@ async function cargarUniverso() {
   const e = await (await fetch("/api/estado")).json();
   $("modo").textContent = `IOL · ${e.plazo}`;
   $("modo").className = "badge " + e.modo;
-  await cargarUniverso();
+  await Promise.all([cargarUniverso(), traerOperador()]);
+  setInterval(traerOperador, 15000);
   while (!st.univ.size) { await new Promise((r) => setTimeout(r, 1500)); await cargarUniverso(); }
   const ini = decodeURIComponent(location.hash.slice(1));
   await elegir(st.univ.has(ini) ? ini : [...st.univ.values()].sort((a, b) => monto(b) - monto(a))[0].s);
