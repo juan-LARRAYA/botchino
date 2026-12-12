@@ -12,24 +12,24 @@
 <script defer src="pitch.js"></script>
 </head>
 <body>
-<header><a href="#1">Bochino</a><i></i><span>HackaIOL</span><button id="full" aria-label="Pantalla completa" title="Pantalla completa (F)"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></header>
+<header><a href="#1">Bochino</a><i></i><img class="hack" src="hackaiol.png" alt="HackaIOL"><button id="full" aria-label="Pantalla completa" title="Pantalla completa (F)"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></header>
 <main aria-label="Presentación" aria-live="polite">
 <section data-title="Producto">
-<div><h1>Tu cartera <br>de IOL, por <br><em>WhatsApp.</em></h1></div>
+<div><h1>Tu cartera <br>de <span class="iol">IOL</span>, por <br><em>WhatsApp.</em></h1></div>
 <div class="phone"><div class="chat">
-<p class="out">¿Cómo viene mi cartera?<time>10:24 <b>✓✓</b></time></p>
-<div class="in"><strong>Así se reparte tu inversión</strong><small>En pesos · Simulador IOL</small>
+<p class="in">¡Buen día! Revisé tu cartera. Hoy sube <strong class="gain">0,83%</strong>. YPF lidera la suba.<time>10:24</time></p>
+<div class="in"><strong>¿Cómo viene tu cartera?</strong><small>Variación desde el cierre anterior</small>
 <div class="bars">
-<div>MELI<i style="--w:100%"></i><b>40%</b></div>
-<div>YPFD<i style="--w:75%"></i><b>30%</b></div>
-<div>GGAL<i style="--w:50%"></i><b>20%</b></div>
-<div>AL30<i style="--w:25%"></i><b>10%</b></div>
+<div>MELI<i style="--w:59.6%"></i><b>+1,24%</b></div>
+<div>YPFD<i style="--w:100%"></i><b>+2,08%</b></div>
+<div class="loss">GGAL<i style="--w:56.25%"></i><b>−1,17%</b></div>
+<div class="loss">AL30<i style="--w:19.7%"></i><b>−0,41%</b></div>
 </div><time>10:24</time></div>
 
 </div></div>
 </section>
 <section data-title="Problema" hidden>
-<div><h1>“¿Cómo <br>me fue <br>hoy<em>?</em>”</h1><p>Mirás precios, calculás cuánto pesa cada inversión y tratás de entender qué cambió.</p></div>
+<div><h1>“¿Cómo <br>me fue <br>hoy<em>?</em>”</h1><p>Una lista de precios no te dice si seguís tu plan.</p></div>
 <div class="book">
 <div class="quote"><strong>Cartera</strong><span>$ 530.500</span><em>+0,83%</em></div>
 <table><thead><tr><th>Activo</th><th>Precio</th><th>Variación</th></tr></thead>
@@ -38,39 +38,48 @@
 <tr><td>YPFD</td><td>$ 53.050</td><td>+2,08%</td></tr>
 <tr><td>GGAL</td><td>$ 5.305</td><td class="down">−1,17%</td></tr>
 <tr><td>AL30</td><td>$ 53.050</td><td class="down">−0,41%</td></tr></tbody></table>
-<small>Simulador IOL · Ejemplo en pesos</small></div>
+<small>Ejemplo en pesos</small></div>
 </section>
-<section data-title="Estrategia" hidden>
-<div><h1>“Avisame si <br>me paso del <br><em>30%.</em>”</h1><p>Le contás tu plan a Bochino. Claude revisa tu cartera y te avisa por WhatsApp si te alejás del objetivo.</p></div>
+<section data-title="Alerta proactiva" hidden>
+<div><h1>Bochino <br>te escribe <br><em>primero.</em></h1><p>Vos fijás las reglas. Claude revisa tu cartera y Bochino te avisa si algo cambia.</p></div>
 <div class="phone"><div class="chat">
-<p class="out">Avisame si una empresa supera el 30% de mi cartera.<time>09:10 <b>✓✓</b></time></p>
-<div class="in">Mercado Libre representa el <strong>40%</strong> de lo que tenés en pesos.
+<div class="in">Revisé tus 4 inversiones. <strong>Mercado Libre superó el límite que fijaste.</strong><time>17:00</time></div>
+<div class="in"><strong>Peso de MELI en tu cartera</strong>
 <div class="meter"><i></i></div><small>Tu límite 30% · Hoy 40%</small><time>17:00</time></div>
-<p class="in">¿Vemos cómo quedaría si vendés una parte?<time>17:00</time></p>
+<p class="in">Si MELI baja un 5% y el resto sigue igual, tu cartera baja un 2%.<time>17:00</time></p>
 </div></div>
 </section>
-<section data-title="Confirmación" hidden>
-<div><h1>Vos <br>decidís<em>.</em></h1><p>Ves el precio y la comisión antes de confirmar. Si no respondés en dos minutos, la propuesta vence.</p></div>
-<div class="phone"><div class="chat">
-<p class="out">Quiero vender 4 de Mercado Libre.<time>17:01 <b>✓✓</b></time></p>
-<div class="in"><strong>Venta de 4 MELI</strong>
-<dl><dt>Precio por unidad</dt><dd>$ 21.220</dd><dt>Comisión</dt><dd>$ 424,40</dd><dt>Recibirías</dt><dd>$ 84.455,60</dd></dl>
-¿Confirmás la venta simulada?<time>17:01</time>
-<div class="actions"><button data-choice="NO">NO</button><button data-choice="SI">SI</button></div></div>
-<div id="reply" hidden></div>
+<section data-title="Tu decisión" hidden>
+<div><h1>Vos <br>decidís<em>.</em></h1><p>Comprar, vender o esperar. Cada operación requiere tu confirmación.</p></div>
+<div class="phone"><div class="chat" id="decision">
+<div id="options">
+<p class="in">¿Querés ver cómo cambiaría el peso de Mercado Libre en tu cartera?<time>17:01</time></p>
+<div class="alternatives">
+<button data-op="buy">Comprar 4 GGAL <span>↗</span></button>
+<button data-op="sell">Vender 4 MELI <span>↗</span></button>
+<button data-op="hold">Dejar todo igual <span>✓</span></button>
+</div></div>
+<div id="proposal" hidden class="in">
+<strong id="operation"></strong>
+<dl><dt>Precio por unidad</dt><dd id="price"></dd><dt>Comisión</dt><dd id="fee"></dd><dt id="verb"></dt><dd id="amount"></dd></dl>
+<p id="impact"></p>
+<small>La propuesta vence en 2 minutos</small>
+<div class="actions"><button data-choice="NO">Volver</button><button data-choice="SI">Confirmar</button></div>
+</div>
+<div id="reply" hidden><p></p><button id="reset">Ver otras opciones ↺</button></div>
 </div></div>
 </section>
 <section data-title="Resultado" hidden>
-<div><h1>Primer <br>puesto<em>.</em></h1><p>Ganamos la Side Mission de Bot de Trading en HackaIOL.</p></div>
-<div class="award"><img alt="Bochino festejando" src="festejo.webp"><div><b>01</b><span>HackaIOL<br>Bot de Trading</span></div></div>
+<div><h1>Primer <br>puesto<em>.</em></h1><p>Ganamos la Side Mission de Bot de Trading.</p></div>
+<div class="award"><img alt="Bochino festejando" src="festejo.webp"><div><b>01</b><span>Hacka<span class="iol">IOL</span><br>Bot de Trading</span></div></div>
 </section>
 <section data-title="Modelo de negocio" hidden>
-<div><h1>Empezar <br>es <em>gratis.</em></h1><p>Para quienes ya invierten en IOL y quieren seguir su plan sin mirar precios todo el día.</p></div>
+<div><h1>Empezar <br>es <em>gratis.</em></h1><p>Seguí tu plan sin mirar precios todo el día.</p></div>
 <div class="plans"><div><small>Piloto · Con tu Claude</small><h2>US$ 0</h2><p>Consultas y alertas programadas.</p></div>
 <div><small>Pro · Próximamente</small><h2><em>US$ 5</em> <small>por mes</small></h2><p>Chat y análisis a demanda por WhatsApp.</p></div></div>
 </section>
 <section data-title="Demo" hidden>
-<div><h1>Probá <br>Bochino<em>.</em></h1><p>Escaneá el QR para explorar el simulador del equipo.</p><a class="url" href="https://bochino.vercel.app/" target="_blank" rel="noopener">bochino.vercel.app ↗</a></div>
+<div><h1>Probá <br>Bochino<em>.</em></h1><p>Escaneá el QR y probá la demo del equipo.</p><a class="url" href="https://bochino.vercel.app/" target="_blank" rel="noopener">bochino.vercel.app ↗</a></div>
 <a class="qr" href="https://bochino.vercel.app/" target="_blank" rel="noopener"><img alt="Abrir la web de Bochino" src="qr.png"></a>
 </section>
 </main>
@@ -78,5 +87,5 @@
 <button id="prev" title="Anterior (←)" aria-label="Anterior"><svg viewBox="0 0 32 32"><path d="M28 16H4M15 5 4 16l11 11"/></svg></button>
 <button id="next" title="Siguiente (→)" aria-label="Siguiente"><svg viewBox="0 0 32 32"><path d="M4 16h24M17 5l11 11-11 11"/></svg></button>
 </div></footer>
-<template id="phone-head"><div class="status"><span>10:24</span><i></i><svg viewBox="0 0 62 15"><path d="M2 13v-3m4 3V8m4 5V5m4 8V2M20 5Q27-1 34 5M23 8Q27 4 31 8M26 11h2M59 6v3"/><rect x="40" y="3" width="16" height="9" rx="2" fill="white"/></svg></div><div class="person"><span>‹</span><img src="bochino.png" alt=""><div><strong>Bochino</strong><small>Simulador IOL</small></div><b>⋮</b></div></template>
+<template id="phone-head"><div class="status"><span>10:24</span><i></i><svg viewBox="0 0 62 15"><path d="M2 13v-3m4 3V8m4 5V5m4 8V2M20 5Q27-1 34 5M23 8Q27 4 31 8M26 11h2M59 6v3"/><rect x="40" y="3" width="16" height="9" rx="2" fill="white"/></svg></div><div class="person"><span>‹</span><img src="bochino.png" alt=""><div><strong>Bochino</strong><small>en línea</small></div><b>⋮</b></div></template>
 </body></html>

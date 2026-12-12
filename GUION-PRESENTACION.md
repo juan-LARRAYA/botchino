@@ -4,7 +4,7 @@ Abrí [la presentación](https://botchino-press.vercel.app). Usá **F** para pan
 
 ## 1 · Producto — 10 segundos
 
-Somos Bochino. Llevamos tu cartera de IOL a WhatsApp. Preguntás cómo viene tu inversión y en el mismo chat ves dónde está tu plata.
+Somos Bochino. Llevamos tu cartera de IOL a WhatsApp. Son las diez y media. Antes de abrir el broker, Bochino ya te escribió. Tu cartera sube un 0,83% y podés ver cómo se movió cada activo.
 
 ## 2 · Problema — 12 segundos
 
@@ -12,25 +12,25 @@ Imaginá que abrís la cuenta y ves que subió casi un punto. Buenísimo. Pero �
 
 ## 3 · Estrategia — 18 segundos
 
-Con Bochino podés decir “avisame si una empresa supera el 30%”. Cuando configurás la revisión, Claude compara la cartera con tu regla. Acá Mercado Libre ya representa el 40% de lo invertido en pesos. El aviso te llega donde ya estás hablando.
+Le pediste a Bochino que te avise si una empresa supera el 30% de tu cartera. Claude revisa tu plan y detecta que Mercado Libre pesa el 40%. Bochino te explica qué significa eso. Si esa empresa baja un 5% y las demás no se mueven, tu cartera baja un 2%.
 
 ## 4 · Decisión — 16 segundos
 
-Pedís vender cuatro unidades. Antes de decidir, ves el precio, la comisión y cuánto te quedaría. Si pasan dos minutos sin que confirmes, vence la propuesta.
+Acá elegís vos. Podés sumar otra empresa, vender parte de Mercado Libre o dejar todo igual. Antes de confirmar, ves el costo y cómo cambiaría tu cartera. Sin tu confirmación, no se envía ninguna orden.
 
-*Elegí SI o NO en el teléfono. El ejemplo es interactivo y no envía órdenes.*
+*Mostrá las tres alternativas. Tocá Vender 4 MELI para mostrar que su peso bajaría al 28,6%. El ejemplo es interactivo y no envía órdenes.*
 
 ## 5 · Prueba — 10 segundos
 
-En HackaIOL conectamos el simulador con WhatsApp y ganamos el primer puesto en la Side Mission de Bot de Trading. Hoy el piloto corre sobre la cuenta del equipo.
+En HackaIOL conectamos IOL con WhatsApp y ganamos el primer puesto en la Side Mission de Bot de Trading. Hoy el piloto corre sobre la cuenta del equipo.
 
 ## 6 · Negocio — 12 segundos
 
-Empezamos con gente que ya invierte en IOL y quiere seguir su plan sin estar pendiente del mercado. El piloto es gratuito con tu Claude. Queremos validar un plan de cinco dólares al mes para consultas a demanda.
+Empezamos con gente que ya invierte en IOL y quiere seguir su plan sin estar pendiente del mercado. El piloto es gratis con tu Claude. Queremos validar un plan de cinco dólares al mes para consultas a demanda.
 
 ## 7 · Cierre — 12 segundos
 
-Nuestro próximo paso es que cada persona pueda conectar su propia cuenta. Mientras tanto, escaneen el QR y prueben la web de Bochino con el simulador. ¿Qué regla le dejarían a su asistente?
+Nuestro próximo paso es que cada persona pueda conectar su propia cuenta. Mientras tanto, escaneen el QR y prueben la demo de Bochino. ¿Qué regla le dejarían a su asistente?
 
 ## Si preguntan cómo funciona
 
