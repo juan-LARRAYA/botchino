@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bochino · HackaIOL</title>
+<meta name="theme-color" content="#000">
+<meta name="description" content="Tu cartera de IOL, por WhatsApp. Presentación de Bochino en HackaIOL.">
+<link rel="icon" href="bochino.png">
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pitch.css">
+<script defer src="pitch.js"></script>
+</head>
+<body>
+<header><a href="#1">Bochino</a><i></i><span>HackaIOL</span><button id="full" aria-label="Pantalla completa" title="Pantalla completa (F)"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></header>
+<main aria-label="Presentación" aria-live="polite">
+<section data-title="Producto">
+<div><h1>Tu cartera <br>de IOL, por <br><em>WhatsApp.</em></h1></div>
+<div class="phone"><div class="chat">
+<p class="out">¿Cómo viene mi cartera?<time>10:24 <b>✓✓</b></time></p>
+<div class="in"><strong>Así se reparte tu inversión</strong><small>En pesos · Simulador IOL</small>
+<div class="bars">
+<div>MELI<i style="--w:100%"></i><b>40%</b></div>
+<div>YPFD<i style="--w:75%"></i><b>30%</b></div>
+<div>GGAL<i style="--w:50%"></i><b>20%</b></div>
+<div>AL30<i style="--w:25%"></i><b>10%</b></div>
+</div><time>10:24</time></div>
+
+</div></div>
+</section>
+<section data-title="Problema" hidden>
+<div><h1>“¿Cómo <br>me fue <br>hoy<em>?</em>”</h1><p>Mirás precios, calculás cuánto pesa cada inversión y tratás de entender qué cambió.</p></div>
+<div class="book">
+<div class="quote"><strong>Cartera</strong><span>$ 530.500</span><em>+0,83%</em></div>
+<table><thead><tr><th>Activo</th><th>Precio</th><th>Variación</th></tr></thead>
+<tbody>
+<tr><td>MELI</td><td>$ 21.220</td><td>+1,24%</td></tr>
+<tr><td>YPFD</td><td>$ 53.050</td><td>+2,08%</td></tr>
+<tr><td>GGAL</td><td>$ 5.305</td><td class="down">−1,17%</td></tr>
+<tr><td>AL30</td><td>$ 53.050</td><td class="down">−0,41%</td></tr></tbody></table>
+<small>Simulador IOL · Ejemplo en pesos</small></div>
+</section>
+<section data-title="Estrategia" hidden>
+<div><h1>“Avisame si <br>me paso del <br><em>30%.</em>”</h1><p>Le contás tu plan a Bochino. Claude revisa tu cartera y te avisa por WhatsApp si te alejás del objetivo.</p></div>
+<div class="phone"><div class="chat">
+<p class="out">Avisame si una empresa supera el 30% de mi cartera.<time>09:10 <b>✓✓</b></time></p>
+<div class="in">Mercado Libre representa el <strong>40%</strong> de lo que tenés en pesos.
+<div class="meter"><i></i></div><small>Tu límite 30% · Hoy 40%</small><time>17:00</time></div>
+<p class="in">¿Vemos cómo quedaría si vendés una parte?<time>17:00</time></p>
+</div></div>
+</section>
+<section data-title="Confirmación" hidden>
+<div><h1>Vos <br>decidís<em>.</em></h1><p>Ves el precio y la comisión antes de confirmar. Si no respondés en dos minutos, la propuesta vence.</p></div>
+<div class="phone"><div class="chat">
+<p class="out">Quiero vender 4 de Mercado Libre.<time>17:01 <b>✓✓</b></time></p>
+<div class="in"><strong>Venta de 4 MELI</strong>
+<dl><dt>Precio por unidad</dt><dd>$ 21.220</dd><dt>Comisión</dt><dd>$ 424,40</dd><dt>Recibirías</dt><dd>$ 84.455,60</dd></dl>
+¿Confirmás la venta simulada?<time>17:01</time>
+<div class="actions"><button data-choice="NO">NO</button><button data-choice="SI">SI</button></div></div>
+<div id="reply" hidden></div>
+</div></div>
+</section>
+<section data-title="Resultado" hidden>
+<div><h1>Primer <br>puesto<em>.</em></h1><p>Ganamos la Side Mission de Bot de Trading en HackaIOL.</p></div>
+<div class="award"><img alt="Bochino festejando" src="festejo.webp"><div><b>01</b><span>HackaIOL<br>Bot de Trading</span></div></div>
+</section>
+<section data-title="Modelo de negocio" hidden>
+<div><h1>Empezar <br>es <em>gratis.</em></h1><p>Para quienes ya invierten en IOL y quieren seguir su plan sin mirar precios todo el día.</p></div>
+<div class="plans"><div><small>Piloto · Con tu Claude</small><h2>US$ 0</h2><p>Consultas y alertas programadas.</p></div>
+<div><small>Pro · Próximamente</small><h2><em>US$ 5</em> <small>por mes</small></h2><p>Chat y análisis a demanda por WhatsApp.</p></div></div>
+</section>
+<section data-title="Demo" hidden>
+<div><h1>Probá <br>Bochino<em>.</em></h1><p>Escaneá el QR para explorar el simulador del equipo.</p><a class="url" href="https://bochino.vercel.app/" target="_blank" rel="noopener">bochino.vercel.app ↗</a></div>
+<a class="qr" href="https://bochino.vercel.app/" target="_blank" rel="noopener"><img alt="Abrir la web de Bochino" src="qr.png"></a>
+</section>
+</main>
+<footer><span id="count">01 / 07</span><nav aria-label="Diapositivas"></nav><div>
+<button id="prev" title="Anterior (←)" aria-label="Anterior"><svg viewBox="0 0 32 32"><path d="M28 16H4M15 5 4 16l11 11"/></svg></button>
+<button id="next" title="Siguiente (→)" aria-label="Siguiente"><svg viewBox="0 0 32 32"><path d="M4 16h24M17 5l11 11-11 11"/></svg></button>
+</div></footer>
+<template id="phone-head"><div class="status"><span>10:24</span><i></i><svg viewBox="0 0 62 15"><path d="M2 13v-3m4 3V8m4 5V5m4 8V2M20 5Q27-1 34 5M23 8Q27 4 31 8M26 11h2M59 6v3"/><rect x="40" y="3" width="16" height="9" rx="2" fill="white"/></svg></div><div class="person"><span>‹</span><img src="bochino.png" alt=""><div><strong>Bochino</strong><small>Simulador IOL</small></div><b>⋮</b></div></template>
+</body></html>
