@@ -122,7 +122,7 @@ export function carteraResumida(c) {
   const filas = (c.posiciones?.positions ?? []).map((p) => {
     const q = Number(p.quantity), pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
     const valor = q * Number(p.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1);
-    return { s: p.instrument?.symbol, moneda: String(p.instrument?.currency).toUpperCase(), valor, ganancia: costo ? (valor / costo - 1) * 100 : 0 };
+    return { s: p.instrument?.symbol, cantidad:q, moneda: String(p.instrument?.currency).toUpperCase(), valor, ganancia: costo ? (valor / costo - 1) * 100 : 0 };
   });
   const tot = {};
   for (const f of filas) tot[f.moneda] = (tot[f.moneda] ?? 0) + f.valor;

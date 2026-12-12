@@ -60,3 +60,36 @@ export async function carteraGrafica(moneda="ARS") {
   return imagen("Tu cartera en "+moneda,"Distribución de lo invertido · sin efectivo",barras,390+items.length*82,
     "Lo que más pesa en "+moneda+" es *"+items[0].s+"* ("+fmt(items[0].peso)+" %). ¿Querés que veamos cómo te fue con esa inversión?");
 }
+
+export function imagenTenencias(filas) {
+  const dinero = (valor,m) => (m==="ARS"?"$ ":"US$ ")+valor.toLocaleString("es-AR",{minimumFractionDigits:m==="ARS"?0:2,maximumFractionDigits:m==="ARS"?0:2});
+  let y=295, cuerpo="";
+  const totales=[];
+  for (const moneda of [...new Set(filas.map(f=>f.moneda))].sort()) {
+    const grupo=filas.filter(f=>f.moneda===moneda);
+    const total=dinero(grupo.reduce((sum,f)=>sum+f.valor,0),moneda);
+    totales.push(total);
+    const pesos=moneda==="ARS", color=pesos?verde:"#93c5ff";
+    cuerpo+='<rect x="38" y="'+(y-18)+'" width="1004" height="94" rx="22" fill="'+(pesos?"#103029":"#13263e")+'"/>'+
+      texto(66,y+43,pesos?"Pesos":"Dólares",38,color,true)+texto(1014,y+43,total,44,color,true,"end");
+    y+=128;
+    cuerpo+=texto(66,y,"Activo",29,gris)+texto(494,y,"Cantidad",29,gris,false,"end")+
+      texto(782,y,"Valor",29,gris,false,"end")+texto(1014,y,"Resultado",28,gris,false,"end");
+    y+=66;
+    for(const f of grupo) {
+      const g=Math.round(f.ganancia*100)/100;
+      const valor=dinero(f.valor,moneda);
+      const cambio=(g>0?"+":"")+g.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
+      cuerpo+=texto(66,y,f.s,f.s.length>9?32:38,"white",true)+
+        texto(494,y,fmt(f.cantidad),33,gris,false,"end")+
+        texto(782,y,valor,valor.length>12?28:34,"white",true,"end")+
+        '<rect x="815" y="'+(y-43)+'" width="207" height="58" rx="16" fill="'+(g<0?"#3f1c27":g>0?"#103429":"#273036")+'"/>'+
+        texto(919,y,cambio,cambio.length>8?28:34,g<0?"#ff8797":g>0?verde:gris,true,"middle")+
+        '<path d="M66 '+(y+32)+'h948" stroke="#263236" stroke-width="2"/>';
+      y+=85;
+    }
+    y+=16;
+  }
+  const caption="Tenés *"+totales.join("* y *")+"* en inversiones. ¿Querés que veamos cómo están repartidas?";
+  return imagen("Tu cartera","Resultado desde la compra · sin efectivo",cuerpo,y+46,caption);
+}
