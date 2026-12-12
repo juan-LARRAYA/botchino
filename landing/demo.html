@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botchino · Demo con Sol</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050606;color:white;font:16px/1.45 system-ui}main{max-width:740px;margin:auto;height:100dvh;display:flex;flex-direction:column}header,nav,form,.opciones{display:flex;align-items:center;gap:10px;padding:14px;flex-wrap:wrap}header{border-bottom:1px solid #303534}a{color:inherit;text-decoration:none}header a:first-child{font-weight:700;font-size:23px;letter-spacing:-1px;margin-right:auto}header a:last-child{color:#6fe9a0}nav{background:#101615}nav img{width:48px;height:48px;border-radius:50%;background:#234137}small{display:block;color:#b2c7c2}#chat{background:#0b1110;flex:1;overflow:auto;padding:16px}p{width:fit-content;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;background:#212b2a;padding:12px 15px;margin:0 0 12px;border-radius:4px 16px 16px}p.yo{margin-left:auto;background:#005c4b;border-radius:16px 4px 16px 16px}p img{display:block;width:min(100%,380px);margin-bottom:10px;border-radius:9px}button,input{font:inherit;border-radius:24px;border:1px solid #384943;background:#161c1b;color:white;padding:10px 14px}button{cursor:pointer}button:disabled{opacity:.6}.opciones{gap:6px;padding-bottom:0}.opciones button{font-size:14px;color:#76eda9;padding:9px 12px}input{flex:1;min-width:0}form{padding-bottom:max(14px,env(safe-area-inset-bottom))}form button{background:#37dd81;color:black;font-weight:600}
+</style>
+<main><header><a href="/">botchino</a><a href="/dashboard">Históricos ↗</a><a href="/qr">QR</a></header>
+<nav><img alt="" src="/bot/saludo.png"><div><strong>Sol</strong><small>Simulador IOL compartido · Solo lectura</small></div></nav>
+<a href="https://wa.me/15551815844?text=Hola%20Sol" target="_blank" rel="noopener" style="text-align:center;padding:12px;color:#66ed9f">Hablar con Sol por WhatsApp ↗</a>
+<div id="chat" role="log"><p>¡Hola! Soy Sol 👋 ¿Querés ver la cartera del simulador o consultar una acción?</p></div>
+<div class="opciones"><button>Mi cartera</button><button>Saldo</button><button>Gráfico GGAL</button><button>Analizá mi cartera</button></div>
+<form><input aria-label="Mensaje" placeholder="Preguntale a Sol…" required maxlength="400" autocomplete="off"><button>Enviar</button></form></main>
+<script type="module">
+const chat=document.querySelector("#chat"),form=document.querySelector("form"),input=form.querySelector("input");
+const botones=document.querySelectorAll("button");
+function burbuja(t,yo=false){
+ const p=document.createElement("p");p.textContent=t;if(yo)p.className="yo";chat.append(p);chat.scrollTop=chat.scrollHeight;return p;
+}
+function cerrar(){
+ chat.replaceChildren();burbuja("La demo terminó. Podés seguir explorando el mercado desde la página principal.");form.hidden=true;botones.forEach(b=>b.disabled=true);
+}
+async function preguntar(texto){
+ if(!texto||form.querySelector("button").disabled)return;
+ input.value="";botones.forEach(b=>b.disabled=true);burbuja(texto,true);
+ const p=burbuja("Sol está escribiendo…");
+ try{
+ const r=await fetch("/api/demo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({texto})});
+ if(r.status===410){cerrar();return}
+ const d=await r.json();p.textContent=(d.texto||d.error).replaceAll("*","");
+ if(d.imagen){
+   const img=new Image();img.alt="Gráfico de "+texto;img.onload=()=>p.scrollIntoView({block:"start"});img.src="data:image/png;base64,"+d.imagen;p.prepend(img);
+ }else chat.scrollTop=chat.scrollHeight;
+ }catch{p.textContent="No pude conectar. Probá de nuevo."}
+ if(!form.hidden)botones.forEach(b=>b.disabled=false);
+}
+form.onsubmit=e=>{e.preventDefault();preguntar(input.value.trim())};
+document.querySelectorAll(".opciones button").forEach(b=>b.onclick=()=>preguntar(b.textContent));
+const estado=await (await fetch("/api/demo")).json();
+if(!estado.activa)cerrar();
+</script></html>

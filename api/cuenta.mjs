@@ -9,7 +9,8 @@ import { generarCodigo, firmar, hash, sesion, cookie } from "../bot/codigo.mjs";
 //   POST /api/cuenta?accion=salir
 import { PERFIL, frecuenciaTexto } from "../comun/estrategia.js";
 import { sql, preparar, PERMISOS, permisos, PREGUNTAS, estrategiaEnTexto } from "../bot/db.mjs";
-import { enviar } from "../bot/whatsapp.mjs";
+import { demoActiva } from "../comun/demo.js";
+import { enviar, permitido } from "../bot/whatsapp.mjs";
 
 const normal = (t) => {
   let d = String(t ?? "").replace(/\D/g, "");
@@ -52,6 +53,7 @@ export async function POST(request) {
   if (accion === "codigo") {
     const tel = normal(b.telefono);
     if (!tel) return json({ error: "Revisá el número: con la característica y sin el 15." }, 400);
+    if(demoActiva() && !await permitido(tel)) return json({demo:true});
     // La primera conversación la inicia el usuario desde WhatsApp.
     const [reciente] = await sql`select 1 from eventos where telefono = ${tel.replace(/^549/, "54")}
       and tipo = 'entra' and creado > now() - interval '23 hours' limit 1`;
@@ -65,6 +67,7 @@ export async function POST(request) {
 
   if (accion === "verificar") {
     const tel = normal(b.telefono);
+    if(demoActiva() && tel && !await permitido(tel)) return json({error:"Entrá como invitado para probar la demo."},403);
     const c = tel && (await sql`select hash, vence, intentos from codigos where telefono = ${tel}`)[0];
     if (!c || new Date(c.vence) < new Date()) return json({ error: "El código venció. Pedí uno nuevo." }, 400);
     if (c.intentos >= 5) return json({ error: "Demasiados intentos. Pedí un código nuevo." }, 429);

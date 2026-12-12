@@ -192,7 +192,8 @@ header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87;
         <a class="btn wa" href="/empezar">Empezar
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
-        <a class="nota" href="/mercado">Probar sin registro ↗</a>
+        <a class="nota" id="probar" href="/mercado">Probar sin registro ↗</a>
+        <script type="module">import {demoActiva} from "/comun/demo.js";if(demoActiva()){const a=document.getElementById("probar");a.href="/demo";a.textContent="Entrar a la demo ↗"}</script>
       </div>
     </div>
 

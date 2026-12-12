@@ -40,6 +40,9 @@ header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87;
     <p class="n">1 de 5</p>
     <h1>Entrá con tu WhatsApp</h1>
     <p class="baj" id="indica">Te mandamos un código de 6 dígitos.</p>
+    <a id="invitado" hidden class="btn wa" href="/demo" style="margin-bottom:24px">Probar sin código ↗</a>
+    <script type="module">import {demoActiva} from "/comun/demo.js";document.getElementById("invitado").hidden=!demoActiva()</script>
+    <a class="link" href="https://wa.me/15551815844?text=Hola%20Sol" target="_blank" rel="noopener">¿No llegó el código? Hablar con Sol por WhatsApp ↗</a>
     <form id="fTel">
       <label for="tel">Tu número de WhatsApp</label>
       <div class="fila"><span class="pre">+54</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9 11 2345 6789" required /></div>
@@ -192,6 +195,7 @@ $("fTel").onsubmit = async e => {
   $("mTel").textContent = "";
   try {
     const res = await api("codigo", { telefono:numero() });
+    if(res.demo)return location.replace("/demo");
     $("fTel").hidden = true;
     $("fCod").hidden = false;
     $("indica").textContent = res.iniciarChat

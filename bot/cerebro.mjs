@@ -198,6 +198,30 @@ export async function consultarSol(tel, texto) {
   return resultado.caption ?? resultado;
 }
 
+// El invitado no tiene identidad de cuenta. Nunca pasa por el flujo de órdenes o confirmaciones.
+export async function consultarDemo(texto) {
+  const t=normalizar(texto);
+  if (/^(hola|buenas|ayuda|codigo|menu)\b/.test(t)) return "¡Hola! Soy Sol 👋 Estás en la demo de Botchino. Puedo mostrarte la cartera del simulador o graficar una acción. ¿Qué querés ver?\n\nhttps://bochino.vercel.app/demo";
+  if (/^(si|no)$|\b(compr\w*|vend\w*|invertir|confirm\w*|orden\w*)\b/.test(t))
+    return "En la demo podés mirar precios y analizar la cartera sin operar. ¿Querés que te muestre un gráfico de Galicia?";
+  let comando = /^(mi cartera|cartera|mis inversiones|tenencias|detalle)$/.test(t) ? "cartera"
+    : /^(saldo|mi saldo)$/.test(t) ? "saldo"
+    : /^grafico (cartera|[a-z0-9]{1,10})$/i.test(t) ? t
+    : /^analiz[a-z]* (mi |la )?cartera$/.test(t) ? "analizar cartera" : null;
+  if(!comando){
+    const lectura=await interpretar(texto);
+    if(lectura?.respuesta)return lectura.respuesta;
+    comando=lectura?.comando;
+  }
+  if(comando==="analizar cartera"){
+    if(!await permitido("ver_cartera")) return "La cartera está desactivada.";
+    return explicarCartera(texto,"Demo sin perfil personal",carteraResumida(await resumenCuenta()));
+  }
+  if(!/^(?:cartera|saldo|grafico [a-z0-9]{1,10}|gráfico cartera(?: USD)?|(?:precio|puntas|gráfico) [a-z0-9]{1,10})$/i.test(comando||""))
+    return "Podés preguntarme cuánto hay invertido o pedirme un gráfico de GGAL.";
+  return resolverComando("",comando);
+}
+
 export async function responder(tel, texto, derivarAlAgente) {
   // Solo el texto original del usuario puede autorizar una operación.
   if (/^si[.!]*$/.test(normalizar(texto))) {
