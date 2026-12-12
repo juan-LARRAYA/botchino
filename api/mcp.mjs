@@ -3,9 +3,29 @@
 import { iol, resumenCuenta, carteraResumida } from "../bot/iol.mjs";
 import { buscarSimbolo, armarPropuesta } from "../bot/cerebro.mjs";
 import { enviar, enviarImagen, canon } from "../bot/whatsapp.mjs";
-import { sql, preparar, permitido, evento } from "../bot/db.mjs";
+import { sql, preparar, permitido, evento, PREGUNTAS, estrategiaEnTexto } from "../bot/db.mjs";
 
-import { resumenPerfil } from "../comun/estrategia.js";
+import { resumenPerfil, PERFIL, frecuenciaTexto } from "../comun/estrategia.js";
+
+// Cuestionario del perfil: mismas claves y valores que la sección de perfil de la web.
+const CUESTIONARIO = [
+  ...PERFIL.map(([k, t, op]) => ({ clave: k, pregunta: t, opciones: op })),
+  { clave: "metodo", pregunta: "¿Cómo querés comprar?", opciones: PREGUNTAS.metodo },
+  { clave: "ia", pregunta: "¿Priorizamos empresas de IA?", opciones: PREGUNTAS.ia },
+  { clave: "arg", pregunta: "¿Qué mercado querés priorizar? (si = Argentina, no = Exterior)", opciones: PREGUNTAS.arg },
+  { clave: "frecuencia", pregunta: "¿Cada cuánto revisa Claude? (personal exige intervalo 1-999 y unidad min|h|d|w|mo)", opciones: Object.fromEntries(Object.entries(PREGUNTAS.frecuencia).map(([k, v]) => [k, v ?? "Personalizado"])) },
+];
+const faltantes = (p) => CUESTIONARIO.filter((q) => !Object.hasOwn(q.opciones, p[q.clave]));
+function validarPerfil(a) {
+  if (!a || typeof a !== "object" || Array.isArray(a)) return "preferencias debe ser un objeto.";
+  for (const [k, v] of Object.entries(a)) {
+    if (k === "intervalo" || k === "unidad") continue;
+    const q = CUESTIONARIO.find((x) => x.clave === k);
+    if (!q) return `Clave inválida: ${k}. Válidas: ${CUESTIONARIO.map((x) => x.clave).join(", ")}, intervalo, unidad.`;
+    if (!Object.hasOwn(q.opciones, v)) return `Valor inválido para ${k}: ${JSON.stringify(v)}. Válidos: ${Object.keys(q.opciones).join(", ")}.`;
+  }
+  return null;
+}
 import { autorizado, conversar, privadas } from "../bot/agente.mjs";
 
 const dueno = () => process.env.WA_TO;
@@ -16,6 +36,8 @@ const HERRAMIENTAS = [
   { name: "ver_cartera", permiso: "ver_cartera", description: "Saldo disponible, valor total y cada papel de la cuenta de IOL del usuario, con su peso y su resultado.", inputSchema: { type: "object", properties: {} } },
   { name: "ver_precio", permiso: "ver_mercado", description: "Precio actual, variación del día y las 5 mejores puntas de compra y venta de un papel (acción, CEDEAR o bono).", inputSchema: { type: "object", properties: { simbolo: { type: "string", description: "Símbolo, por ejemplo GGAL o MELI" } }, required: ["simbolo"] } },
   { name: "ver_estrategia", permiso: "ver_cartera", description: "La estrategia que el usuario escribió en Botchino: riesgo, plazo y qué le gustaría tener. Usala para decidir qué proponer.", inputSchema: { type: "object", properties: {} } },
+  { name: "ver_perfil", permiso: "ver_cartera", description: "Perfil de inversión del usuario (preferencias guardadas en JSON) y las preguntas que faltan responder con sus opciones válidas.", inputSchema: { type: "object", properties: {} } },
+  { name: "guardar_perfil", permiso: "ver_cartera", description: "Guarda respuestas del perfil de inversión. Recibe un objeto parcial (claves: objetivo, horizonte, liquidez, experiencia, riesgo, metodo, ia, arg, frecuencia; intervalo y unidad solo si frecuencia es personal), valida contra el cuestionario y hace merge con lo guardado.", inputSchema: { type: "object", properties: { preferencias: { type: "object", description: "Ej.: {\"objetivo\":\"crecer\",\"riesgo\":\"medio\"}" } }, required: ["preferencias"] } },
   { name: "mandar_whatsapp", permiso: "mandar_whatsapp", description: "Le manda un mensaje de texto al usuario por WhatsApp (análisis, avisos, resúmenes). Breve y en castellano rioplatense.", inputSchema: { type: "object", properties: { texto: { type: "string" } }, required: ["texto"] } },
   { name: "proponer_orden", permiso: "proponer_ordenes", description: "Le propone al usuario por WhatsApp una compra o venta con su porqué. No ejecuta nada: la orden sale solo si el usuario responde SI en WhatsApp dentro de 2 minutos.", inputSchema: { type: "object", properties: { simbolo: { type: "string" }, lado: { type: "string", enum: ["comprar", "vender"] }, cantidad: { type: "number", description: "Cantidad de papeles (o usá monto)" }, monto: { type: "number", description: "Monto en la moneda del papel (o usá cantidad)" }, porque: { type: "string", description: "Una o dos frases con el motivo, en relación con la estrategia del usuario" } }, required: ["simbolo", "lado", "porque"] } },
 ];
@@ -40,6 +62,22 @@ async function llamar(nombre, args = {}, privado = false) {
     const [fila] = await sql`select estrategia, preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by estrategia is not null desc limit 1`;
     const perfil = privado ? resumenPerfil(fila?.preferencias ?? {}) : "";
     return [perfil, fila?.estrategia].filter(Boolean).join("\n") || "El usuario todavía no escribió su estrategia.";
+  }
+  if (nombre === "ver_perfil" || nombre === "guardar_perfil") {
+    let error = null;
+    if (nombre === "guardar_perfil") error = validarPerfil(args.preferencias);
+    if (error) return error;
+    if (!(await preparar())) return "No hay base de datos disponible.";
+    const tel = canon(dueno() || "");
+    const [fila] = await sql`select telefono, preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by estrategia is not null desc limit 1`;
+    if (!fila) return "No encontré al usuario dueño en Botchino.";
+    let p = fila.preferencias ?? {};
+    if (nombre === "guardar_perfil") {
+      p = { ...p, ...args.preferencias };
+      if (p.frecuencia === "personal" && !frecuenciaTexto(p)) return "frecuencia personal requiere intervalo entero 1-999 y unidad min|h|d|w|mo.";
+      await sql`update usuarios set preferencias = ${JSON.stringify(p)}, estrategia = ${estrategiaEnTexto(p, p.notas)} where telefono = ${fila.telefono}`;
+    }
+    return JSON.stringify({ preferencias: p, resumen: resumenPerfil(p), faltan: faltantes(p) });
   }
   if (nombre === "enviar_grafico") {
     const s = String(args.simbolo || "").trim().toUpperCase();
@@ -73,7 +111,7 @@ async function atender(m, privado) {
       protocolVersion: m.params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "botchino", version: "1.0.0" },
-      instructions: "Botchino conecta tu Claude con WhatsApp y con la cuenta de IOL del usuario. Leé la estrategia, revisá la cartera y escribile solo si algo se desvía. Para operar, usá proponer_orden: nada se ejecuta sin el SI del usuario.",
+      instructions: "Botchino conecta tu Claude con WhatsApp y con la cuenta de IOL del usuario; todo opera en el simulador de IOL (no es dinero real). Al conectarte, llamá primero a ver_perfil. Si faltan respuestas, hacé el onboarding: preguntale al usuario en el chat una pregunta por vez, mostrando sus opciones, y guardá cada respuesta con guardar_perfil antes de seguir. Si ver_perfil no devuelve faltantes, no repitas el onboarding. El onboarding es en este chat: no lo mandes por WhatsApp. Leé la estrategia, revisá la cartera y escribile solo si algo se desvía. Para operar, usá proponer_orden: nada se ejecuta sin el SI del usuario.",
     });
   }
   if (m.method === "ping") return res({});
