@@ -16,7 +16,7 @@ flowchart TB
 
   BOT["BOTCHINO EN VERCEL<br/>Web, panel y dashboard<br/>Bot de WhatsApp y gráficos<br/>Conector MCP y control de órdenes"]
 
-  BOT <-->|Consultas en lenguaje natural| IA["GPT-4.1 mini<br/>Vercel AI Gateway"]
+  BOT <-->|Consultas en lenguaje natural| IA["Sol · OpenAI<br/>Respaldo en AI Gateway"]
   BOT <-->|Precios, cartera y órdenes| IOL["Simulador IOL"]
   BOT <-->|Perfiles y propuestas| DB[("Neon · Postgres")]
   DESK["IOL Cortex · local"] -->|Resultados guardados| BOT
@@ -24,7 +24,7 @@ flowchart TB
   style BOT fill:#102e20,stroke:#25d366,stroke-width:2px,color:#fff
 ```
 
-**Quién responde.** Botchino resuelve los comandos directos. GPT-4.1 mini interpreta preguntas en lenguaje natural y explica conceptos. Las cifras provienen del simulador de IOL. Claude se conecta por separado para revisar tu estrategia y proponer operaciones.
+**Quién responde.** Botchino resuelve los comandos directos. Sol interpreta preguntas en lenguaje natural y explica conceptos. Usa GPT-6.2 Sol con la API de OpenAI si se configura `OPENAI_API_KEY`. Si falta o falla, usa GPT-4.1 mini por Vercel AI Gateway. Para entender referencias, puede usar las tres últimas consultas de ese número en los últimos 15 minutos. Las cifras provienen del simulador de IOL. Claude se conecta por separado para revisar tu estrategia y proponer operaciones.
 
 **Quién decide.** El bot muestra la propuesta con precio, comisión y total. Solo un mensaje de confirmación **SI** dentro de los dos minutos puede enviar la orden al simulador. **NO** cancela la propuesta.
 
@@ -50,7 +50,7 @@ En Meta, verificá que la app esté suscripta a `messages` y que el callback sea
 
 ### Probar el bot localmente
 
-En Vercel la IA usa la identidad OIDC del proyecto. Para probarla localmente configurá AI_GATEWAY_API_KEY o VERCEL_OIDC_TOKEN. Sin esas variables siguen disponibles los comandos directos.
+Guardá `OPENAI_API_KEY` como secreto del servidor. El respaldo de Vercel usa la identidad OIDC del proyecto. Para probarla localmente configurá AI_GATEWAY_API_KEY o VERCEL_OIDC_TOKEN. Sin esas variables siguen disponibles los comandos directos.
 
 Con Node.js 20 o posterior, ejecutá `npm ci` y creá un archivo `.env` privado en la raíz. Para consultar el simulador, configurá `IOL_USER` e `IOL_PASS`. Arrancá `node bot/server.mjs`. Desde otra terminal de PowerShell, probá el motor de respuestas sin enviar un WhatsApp.
 
@@ -61,6 +61,8 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:4701/probar -ContentType 'a
 Para el despliegue completo, configurá también `DATABASE_URL` de Neon, `SESION_SECRETO`, `WA_TOKEN`, `WA_PHONE_ID`, `WA_API_VERSION`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN` y `WA_TO`. En `WA_PERMITIDOS` podés agregar números separados por coma. Guardá estas variables en Vercel y mantenelas fuera del repositorio.
 
 ## Conectar tu backend al chat por MCP
+
+La herramienta privada `consultar_sol` acepta `{ "texto": "¿A cuánto está Galicia?" }` y devuelve una respuesta de lectura sin mandar mensajes.
 
 Configurá el mismo secreto `AGENTE_TOKEN` en Vercel y en tu backend. Habilitá el permiso de escribir por WhatsApp. El agente solo lee mensajes dirigidos a la bandeja del titular (`WA_TO`). Las confirmaciones, cancelaciones y órdenes quedan en el bot.
 
