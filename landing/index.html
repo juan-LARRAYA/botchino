@@ -47,6 +47,10 @@
 
   .hero { display:grid; align-items:center; gap:36px; padding:48px 0 56px; }
   .hero > * { min-width:0; }
+  .premio { display:flex; gap:12px; align-items:center; margin:0 0 24px; font-size:14px; line-height:1.4; color:#ccc; }
+  .premio svg { color:var(--wa); flex:none; }
+  .premio strong { display:block; color:var(--wa); font-weight:600; font-size:16px; letter-spacing:-.015em; }
+  @media (max-width:480px) { .premio { margin-bottom:18px; font-size:13px; } }
   h1 { font-size:clamp(2.25rem, 7vw, 3rem); line-height:1.055; letter-spacing:-.055em; font-weight:600; color:#fff; margin:0; text-wrap:balance; }
   .lead { max-width:42ch; margin:20px 0 0; font-size:clamp(1rem,1.6vw,1.16rem); line-height:1.55; color:var(--mut); text-wrap:pretty; }
   .cta { margin-top:28px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
@@ -165,6 +169,12 @@
 <main class="ancho">
   <section class="hero" aria-labelledby="titular">
     <div>
+      <p class="premio">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v1a5 5 0 0 0 5 5M18 5h4v1a5 5 0 0 1-5 5M12 14v4m-4 3h8m-6-3h4l2 3H8z"/>
+        </svg>
+        <span><strong>Ganamos el primer puesto</strong>Side Mission de Bot de Trading · HackaIOL</span>
+      </p>
       <h1 id="titular">Tu cartera de IOL, por WhatsApp.</h1>
       <p class="lead">Preguntale a Botchino cuánto tenés, consultá precios y revisá propuestas de inversión. Vos decidís qué hacer.</p>
       <div class="cta">
