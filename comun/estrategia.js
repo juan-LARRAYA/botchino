@@ -7,27 +7,43 @@ export const PERFIL = [
   ["riesgo","Si tu inversión baja de valor, ¿qué pérdida aceptarías?", { bajo:"Prefiero evitar pérdidas", medio:"Aceptaría pérdidas moderadas", alto:"Aceptaría pérdidas importantes" }]
 ];
 export function resumenPerfil(p = {}) {
-  if (!PERFIL.every(([k,,op]) => Object.hasOwn(op,p[k]))) return "";
-  return PERFIL.map(([k,,op]) => op[p[k]]).join(" · ");
+  const base = [
+    frecuenciaTexto(p) && "Revisión " + frecuenciaTexto(p),
+    p.metodo==="dca" ? "Monto fijo" : p.metodo==="vca" ? "Más cuando cae" : "",
+    p.ia==="si" ? "Priorizar empresas de IA" : p.ia==="no" ? "Sin prioridad para IA" : ""
+  ];
+  return [...base,...PERFIL.map(([k,,op]) => Object.hasOwn(op,p[k]) ? op[p[k]] : "")].filter(Boolean).join(" · ");
 }
 const PREGUNTAS_EST = [
-  { k: "metodo", t: "¿Cómo querés ir comprando?", o: [
+  { k: "metodo", t: "¿Cómo querés comprar?", o: [
     ["dca", "Monto fijo", "Proponer la misma suma en cada revisión."],
     ["vca", "Más cuando cae", "Proponer más si el valor baja y menos si sube."],
   ] },
-  { k: "ia", t: "¿Querés priorizar empresas de inteligencia artificial?", o: [
+  { k: "ia", t: "¿Priorizamos empresas de IA?", o: [
     ["si", "Sí, priorizarlas", "Por ejemplo, Nvidia y Microsoft."],
-    ["no", "Sin preferencia", "Considerar otros sectores por igual."],
+    ["no", "No, sin prioridad", "Todos los sectores por igual."],
   ] },
   { k: "arg", t: "¿Qué mercado querés priorizar?", o: [
     ["si", "Argentina", "Acciones argentinas y bonos soberanos primero."],
     ["no", "Exterior", "Empresas y otros activos del exterior."],
   ] },
-  { k: "frecuencia", t: "¿Cada cuánto querés que Claude revise tus inversiones?", o: [
-    ["30m", "Cada 30 min", ""], ["1h", "Cada hora", ""], ["1d", "Una vez por día", ""], ["1w", "Una vez por semana", ""],
+  { k: "frecuencia", t: "¿Cada cuánto revisa Claude?", o: [
+    ["1h", "Cada hora", ""], ["1d", "Una vez al día", "A las 11:00"],
+    ["1w", "Una vez a la semana", "Lunes a las 11:00"], ["1mo", "Una vez al mes", "Día 1 a las 11:00"],
+    ["personal", "Personalizado", ""],
   ] },
 ];
-const FRECUENCIA_TEXTO = { "30m": "cada 30 minutos", "1h": "cada hora", "1d": "todos los días hábiles a las 11", "1w": "todos los lunes a las 11" };
+export const FRECUENCIAS = {
+  "30m":"cada 30 minutos", "1h":"cada hora", "1d":"todos los días a las 11:00",
+  "1w":"todos los lunes a las 11:00", "1mo":"el día 1 de cada mes a las 11:00", personal:null
+};
+const unidades = { min:["minuto","minutos"], h:["hora","horas"], d:["día","días"], w:["semana","semanas"], mo:["mes","meses"] };
+export function frecuenciaTexto(p) {
+  if (p.frecuencia !== "personal") return Object.hasOwn(FRECUENCIAS,p.frecuencia) ? FRECUENCIAS[p.frecuencia] : null;
+  const { intervalo:n, unidad:u } = p;
+  if (!Number.isInteger(n) || n<1 || n>999 || typeof u!=="string" || !Object.hasOwn(unidades,u)) return null;
+  return n===1 ? "cada "+unidades[u][0] : "cada "+n+" "+unidades[u][1];
+}
 
 const CSS_EST = `
   .est-perfil { margin-bottom:28px; }
@@ -39,44 +55,75 @@ const CSS_EST = `
   .est-p { min-width:0; margin:0 0 28px; border:0; padding:0; }
   .est-p legend { font-size:17px; font-weight:500; color:#fff; margin-bottom:12px; padding:0; }
   .est-o { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .est-o.cuatro { grid-template-columns:repeat(2,1fr); }
+  .est-o.frecuencia { grid-template-columns:repeat(2,1fr); }
   .est-o label { display:block; margin:0; border:1px solid #707070; border-radius:6px; padding:12px 14px; cursor:pointer; transition:border-color .15s, background .15s; }
   .est-o label:hover { border-color:#5c5c5c; }
   .est-o input { float:left; width:18px; min-height:0; height:18px; margin:2px 8px 2px 0; accent-color:#25d366; }
   .est-o b { display:block; font-size:16px; font-weight:500; color:var(--fg); }
   .est-o small { display:block; margin-top:4px; font-size:15px; line-height:1.45; color:#c8c8c8; }
-  .est-o.cuatro label { text-align:center; padding:12px 6px; }
+  .est-o.frecuencia label:last-child { grid-column:1/-1; }
+  .est-intervalo:not([hidden]) { display:grid; align-items:center; grid-template-columns:auto minmax(68px,1fr) minmax(110px,2fr); gap:10px; margin-top:12px; }
+  .est-intervalo input,.est-intervalo select { min-width:0; width:100%; height:48px; background:#101010; border:1px solid #777; border-radius:7px; padding:8px; font:inherit; color:white; }
+  .est-horario { display:block; margin-top:10px; color:#bbb; font-size:14px; }
   .est-o label:has(input:checked) { border-color:#25d366; background:#0b2115; }
   .est-o label:has(input:focus-visible) { outline:1px solid #ededed; outline-offset:2px; }
+  .est-extra { border-block:1px solid #474747; margin-bottom:18px; }
+  .est-extra summary { cursor:pointer; padding:16px 0; color:white; font-size:16px; }
+  .est-extra summary span { color:#bcbcbc; }
+  .est-extra[open] { padding-bottom:18px; }
   .est-nota { margin-top:4px; }
   .est-nota textarea { min-height:72px !important; height:72px; }
-  @media (max-width:520px) { .est-o { grid-template-columns:1fr; } .est-o.cuatro { grid-template-columns:1fr 1fr; } }
+  @media (max-width:520px) { .est-o { grid-template-columns:1fr; } .est-o.frecuencia { grid-template-columns:1fr 1fr; } }
 `;
 
 export function armarEstrategia(cont, pref = {}) {
+  if (pref?.frecuencia === "30m") pref = {...pref,frecuencia:"personal",intervalo:30,unidad:"min"};
   if (!document.getElementById("css-est")) { const s = document.createElement("style"); s.id = "css-est"; s.textContent = CSS_EST; document.head.appendChild(s); }
   const perfil = PERFIL.map(([k,pregunta,op]) =>
-    `<label>${pregunta}<select name="${k}" required><option value="">Elegí una opción</option>${Object.entries(op).map(([v,n]) =>
+    `<label>${pregunta}<select name="${k}"><option value="">Elegí una opción</option>${Object.entries(op).map(([v,n]) =>
       `<option value="${v}" ${pref?.[k] === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>`).join("");
-  cont.innerHTML = `<div class="est-perfil"><h2>Tu perfil de inversión</h2>
-    <p>Es una guía de Botchino para Claude. El test oficial de IOL se completa por separado.</p>
-    ${perfil}<output aria-live="polite"></output></div>
-    <div class="est-perfil"><h2>Qué querés que revise Claude</h2><p>La frecuencia indica cada cuánto se revisa la cartera, aunque pienses invertir por varios años.</p></div>` + PREGUNTAS_EST.map((q) => `<fieldset class="est-p"><legend>${q.t}</legend><div class="est-o ${q.o.length === 4 ? "cuatro" : ""}">${q.o.map(([v, n, d]) =>
-    `<label><input required type="radio" name="est-${q.k}" value="${v}" ${pref?.[q.k] === v ? "checked" : ""} /><b>${n}</b>${d ? `<small>${d}</small>` : ""}</label>`).join("")}</div></fieldset>`).join("") +
-    `<div class="est-nota"><label for="est-notas" style="font-size:16px;color:var(--mut);display:block;margin-bottom:8px">Algo más (opcional)</label><textarea id="est-notas" placeholder="Por ejemplo: nada de bonos que venzan después de 2030."></textarea></div>`;
+  const grupo = k => {
+    const q = PREGUNTAS_EST.find(q=>q.k===k);
+    return `<fieldset class="est-p"><legend>${q.t}</legend><div class="est-o ${k==="frecuencia"?"frecuencia":""}">${q.o.map(([v,n,d])=>
+      `<label><input ${k==="arg"?"":"required"} type="radio" name="est-${k}" value="${v}" ${pref?.[k]===v?"checked":""}><b>${n}</b>${d?`<small>${d}</small>`:""}</label>`).join("")}</div></fieldset>`;
+  };
+  cont.innerHTML = grupo("frecuencia")+grupo("metodo")+grupo("ia")+
+    `<details class="est-extra"><summary>Completar perfil de inversión <span>(opcional)</span></summary>
+      <div class="est-perfil">${perfil}<output aria-live="polite"></output></div>
+      ${grupo("arg")}
+      <div class="est-nota"><label for="est-notas">Otras preferencias</label><textarea id="est-notas" maxlength="600" placeholder="Por ejemplo, solo inversiones en pesos."></textarea></div>
+    </details>`;
+  const frecuencia = cont.querySelector(".est-o.frecuencia");
+  frecuencia.insertAdjacentHTML("afterend", `<div class="est-intervalo" hidden>
+    <span>Cada</span><input aria-label="Cantidad de unidades" type="number" min="1" max="999" step="1" required inputmode="numeric">
+    <select aria-label="Unidad de tiempo">${Object.entries(unidades).map(([k,u])=>`<option value="${k}">${u[1]}</option>`).join("")}</select>
+  </div><small class="est-horario">Hora de Argentina. Solo se programa la revisión.</small>`);
+  const ajustes = frecuencia.nextElementSibling;
+  const intervalo = ajustes.querySelector("input"), unidad = ajustes.querySelector("select");
+  intervalo.value = pref?.intervalo ?? 2;
+  unidad.value = pref?.unidad ?? "h";
+  function actualizar() {
+    const personal = frecuencia.querySelector("input:checked")?.value === "personal";
+    ajustes.hidden = intervalo.disabled = unidad.disabled = !personal;
+    for (const opt of unidad.options) opt.textContent = unidades[opt.value][intervalo.valueAsNumber===1 ? 0 : 1];
+  }
+  frecuencia.addEventListener("change",actualizar);
+  intervalo.oninput = actualizar;
+  actualizar();
   cont.querySelector("#est-notas").value = pref?.notas ?? "";
   const leerPerfil = () => Object.fromEntries(PERFIL.map(([k]) => [k,cont.querySelector(`select[name="${k}"]`).value]));
   cont.onchange = () => { cont.querySelector("output").textContent = resumenPerfil(leerPerfil()); };
   cont.onchange();
   return () => ({
-    preferencias: { ...leerPerfil(), ...Object.fromEntries(PREGUNTAS_EST.map((q) => [q.k, cont.querySelector(`input[name="est-${q.k}"]:checked`)?.value])) },
+    preferencias: { ...leerPerfil(), ...(ajustes.hidden ? {} : { intervalo:intervalo.valueAsNumber, unidad:unidad.value }), ...Object.fromEntries(PREGUNTAS_EST.map((q) => [q.k, cont.querySelector(`input[name="est-${q.k}"]:checked`)?.value])) },
     notas: cont.querySelector("#est-notas").value,
   });
 }
 
 // Arma el pedido para la tarea programada de Claude a partir de las respuestas.
 export function pedidoClaude(p = {}) {
-  const cada = FRECUENCIA_TEXTO[p.frecuencia] ?? "todos los días hábiles a las 11";
+  const cada = frecuenciaTexto(p);
+  if (!cada || !["dca","vca"].includes(p.metodo) || !["si","no"].includes(p.ia)) return "";
   const metodo = p.metodo === "dca"
     ? "Dollar cost averaging: en cada revisión proponé el mismo monto (hasta el 5% de lo disponible en cada moneda), sin intentar adivinar el precio."
     : p.metodo === "vca"
@@ -85,24 +132,11 @@ export function pedidoClaude(p = {}) {
   const ia = p.ia === "si" ? "Quiero exposición a inteligencia artificial: priorizá CEDEARs como NVDA, MSFT, GOOGL, META y AMD." : p.ia === "no" ? "No sobreponderes empresas de inteligencia artificial." : "";
   const arg = p.arg === "si" ? "Soy pro Argentina: priorizá acciones argentinas (GGAL, YPFD, PAMP, BMA) y bonos soberanos (AL30, GD30)." : p.arg === "no" ? "Quiero poco riesgo argentino: priorizá CEDEARs y activos del exterior." : "";
   const notas = p.notas?.trim() ? `Además: ${p.notas.trim()}` : "";
+  const extra = resumenPerfil(Object.fromEntries(PERFIL.map(([k])=>[k,p[k]])));
   return [
-    "Usá los conectores Botchino e IOL para analizar el simulador. No ejecutes órdenes. Solo yo puedo confirmar por WhatsApp.",
-    resumenPerfil(p) ? "Mi perfil orientativo de Botchino: " + resumenPerfil(p) : "Antes de sugerir compras, preguntame por mi horizonte y tolerancia al riesgo.",
-    "Explicá en lenguaje sencillo los riesgos, la comisión y el total. Si mi estrategia no encaja con mi perfil o falta información, preguntame antes de proponer una operación.",
-    "",
-    "Cómo quiero invertir:",
-    "- " + metodo,
-    ia && "- " + ia,
-    arg && "- " + arg,
-    notas && "- " + notas,
-    "",
-    "Cada vez que corras:",
-    "1. Leé mi estrategia con ver_estrategia (si cambió en Botchino, manda la nueva) y mi cartera con ver_cartera.",
-    "2. Mirá con ver_precio los papeles que encajan con mi estrategia.",
-    "3. Decidí si toca comprar y cuánto, según el método de arriba.",
-    "4. Si toca, proponeme la orden con proponer_orden y el porqué en una o dos frases. Nunca ejecutes nada sin mi SI por WhatsApp.",
-    "5. Mandame con mandar_whatsapp un resumen de tres líneas: cómo está la cartera, qué miraste y qué propusiste.",
-    "",
-    `Programá esta tarea para que corra ${cada}. Empezá ahora con la primera revisión.`,
-  ].filter((x) => x !== "" || true).filter((x, i, a) => x || a[i - 1]).join("\n");
+    `Revisá mi cartera del simulador IOL ${cada} (hora de Argentina). Hacé la primera revisión ahora y confirmame si pudiste programar las siguientes.`,
+    metodo, ia, arg, extra, notas,
+    "Consultá mi cartera con ver_cartera y las cotizaciones con ver_precio. Usá mis preferencias de este mensaje. Si falta un dato clave para proponer una compra, preguntame antes.",
+    "Mandame por WhatsApp un resumen con mandar_whatsapp. Si corresponde, usá proponer_orden y explicá el motivo, el riesgo, la comisión y el total. No ejecutes órdenes. Solo puedo confirmar por WhatsApp con SI."
+  ].filter(Boolean).join("\n\n");
 }

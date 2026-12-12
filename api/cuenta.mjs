@@ -7,7 +7,7 @@ import { generarCodigo, firmar, hash, sesion, cookie } from "../bot/codigo.mjs";
 //   POST /api/cuenta?accion=permiso    {clave, activo}
 //   POST /api/cuenta?accion=numero     {telefono, habilitado}
 //   POST /api/cuenta?accion=salir
-import { PERFIL, resumenPerfil } from "../comun/estrategia.js";
+import { PERFIL, frecuenciaTexto } from "../comun/estrategia.js";
 import { sql, preparar, PERMISOS, permisos, PREGUNTAS, estrategiaEnTexto } from "../bot/db.mjs";
 import { enviar } from "../bot/whatsapp.mjs";
 
@@ -82,9 +82,10 @@ export async function POST(request) {
 
   if (accion === "estrategia") {
     const p = b.preferencias ?? {};
-    for (const k of Object.keys(PREGUNTAS)) if (!Object.hasOwn(PREGUNTAS[k],p[k])) return json({ error: "Completá las preferencias de inversión." }, 400);
-    if (!resumenPerfil(p)) return json({ error: "Completá las cinco preguntas de tu perfil." }, 400);
-    const pref = { ...Object.fromEntries(PERFIL.map(([k]) => [k,p[k]])), metodo: p.metodo, ia: p.ia, arg: p.arg, frecuencia: p.frecuencia, notas: String(b.notas ?? "").slice(0, 600) };
+    for (const k of ["frecuencia","metodo","ia"]) if (typeof p[k] !== "string" || !Object.hasOwn(PREGUNTAS[k],p[k])) return json({ error: "Elegí la frecuencia, cómo comprar y si priorizás empresas de IA." }, 400);
+    if (!frecuenciaTexto(p)) return json({ error: "Elegí un intervalo entero entre 1 y 999 y una unidad de tiempo." }, 400);
+    for (const [k,,op] of PERFIL) if (p[k] && !Object.hasOwn(op,p[k])) return json({error:"Revisá los datos opcionales."},400);
+    const pref = { ...Object.fromEntries(PERFIL.map(([k]) => [k,p[k]])), metodo: p.metodo, ia: p.ia, arg: Object.hasOwn(PREGUNTAS.arg,p.arg) ? p.arg : undefined, frecuencia: p.frecuencia, ...(p.frecuencia === "personal" ? { intervalo:p.intervalo, unidad:p.unidad } : {}), notas: String(b.notas ?? "").slice(0, 600) };
     await sql`update usuarios set preferencias = ${JSON.stringify(pref)}, estrategia = ${estrategiaEnTexto(pref, pref.notas)} where telefono = ${tel}`;
     return json(await yo(tel));
   }

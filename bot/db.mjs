@@ -1,4 +1,5 @@
 // Base de datos (Neon Postgres): números habilitados, estrategia, permisos del conector y propuestas que esperan un SI.
+import { FRECUENCIAS, frecuenciaTexto } from "../comun/estrategia.js";
 import { neon } from "@neondatabase/serverless";
 import "./iol.mjs"; // carga el .env en local
 
@@ -46,14 +47,15 @@ export const PREGUNTAS = {
   metodo: { dca: "Dollar cost averaging: invertir el mismo monto en cada revisión, sin importar el precio.", vca: "Value cost averaging: invertir más cuando la cartera queda por debajo del camino planeado (o algo cae) y menos cuando va por arriba." },
   ia: { si: "Pro IA: darle peso a empresas de inteligencia artificial (CEDEARs como NVDA, MSFT, GOOGL, META, AMD).", no: "Sin apuesta especial a IA: no sobreponderar empresas de inteligencia artificial." },
   arg: { si: "Pro Argentina: priorizar acciones argentinas y bonos soberanos.", no: "Poco riesgo argentino: priorizar CEDEARs y activos del exterior." },
-  frecuencia: { "30m": "cada 30 minutos", "1h": "cada hora", "1d": "una vez por día, a las 11", "1w": "una vez por semana, los lunes a las 11" },
+  frecuencia: FRECUENCIAS,
 };
 export function estrategiaEnTexto(p = {}, notas = "") {
   const l = [];
   if (PREGUNTAS.metodo[p.metodo]) l.push("Método: " + PREGUNTAS.metodo[p.metodo]);
   if (PREGUNTAS.ia[p.ia]) l.push(PREGUNTAS.ia[p.ia]);
   if (PREGUNTAS.arg[p.arg]) l.push(PREGUNTAS.arg[p.arg]);
-  if (PREGUNTAS.frecuencia[p.frecuencia]) l.push("Revisar la cartera y, si corresponde, proponer compras " + PREGUNTAS.frecuencia[p.frecuencia] + ".");
+  const cada = frecuenciaTexto(p);
+  if (cada) l.push("Revisar la cartera y, si corresponde, proponer compras " + cada + " (hora de Argentina).");
   if (notas?.trim()) l.push("Además: " + notas.trim());
   return l.join("\n");
 }

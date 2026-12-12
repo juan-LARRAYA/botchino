@@ -89,7 +89,7 @@ main.ancho:has([data-p="1"].on) { max-width:474px; padding-top:clamp(50px,15vh,1
   <section class="paso" data-p="4">
     <p class="n">4 de 5</p>
     <h1>¿Cómo querés invertir?</h1>
-    <p class="baj">Contale a Claude qué buscás y cuándo vas a necesitar la plata. Guardar tu perfil no envía ninguna orden.</p>
+    <p class="baj">Tres respuestas para Claude. Vos confirmás cada compra por WhatsApp.</p>
     <form id="fEst">
       <div id="est"></div>
       <p role="status" class="msg" id="mEst"></p>
@@ -208,7 +208,7 @@ $("fEst").onsubmit = async (e) => {
 // si ya hay sesión, arranca en el paso 2 (o en el que diga el #)
 (async () => {
   const paso = Number(location.hash.slice(1)) || 0;
-  try { const y = await api("yo"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(Number.isInteger(paso) && paso >= 1 && paso <= 5 ? paso : 2); }
+  try { const y = await api("yo"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(paso === 5 && !$("pedido").textContent ? 4 : Number.isInteger(paso) && paso >= 1 && paso <= 5 ? paso : 2); }
   catch { ir(1); }
 })();
 </script>
