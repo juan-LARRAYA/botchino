@@ -95,6 +95,13 @@
     <h1>Permisos</h1>
     <p class="baj">Qué puede hacer tu Claude con el conector de Botchino, y quién puede hablar con tu cuenta.</p>
 
+    <!-- Tu cartera: qué tenés, cuándo y por qué. Espacio del equipo para insights: ver docs/CARTERA.md -->
+    <section id="cartera-seccion">
+      <h2>Tu cartera</h2>
+      <p class="sub">Qué tenés, cuándo lo compraste y por qué.</p>
+      <div id="cartera"></div>
+    </section>
+
     <section>
       <div class="intro"><h2>Conector de Claude</h2>
       <p class="sub">Si apagás algo, Claude recibe un aviso y no lo hace.</p></div>
@@ -122,8 +129,9 @@
   </div>
 </main>
 
+<script src="/panel/cartera.js"></script>
 <script type="module">
-import { armarEstrategia, pedidoClaude } from "/comun/estrategia.js";
+import { armarEstrategia } from "/comun/estrategia.js";
 const $ = (id) => document.getElementById(id);
 $("url").textContent = location.origin + "/api/mcp";
 $("copiar").onclick = async () => { await navigator.clipboard.writeText($("url").textContent).catch(() => {}); $("copiar").textContent = "Copiado"; setTimeout(() => ($("copiar").textContent = "Copiar"), 1400); };
@@ -139,8 +147,10 @@ function mostrar(dentro) { $("dentro").hidden = !dentro; $("fuera").hidden = den
 
 function sw(on, attrs) { return `<button class="sw" role="switch" aria-checked="${on}" ${attrs}></button>`; }
 
+let carteraPintada = false;
 function pintar(y) {
   mostrar(true);
+  if (!carteraPintada) { carteraPintada = true; window.BotchinoCartera?.pintar($("cartera")).catch(() => {}); }
   $("permisos").innerHTML = y.permisos.map((p) => `<div class="fila"><div><b>${p.nombre}</b><p>${p.texto}</p></div>${sw(p.activo, `data-permiso="${p.clave}" aria-label="${p.nombre}"`)}</div>`).join("");
   $("numeros").innerHTML = y.numeros.map((n) => `<div class="fila"><div><b class="num">${n.telefono}${n.vos ? '<span class="vos">vos</span>' : ""}</b><p>${n.nombre ?? (n.habilitado ? "Puede consultar y operar" : "Deshabilitado")}</p></div>${sw(n.habilitado, `data-numero="${n.id}" ${n.vos ? "disabled" : ""} aria-label="habilitar"`)}</div>`).join("");
   if (!leerEst) leerEst = armarEstrategia($("est"), y.usuario.preferencias);
