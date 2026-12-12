@@ -4,7 +4,7 @@ import { randomUUID, createHmac } from "node:crypto";
 
 const clave = randomUUID();
 const tel = "000" + randomUUID().replace(/\D/g, "");
-Object.assign(process.env, { WA_TO: tel, WA_TOKEN: "test", WA_APP_SECRET: clave, AGENTE_TOKEN: clave });
+Object.assign(process.env, { WA_PUENTE_EXTERNO:"1", WA_TO: tel, WA_TOKEN: "test", WA_APP_SECRET: clave, AGENTE_TOKEN: clave });
 const { POST: mcp } = await import("../api/mcp.mjs");
 const { POST: webhook } = await import("../api/whatsapp.mjs");
 const { sql } = await import("../bot/db.mjs");

@@ -3,7 +3,7 @@
 import crypto from "node:crypto";
 import { generarCodigo } from "./codigo.mjs";
 import "./iol.mjs"; // carga el .env en local
-import { derivar } from "./agente.mjs";
+import { derivar, puenteActivo } from "./agente.mjs";
 import { permitido as permisoPanel } from "./db.mjs";
 import { responder } from "./cerebro.mjs";
 import { sql, preparar, evento } from "./db.mjs";
@@ -127,7 +127,7 @@ export async function procesar(cuerpo, anotar = () => {}) {
         }
         else if (!texto) resp = "Por ahora entiendo solo texto. Escribí *ayuda*.";
         else resp = await responder(canon(de), texto, async () => {
-          if (!process.env.AGENTE_TOKEN || canon(de) !== canon(process.env.WA_TO) || !await permisoPanel("mandar_whatsapp")) return false;
+          if (!puenteActivo() || !process.env.AGENTE_TOKEN || canon(de) !== canon(process.env.WA_TO) || !await permisoPanel("mandar_whatsapp")) return false;
           return derivar(canon(de), m.id, texto).catch(() => {
             console.error("Agente sin conexión, responde el bot");
             return false;
