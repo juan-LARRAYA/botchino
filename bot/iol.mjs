@@ -35,13 +35,15 @@ async function accessToken() {
   return token.access;
 }
 
-async function pedir(metodo, ruta, cuerpo, reintento = true) {
+async function pedir(metodo, ruta, cuerpo, reintento = true, idem = null) {
+  // las órdenes llevan una clave de idempotencia: si reintentamos, IOL no la duplica
+  if (metodo === "POST" && /^\/broker\/(orders|repos)$/.test(ruta)) idem ??= crypto.randomUUID();
   const r = await fetch(`${BASE}${ruta}`, {
     method: metodo,
-    headers: { Authorization: `Bearer ${await accessToken()}`, Accept: "application/json", "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${await accessToken()}`, Accept: "application/json", "Content-Type": "application/json", ...(idem ? { "X-Idempotency-Key": idem } : {}) },
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
-  if (r.status === 401 && reintento) { token = null; return pedir(metodo, ruta, cuerpo, false); }
+  if (r.status === 401 && reintento) { token = null; return pedir(metodo, ruta, cuerpo, false, idem); }
   const txt = await r.text();
   let j = null;
   try { j = JSON.parse(txt); } catch {}
@@ -61,6 +63,7 @@ export const iol = {
   activo: (s) => pedir("GET", `/broker/assets/${encodeURIComponent(s)}?country=AR`),
   estimar: (orden) => pedir("POST", "/broker/orders/estimate", orden),
   ordenar: (orden) => pedir("POST", "/broker/orders", orden),
+  operaciones: (desde, hasta) => pedir("GET", `/broker/accounts/activities/operations?start_date=${desde}&end_date=${hasta}`),
 };
 
 // ---------- universo: todas las acciones, CEDEARs y bonos del screener (cacheado 1 minuto) ----------

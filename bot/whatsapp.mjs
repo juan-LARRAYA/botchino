@@ -3,6 +3,7 @@
 import crypto from "node:crypto";
 import "./iol.mjs"; // carga el .env en local
 import { responder } from "./cerebro.mjs";
+import { sql, preparar, evento } from "./db.mjs";
 
 const WA = () => ({
   token: process.env.WA_TOKEN,
@@ -14,8 +15,18 @@ const WA = () => ({
 
 // En Argentina WhatsApp entrega "549..." pero a veces hay que escribirle a "54...": comparamos sin el 9.
 export const canon = (n) => String(n).replace(/\D/g, "").replace(/^549/, "54");
-const habilitados = () => [process.env.WA_TO, ...(process.env.WA_PERMITIDOS ?? "").split(",")].map((x) => x?.trim()).filter(Boolean);
-const permitido = (de) => habilitados().some((n) => canon(n) === canon(de));
+const habilitadosEnv = () => [process.env.WA_TO, ...(process.env.WA_PERMITIDOS ?? "").split(",")].map((x) => x?.trim()).filter(Boolean);
+// habilitados: los del .env más los que el dueño aprobó en el panel
+let cacheHab = { t: 0, lista: [] };
+async function habilitadosDb() {
+  if (Date.now() - cacheHab.t < 15_000) return cacheHab.lista;
+  let lista = [];
+  if (await preparar()) lista = (await sql`select telefono from usuarios where habilitado`).map((f) => f.telefono);
+  cacheHab = { t: Date.now(), lista };
+  return lista;
+}
+const habilitados = () => habilitadosEnv();
+const permitido = async (de) => [...habilitadosEnv(), ...(await habilitadosDb())].some((n) => canon(n) === canon(de));
 // A quién le escribimos: si el número está habilitado usamos esa forma exacta (la que Meta tiene verificada).
 const destino = (de) => habilitados().find((n) => canon(n) === canon(de)) ?? de;
 
@@ -77,11 +88,13 @@ export async function procesar(cuerpo, anotar = () => {}) {
         const de = m.from;
         const texto = m.type === "text" ? m.text?.body ?? "" : m.type === "button" ? m.button?.text ?? "" : m.interactive?.button_reply?.title ?? "";
         anotar({ de: canon(de), dir: "entra", texto });
+        await evento(canon(de), "entra", texto);
         let resp;
-        if (!permitido(de)) resp = "Este número no está habilitado para operar con botchino. Pedile acceso al dueño de la cuenta.";
+        if (!(await permitido(de))) resp = "Este número no está habilitado para operar con botchino. Pedile acceso al dueño de la cuenta.";
         else if (!texto) resp = "Por ahora entiendo solo texto. Escribí *ayuda*.";
         else resp = await responder(canon(de), texto);
         anotar({ de: canon(de), dir: "sale", texto: resp });
+        await evento(canon(de), "sale", resp);
         await enviar(destino(de), resp);
       }
     }
