@@ -245,6 +245,11 @@ http
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return fs.createReadStream(path.join(DIR, "index.html")).pipe(res);
     }
+    if (url.pathname === "/inicio") {
+      // la landing (la misma que va a Vercel), servida también desde acá
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return fs.createReadStream(path.join(DIR, "..", "landing", "index.html")).pipe(res);
+    }
     if (url.pathname === "/empezar") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return fs.createReadStream(path.join(DIR, "empezar.html")).pipe(res);
