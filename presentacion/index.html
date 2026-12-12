@@ -28,6 +28,12 @@
 
 </div></div>
 </section>
+<section data-title="Perfil de inversión" class="profile" hidden>
+<div><h1>Tu perfil, <br><em>tus reglas.</em></h1><p>Elegís tu riesgo y tus límites en la web. En este ejemplo, acciones argentinas, hasta $25.000 por compra y una alerta al 30%.</p></div>
+<a class="capture" href="perfil.png" target="_blank" rel="noopener" aria-label="Ampliar captura del perfil de inversión">
+<img src="perfil.png" alt="Perfil de ejemplo. Riesgo moderado, mercado argentino, alerta al 30% y hasta $25.000 por compra con comisión.">
+</a>
+</section>
 <section class="analysis" data-title="Análisis y opciones" hidden>
 <div><h1>Bochino <br>analiza el <br>mercado <br><em>por&nbsp;vos.</em></h1><p>Revisa tu cartera y te da opciones para seguir tu plan.</p></div>
 <div class="phone"><div class="chat">
@@ -39,40 +45,32 @@
 </div></div>
 </section>
 <section data-title="Tu decisión" hidden>
-<div><h1>Vos <br>decidís<em>.</em></h1><p>Antes de confirmar, ves el costo y cómo quedaría tu cartera.</p></div>
+<div><h1>Vos <br>decidís<em>.</em></h1><p>Bochino te propone una operación según tu perfil. Solo se ejecuta si vos la confirmás.</p></div>
 <div class="phone"><div class="chat" id="decision">
-<div id="options">
-<p class="in">Si preferís no vender, podríamos comprar <strong>4 acciones de Galicia</strong> por <strong class="gain">$ 21.326,10</strong>, comisión incluida. ¿Qué te parece?<time>17:01</time></p>
-<div class="alternatives">
-<button data-op="buy">Mostrame la compra <span>↗</span></button>
-<button data-op="sell">Prefiero ver la venta de MELI <span>↗</span></button>
-<button data-op="hold">Por ahora, esperemos <span>✓</span></button>
-</div></div>
-<div id="proposal" hidden class="in">
-<strong id="operation"></strong>
-<dl><dt>Precio por unidad</dt><dd id="price"></dd><dt>Comisión</dt><dd id="fee"></dd><dt id="verb"></dt><dd id="amount"></dd></dl>
-<p id="impact"></p>
-<small>La propuesta vence en 2 minutos</small>
-<div class="actions"><button data-choice="NO">Volver</button><button data-choice="SI">Confirmar</button></div>
-</div>
-<div id="reply" hidden><p></p><button id="reset">Ver otras opciones ↺</button></div>
+<p class="in">Como elegiste Argentina y un tope de $25.000, hoy podríamos comprar <strong>4 acciones de Galicia</strong> por <strong class="gain">$21.326,10</strong> con comisión. ¿Qué te parece?<time>17:01</time></p>
+<p class="out">Me gusta, pero prefiero esperar. ¿Me avisás mañana cómo sigue?<time>17:02 <b>✓✓</b></time></p>
+<p class="in">Dale, mañana lo reviso y te escribo. Hoy dejamos todo como está.<time>17:02</time></p>
 </div></div>
 </section>
-<section data-title="Resultado" hidden>
-<div><h1>Primer <br>puesto<em>.</em></h1><p>Ganamos la Side Mission de Bot de Trading.</p></div>
+<section data-title="Resultado" class="proof" hidden>
+<div><h1>Un bot con <br>resultados <br><em>verificados.</em></h1><p>Ganamos el primer puesto en la Side Mission de Bot de Trading de HackaIOL.</p></div>
 <div class="award"><img alt="Bochino festejando" src="festejo.webp"><div><b>01</b><span><span class="hack" role="img" aria-label="HackaIOL"></span>Bot de Trading</span></div></div>
 </section>
-<section data-title="Modelo de negocio" hidden>
-<div><h1>Empezar <br>es <em>gratis.</em></h1><p>Seguí tu plan sin mirar precios todo el día.</p></div>
-<div class="plans"><div><small>Piloto · Con tu Claude</small><h2>US$ 0</h2><p>Consultas y alertas programadas.</p></div>
-<div><small>Pro · Próximamente</small><h2><em>US$ 5</em> <small>por mes</small></h2><p>Chat y análisis a demanda por WhatsApp.</p></div></div>
+<section data-title="Modelo de negocio" class="pricing" hidden>
+<div><h1>¿Por qué <br>pagar <br><em>US$ 5?</em></h1><p>Tu revisión fue a las 11. Galicia cae a las 11:05. ¿Esperás hasta mañana?</p></div>
+<div class="plans">
+<div><h2>Gratis <small>con tu Claude</small></h2><p>Recibís alertas y propuestas por WhatsApp en los horarios que elegís.</p></div>
+<div><small>Pro · Próximamente</small><h2><em>US$ 5</em> <small>por mes</small></h2>
+<ul><li>Consultás tu cartera a cualquier hora.</li><li>Ves al instante cómo te afecta la caída.</li><li>Al confirmar, la orden va a IOL sin comisión extra de Bochino.</li></ul></div>
+<div class="buffett"><small>Alternativa en evaluación</small><p>El 5% de la ganancia. Si no ganás, no cobramos. <strong>Como Buffett, pero por WhatsApp.</strong></p></div>
+</div>
 </section>
-<section data-title="Demo" hidden>
-<div><h1>Probá <br>Bochino<em>.</em></h1><p>Escaneá el QR y probá la demo del equipo.</p><a class="url" href="https://bochino.vercel.app/" target="_blank" rel="noopener">bochino.vercel.app ↗</a></div>
+<section data-title="Demo" class="closing" hidden>
+<div><img class="bye" src="saludo.webp" alt="Bochino saludando"><h1>Probá <br>Bochino<em>.</em></h1><p>Escaneá el QR y probá la demo del equipo.</p><a class="url" href="https://bochino.vercel.app/" target="_blank" rel="noopener">bochino.vercel.app ↗</a></div>
 <a class="qr" href="https://bochino.vercel.app/" target="_blank" rel="noopener"><img alt="Abrir la web de Bochino" src="qr.png"></a>
 </section>
 </main>
-<footer><span id="count">01 / 06</span><nav aria-label="Diapositivas"></nav><div>
+<footer><span id="count">01 / 07</span><nav aria-label="Diapositivas"></nav><div>
 <button id="prev" title="Anterior (←)" aria-label="Anterior"><svg viewBox="0 0 32 32"><path d="M28 16H4M15 5 4 16l11 11"/></svg></button>
 <button id="next" title="Siguiente (→)" aria-label="Siguiente"><svg viewBox="0 0 32 32"><path d="M4 16h24M17 5l11 11-11 11"/></svg></button>
 </div></footer>

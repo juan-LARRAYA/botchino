@@ -19,7 +19,6 @@ function render(){
   $('#prev').disabled=!index;
   $('#next').disabled=index===slides.length-1;
   document.title='Bochino · '+slides[index].dataset.title;
-  decision('options');
   for(const chat of document.querySelectorAll('.chat'))chat.scrollTop=0;
 }
 slides.forEach((s,i)=>{
@@ -32,30 +31,6 @@ slides.forEach((s,i)=>{
     phone.querySelector('.status span').textContent=phone.querySelector('time').textContent.slice(0,5);
   }
 });
-function decision(view){
-  for(const id of ['options','proposal','reply']) $('#'+id).hidden=id!==view;
-  $('#decision').scrollTop=0;
-}
-function result(text){
-  $('#reply p').textContent=text;
-  decision('reply');
-}
-function reset(){decision('options')}
-$('#reset').onclick=reset;
-$('[data-choice=NO]').onclick=reset;
-for(const b of document.querySelectorAll('[data-op]'))b.onclick=()=>{
-  if(b.dataset.op==='hold')return result('Dejamos todo igual. Te vuelvo a avisar en la próxima revisión.');
-  const buy=b.dataset.op==='buy';
-  const op=buy?'Comprar 4 GGAL':'Vender 4 MELI';
-  $('#operation').textContent=op;
-  $('#price').textContent=buy?'$ 5.305':'$ 21.220';
-  $('#fee').textContent=buy?'$ 106,10':'$ 424,40';
-  $('#verb').textContent=buy?'Pagarías':'Recibirías';
-  $('#amount').textContent=buy?'$ 21.326,10':'$ 84.455,60';
-  $('#impact').textContent='MELI pasaría del 40% al '+(buy?'38,5%':'28,6%')+' de lo invertido.';
-  $('[data-choice=SI]').onclick=()=>result(op+' · Confirmaste la propuesta. Esta demo no envía órdenes.');
-  decision('proposal');
-};
 $('#prev').onclick=()=>go(index-1);$('#next').onclick=()=>go(index+1);
 $('#full').hidden=!document.fullscreenEnabled;
 $('#full').onclick=async()=>{

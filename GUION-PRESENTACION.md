@@ -1,32 +1,34 @@
-# Bochino · Pitch de 80 segundos
+# Bochino · Pitch de 100 segundos
 
-Abrí [la presentación](https://botchino-press.vercel.app). Usá **F** para pantalla completa, las flechas para avanzar o retroceder y **6** para saltar al QR. En celular, deslizá a los costados.
+Abrí [la presentación](https://botchino-press.vercel.app). Usá **F** para pantalla completa, las flechas para avanzar o retroceder y **7** para saltar al QR. En celular, deslizá a los costados.
 
 ## 1 · Producto — 10 segundos
 
 Somos Bochino. Llevamos tu cartera de IOL a WhatsApp. Son las diez y media. Antes de abrir el broker, Bochino ya te escribió. Tu cartera sube un 0,83%. YPF es la que más subió, con un 2,08%.
 
-## 2 · Análisis y opciones — 20 segundos
+## 2 · Perfil de inversión — 15 segundos
+
+En la web elegís tu horizonte, tu nivel de riesgo y tus propias reglas. Por ejemplo, quiero priorizar Argentina, gastar hasta veinticinco mil pesos por compra y que me avisen si una empresa supera el treinta por ciento de mi cartera.
+
+## 3 · Análisis y opciones — 20 segundos
 
 Bochino analiza el mercado por vos. Hoy Galicia bajó y Mercado Libre subió. ¿Qué significa eso para vos? Querías tener como máximo un 30% en una empresa y Mercado Libre ya pesa un 40%. Bochino compara dos opciones. Sumar cuatro acciones de Galicia te acerca a tu objetivo. Vender cuatro de Mercado Libre te deja por debajo del límite.
 
-## 3 · Decisión — 16 segundos
+## 4 · Decisión — 16 segundos
 
-Bochino te pregunta “¿Qué te parece si hoy compramos cuatro acciones de Galicia?”. Ya calculó el costo con comisión. Podés revisar la propuesta, explorar una venta o esperar. Vos tenés la última palabra.
+¿Por qué Galicia y por qué cuatro acciones? Elegiste el mercado argentino y un máximo de veinticinco mil pesos. Con la comisión, cuatro acciones entran en tu presupuesto. Y si contestás “prefiero esperar, avisame mañana”, no se ejecuta nada.
 
-*Mostrá las tres alternativas. Tocá “Mostrame la compra”. El peso de MELI bajaría al 38,5%, todavía por encima del límite del 30%. El ejemplo es interactivo y no envía órdenes.*
-
-## 4 · Prueba — 10 segundos
+## 5 · Prueba — 10 segundos
 
 En HackaIOL conectamos IOL con WhatsApp y ganamos el primer puesto en la Side Mission de Bot de Trading. Hoy el piloto corre sobre la cuenta del equipo.
 
-## 5 · Negocio — 12 segundos
+## 6 · Negocio — 17 segundos
 
-Empezamos con gente que ya invierte en IOL y quiere seguir su plan sin estar pendiente del mercado. El piloto es gratis con tu Claude. Queremos validar un plan de cinco dólares al mes para consultas a demanda.
+Con tu Claude, la revisión programada es gratis. ¿Por qué pagar cinco dólares? Si Galicia se mueve ahora, querés entender el impacto ahora. Con Pro podrías pedir el análisis y confirmar la orden en el mismo chat. También evaluamos cobrar solo si ganás. Como Buffett, pero por WhatsApp.
 
-## 6 · Cierre — 12 segundos
+## 7 · Cierre — 12 segundos
 
-Nuestro próximo paso es que cada persona pueda conectar su propia cuenta. Mientras tanto, escaneen el QR y prueben la demo de Bochino. ¿Qué regla le dejarían a su asistente?
+Con IOL queremos probar el próximo paso. Que cada inversor conecte su cuenta y pase de una alerta a una decisión en el mismo chat. Escaneen el QR para ver Bochino.
 
 ## Si preguntan cómo funciona
 
