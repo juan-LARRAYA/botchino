@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/demo", "destination": "/landing/demo.html" },
+    { "source": "/qr", "destination": "/landing/jurado.png" },
     { "source": "/", "destination": "/landing/index.html" },
     { "source": "/mercado", "destination": "/mercado/index.html" },
     { "source": "/empezar", "destination": "/empezar/index.html" },

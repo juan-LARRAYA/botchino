@@ -5,7 +5,8 @@ import { generarCodigo } from "./codigo.mjs";
 import "./iol.mjs"; // carga el .env en local
 import { derivar, puenteActivo } from "./agente.mjs";
 import { permitido as permisoPanel } from "./db.mjs";
-import { responder } from "./cerebro.mjs";
+import { demoActiva } from "../comun/demo.js";
+import { consultarDemo, responder } from "./cerebro.mjs";
 import { sql, preparar, evento } from "./db.mjs";
 
 const WA = () => ({
@@ -29,7 +30,7 @@ async function habilitadosDb() {
   return lista;
 }
 const habilitados = () => habilitadosEnv();
-const permitido = async (de) => [...habilitadosEnv(), ...(await habilitadosDb())].some((n) => canon(n) === canon(de));
+export const permitido = async (de) => [...habilitadosEnv(), ...(await habilitadosDb())].some((n) => canon(n) === canon(de));
 // A quién le escribimos: si el número está habilitado usamos esa forma exacta (la que Meta tiene verificada).
 const destino = (de) => habilitados().find((n) => canon(n) === canon(de)) ?? de;
 
@@ -117,7 +118,14 @@ export async function procesar(cuerpo, anotar = () => {}) {
         anotar({ de: canon(de), dir: "entra", texto });
         await evento(canon(de), "entra", texto);
         let resp;
-        if (!(await permitido(de))) resp = "Este número no está habilitado para operar con botchino. Pedile acceso al dueño de la cuenta.";
+        if (!(await permitido(de))) {
+          if(demoActiva()){
+            resp=await consultarDemo(texto.slice(0,400)).catch(()=>"Probá desde la web en https://bochino.vercel.app/demo");
+            const aviso="Demo · Simulador compartido de IOL\n\n";
+            if(resp.png)resp.caption=aviso+resp.caption;
+            else resp=aviso+resp;
+          }else resp="Este número no está habilitado para operar con botchino. Pedile acceso al dueño de la cuenta.";
+        }
         else if (/^c[oó]digo[.!]?$/i.test(texto.trim())) {
           const tel = canon(de).replace(/^54/, "549");
           const respuesta = await generarCodigo(tel);
