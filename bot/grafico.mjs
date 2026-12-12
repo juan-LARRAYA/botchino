@@ -74,7 +74,7 @@ export function imagenTenencias(filas) {
       texto(66,y+43,pesos?"Pesos":"Dólares",38,color,true)+texto(1014,y+43,total,44,color,true,"end");
     y+=128;
     cuerpo+=texto(66,y,"Activo",29,gris)+texto(494,y,"Cantidad",29,gris,false,"end")+
-      texto(782,y,"Valor",29,gris,false,"end")+texto(1014,y,"Resultado",28,gris,false,"end");
+      texto(782,y,"Valor",29,gris,false,"end")+texto(1014,y,"Desde compra",27,gris,false,"end");
     y+=66;
     for(const f of grupo) {
       const g=Math.round(f.ganancia*100)/100;
@@ -85,11 +85,12 @@ export function imagenTenencias(filas) {
         texto(782,y,valor,valor.length>12?28:34,"white",true,"end")+
         '<rect x="815" y="'+(y-43)+'" width="207" height="58" rx="16" fill="'+(g<0?"#3f1c27":g>0?"#103429":"#273036")+'"/>'+
         texto(919,y,cambio,cambio.length>8?28:34,g<0?"#ff8797":g>0?verde:gris,true,"middle")+
-        '<path d="M66 '+(y+32)+'h948" stroke="#263236" stroke-width="2"/>';
-      y+=85;
+        '<rect x="66" y="'+(y+27)+'" width="948" height="9" rx="4.5" fill="#243135"/>'+
+        '<rect x="66" y="'+(y+27)+'" width="'+(948*f.peso/100)+'" height="9" rx="4.5" fill="'+color+'"/>';
+      y+=111;
     }
     y+=16;
   }
-  const caption="Tenés *"+totales.join("* y *")+"* en inversiones. ¿Querés que veamos cómo están repartidas?";
-  return imagen("Tu cartera","Resultado desde la compra · sin efectivo",cuerpo,y+46,caption);
+  const caption="Tenés *"+totales.join("* y *")+"* invertidos. Los porcentajes muestran cómo te fue desde que compraste.";
+  return imagen("Tu cartera","Las barras muestran el peso por moneda",cuerpo,y+46,caption);
 }
