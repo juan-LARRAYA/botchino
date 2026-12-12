@@ -8,15 +8,15 @@ Somos Bochino. Llevamos tu cartera de IOL a WhatsApp. Son las diez y media. Ante
 
 ## 2 · Perfil de inversión — 15 segundos
 
-En la web elegís tu horizonte, tu nivel de riesgo y tus propias reglas. Por ejemplo, quiero priorizar Argentina, gastar hasta veinticinco mil pesos por compra y que me avisen si una empresa supera el treinta por ciento de mi cartera.
+En la web le contás a Bochino que querés sumar Mercado Libre de a poco, sin pasar el treinta por ciento de tu cartera ni gastar más de cincuenta mil pesos por compra. Con esas reglas, te propone comprar dos CEDEARs de MELI.
 
 ## 3 · Análisis y opciones — 20 segundos
 
-Bochino analiza el mercado por vos. Hoy Galicia bajó y Mercado Libre subió. ¿Qué significa eso para vos? Querías tener como máximo un 30% en una empresa y Mercado Libre ya pesa un 40%. Bochino compara dos opciones. Sumar cuatro acciones de Galicia te acerca a tu objetivo. Vender cuatro de Mercado Libre te deja por debajo del límite.
+¿Por qué dos? Bochino cruza la cotización de IOL con tu cartera y tus límites. Mercado Libre pasaría del 24 al 29,6 por ciento de lo invertido. Con la comisión incluida, los dos cuestan menos de los cincuenta mil pesos que fijaste.
 
 ## 4 · Decisión — 16 segundos
 
-¿Por qué Galicia y por qué cuatro acciones? Elegiste el mercado argentino y un máximo de veinticinco mil pesos. Con la comisión, cuatro acciones entran en tu presupuesto. Y si contestás “prefiero esperar, avisame mañana”, no se ejecuta nada.
+Le respondés como a una persona. “Sí, dale, pero mejor comprá uno solo”. Bochino recalcula el total y te pide confirmación. En este ejemplo, después de confirmar, ves la carga y la validación de la orden con el importe final.
 
 ## 5 · Prueba — 10 segundos
 
@@ -24,7 +24,7 @@ En HackaIOL conectamos IOL con WhatsApp y ganamos el primer puesto en la Side Mi
 
 ## 6 · Negocio — 17 segundos
 
-Con tu Claude, la revisión programada es gratis. ¿Por qué pagar cinco dólares? Si Galicia se mueve ahora, querés entender el impacto ahora. Con Pro podrías pedir el análisis y confirmar la orden en el mismo chat. También evaluamos cobrar solo si ganás. Como Buffett, pero por WhatsApp.
+Con tu Claude, la revisión programada es gratis. ¿Por qué pagar cinco dólares? Si MELI se mueve ahora, querés entender el impacto ahora. Con Pro podrías pedir el análisis y confirmar la orden en el mismo chat. También evaluamos cobrar solo si ganás. Como Buffett, pero por WhatsApp.
 
 ## 7 · Cierre — 12 segundos
 

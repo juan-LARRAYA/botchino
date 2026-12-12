@@ -56,7 +56,13 @@ dd{text-align:right}dt{color:#ccc}dd:last-child{color:#62ed95;font-weight:650}
 .capture img{display:block;width:100%}
 .proof h1{font-size:calc(6.8 * var(--u))}
 #decision .in,#decision .out{max-width:96%}
-#decision{font-size:.89em}
+#decision{font-size:.84em;padding-top:.75em}
+#decision p{padding:.52em .75em;margin-bottom:.48em}
+#decision time{margin-top:.32em}
+.profile-chat{font-size:calc(1.96 * var(--u));font-weight:430;line-height:1.33;letter-spacing:-.02em;max-width:20em;margin-top:1.6em;background:#212526;border-radius:0 .85em .85em;padding:.8em 1em}
+.profile-chat strong{display:block;color:#62ed95;margin-bottom:.25em;font-size:.88em}
+@media(max-aspect-ratio:11/10){.profile-chat{font-size:min(4.25vw,2.2dvh);margin-top:.9em;max-width:none}.profile .capture{width:min(100%,44dvh)}.profile h1{font-size:min(10vw,5.8dvh)}}
+@media(prefers-reduced-motion:no-preference){#decision p{animation:appear .3s ease-out both}#decision p:nth-child(2){animation-delay:.55s}#decision p:nth-child(3){animation-delay:1.35s}#decision p:nth-child(4){animation-delay:1.9s}#decision p:nth-child(5){animation-delay:2.7s}}
 @media(max-aspect-ratio:11/10){.capture{width:min(100%,48dvh);align-self:center;flex:none}.proof h1{font-size:min(11vw,6.1dvh)}}
 .plans{font-size:calc(1.96 * var(--u));font-variant-numeric:tabular-nums}
 .plans>div{padding:.55em 0;border-top:1px solid #444}.plans>div:last-child{border-bottom:1px solid #444}.plans h2{font-size:2.35em;letter-spacing:-.055em;margin:.05em 0}
