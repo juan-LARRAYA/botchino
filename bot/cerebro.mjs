@@ -59,7 +59,7 @@ async function buscarSimbolo(palabras) {
 }
 
 // ---------- respuestas ----------
-const AYUDA = `Hola, soy *botchino*. Te ayudo a invertir con tu cuenta de IOL. Probá escribirme:
+const AYUDA = `¡Hola! Soy *Sol*, la asistente de Botchino. Podés preguntarme con tus palabras por el simulador de IOL o probar estos ejemplos:
 
 • *perfil* — tu objetivo, plazo y riesgo
 • *cómo comprar* — los pasos para probar sin operar
@@ -182,15 +182,41 @@ async function confirmar(tel) {
 
 export { buscarSimbolo, leerCantidad, saldo, cartera, precio };
 
+async function contexto(tel, actual) {
+  if (!sql) return [];
+  const filas = await sql`select texto from eventos where telefono = ${tel} and tipo='entra'
+    and creado > now() - interval '15 minutes' order by id desc limit 5`;
+  if (filas[0]?.texto === actual) filas.shift();
+  return filas.map(f=>f.texto).filter(t=>t && !/^(?:s[ií]|no|c[oó]digo|compr|vend)|clave|contrase|token|pin\b/i.test(t)).slice(0,3).reverse();
+}
+
+// El MCP privado puede consultar a Sol sin escribir al chat ni operar.
+export async function consultarSol(tel, texto) {
+  if (typeof texto !== "string" || !texto.trim()) throw Error("Falta la consulta");
+  const lectura = await interpretar(texto);
+  if (!lectura) throw Error("Sol no pudo consultar el modelo");
+  if (lectura.respuesta) return lectura.respuesta;
+  const resultado = await resolverComando(tel, lectura.comando);
+  return resultado.caption ?? resultado;
+}
+
 export async function responder(tel, texto, derivarAlAgente) {
+  // Solo el texto original del usuario puede autorizar una operación.
+  if (/^si[.!]*$/.test(normalizar(texto))) {
+    try { return await confirmar(tel); }
+    catch { return "No pude verificar el resultado. Revisá tus operaciones en el simulador antes de volver a intentarlo."; }
+  }
+  texto = texto.replace(/^(?:hola[,! ]+)?sol\b[,:! ]*/i, "").trim() || "hola";
   const consulta = normalizar(texto);
+  if (/^si[.!]*$/.test(consulta)) return "Para confirmar, enviá solamente *SI*.";
   if (/^(?:dale|confirmo|de una)[.!]*$/.test(consulta)) return "Revisá la propuesta. Mandá *SI* para confirmar o *NO* para cancelar.";
-  const directo = /^si[.!]*$|^(?:no|cancelar?|cancela|codigo|ayuda|menu|perfil|saldo|cartera|caidas|puntas|grafico|grafica)\b|^(?:compr|vend|quiero comprar|quiero vender)|^¿?como (compro|comprar)\b/;
+  const directo = /^si[.!]*$|^(?:no|cancelar?|cancela)[.!]*$|^(?:codigo|ayuda|menu|perfil|saldo|cartera|caidas|puntas|grafico|grafica)\b|^(?:compr|vend|quiero comprar|quiero vender)|^¿?como (compro|comprar)\b/;
   if (!directo.test(consulta)) {
     if (derivarAlAgente && await derivarAlAgente()) return null;
     if (/^(hola|buenas)[! .]*$/.test(consulta)) return AYUDA;
     if (/^¿?como (?:esta|va) mi cartera/.test(consulta)) return resolverComando(tel,"gráfico cartera");
-    const lectura = await interpretar(texto);
+    const anteriores = await contexto(tel,texto).catch(()=>[]);
+    const lectura = await interpretar(texto, anteriores);
     if (lectura?.respuesta) return lectura.respuesta;
     if (lectura?.comando) texto = lectura.comando;
   }
@@ -201,9 +227,7 @@ async function resolverComando(tel, texto) {
   const t = normalizar(texto);
   const palabras = texto.trim().split(/\s+/);
   try {
-    // el SI tiene que ser todo el mensaje: "si, pero..." o "si?" no ejecutan nada
-    if (/^si[.!]*$/.test(t)) return await confirmar(tel);
-    if (/^(no|cancelar?|cancela)\b/.test(t)) return (await tomarPropuesta(tel)) ? "Cancelado. No se operó nada." : "Nada que cancelar.";
+    if (/^(no|cancelar?|cancela)[.!]*$/.test(t)) return (await tomarPropuesta(tel)) ? "Cancelado. No se operó nada." : "Nada que cancelar.";
     if (/^(mi )?perfil[.!?]*$/.test(t)) {
       const [fila] = await preparar() ? await sql`select preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by preferencias is not null desc limit 1` : [];
       const perfil = resumenPerfil(fila?.preferencias ?? {});
