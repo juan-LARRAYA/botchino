@@ -1,0 +1,13 @@
+{
+  "source": "IOL simulador via MCP get_asset_quote (market BCBA, term t1), modo read_only",
+  "capturedAt": "2026-12-12T15:18:24-03:00",
+  "note": "Snapshot de cotizacion y libro top-5. Sin intradiario de estos papeles: el worker no tenia MCP. El intradiario de YPFD visto a mano muestra el mismo rebote bid/ask que GGAL.",
+  "quotes": [
+    {"symbol":"GGAL","last":4981.87,"open":4932.5,"prevClose":4932.5,"high":5001.27,"low":4900.91,"variationPct":1.0009,"nominalVolume":178628,"cashVolume":882988979.64,"bid":{"price":4961.99,"size":394},"ask":{"price":4981.87,"size":480},"bids":[[4961.99,394],[4952.04,1214],[4942.1,1127],[4932.15,2677],[4922.21,3532]],"asks":[[4981.87,480],[4991.82,1108],[5001.76,1616],[5011.71,2492],[5021.65,1442]]},
+    {"symbol":"YPFD","last":5844.85,"open":5810,"prevClose":5810,"high":5921.48,"low":5768.51,"variationPct":0.5998,"nominalVolume":180087,"cashVolume":1051048958.5,"bid":{"price":5837.26,"size":305},"ask":{"price":5860.66,"size":693},"bids":[[5837.26,305],[5825.56,1184],[5813.87,1337],[5802.17,2609],[5790.47,3389]],"asks":[[5860.66,693],[5872.36,745],[5884.05,1444],[5895.75,1728],[5907.45,2248]]},
+    {"symbol":"PAMP","last":4413.27,"open":4450,"prevClose":4450,"high":4467.19,"low":4382.33,"variationPct":-0.8254,"nominalVolume":160938,"cashVolume":711799297.32,"bid":{"price":4413.27,"size":524},"ask":{"price":4430.96,"size":669},"bids":[[4413.27,524],[4404.42,1414],[4395.58,1184],[4386.74,1144],[4377.89,1650]],"asks":[[4430.96,669],[4439.8,1013],[4448.65,995],[4457.49,2373],[4466.33,2035]]},
+    {"symbol":"BMA","last":9809.06,"open":9685,"prevClose":9685,"high":9850.53,"low":9612.14,"variationPct":1.2809,"nominalVolume":148677,"cashVolume":1442159700.49,"bid":{"price":9809.06,"size":584},"ask":{"price":9848.37,"size":432},"bids":[[9809.06,584],[9789.4,1456],[9769.74,1189],[9750.09,2431],[9730.43,3677]],"asks":[[9848.37,432],[9868.03,1214],[9887.69,1878],[9907.35,2342],[9927,3490]]},
+    {"symbol":"ALUA","last":878.2,"open":871.5,"prevClose":871.5,"high":881.32,"low":867.91,"variationPct":0.7688,"nominalVolume":161599,"cashVolume":141187881.24,"bid":{"price":875.02,"size":614},"ask":{"price":878.52,"size":591},"bids":[[875.02,614],[873.26,1080],[871.51,1819],[869.76,1947],[868,3461]],"asks":[[878.52,591],[880.28,665],[882.03,1113],[883.78,1860],[885.54,1894]]},
+    {"symbol":"TXAR","last":714.07,"open":721,"prevClose":721,"high":724.52,"low":709.76,"variationPct":-0.9612,"nominalVolume":160384,"cashVolume":115167848.81,"bid":{"price":711.13,"size":522},"ask":{"price":713.98,"size":347},"bids":[[711.13,522],[709.71,1352],[708.28,1453],[706.86,2095],[705.43,2674]],"asks":[[713.98,347],[715.41,1083],[716.83,2050],[718.26,2004],[719.68,3598]]}
+  ]
+}

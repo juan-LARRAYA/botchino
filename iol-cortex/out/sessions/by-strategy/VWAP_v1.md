@@ -1,0 +1,8 @@
+- 2026-12-12T19:05:33.848Z · s-20261212190533-improve-b31e3d7b9f9f-0 · Improve · Performance Analyst, Risk y Quant · none · improve · GGAL · 1/3 · VWAP@v4 · Superó los controles de prueba. Δ $4169.55
+- 2026-12-12T19:05:33.993Z · s-20261212190533-improve-e370613f3f7e-0 · Improve · Performance Analyst, Risk y Quant · none · improve · GGAL · 1/3 · VWAP@v5 · Falla · 2 cierres, mínimo 3 Δ $1436.93
+- 2026-12-12T19:05:34.006Z · s-20261212190534-improve-e370613f3f7e-1 · Improve · Performance Analyst, Risk y Quant · none · improve · GGAL · 2/3 · VWAP@v10 · Falla · 2 cierres, mínimo 3 Δ $1136.29
+- 2026-12-12T19:05:34.019Z · s-20261212190534-improve-e370613f3f7e-2 · Improve · Performance Analyst, Risk y Quant · none · improve · GGAL · 3/3 · VWAP@v15 · Falla · 2 cierres, mínimo 3 · Falla · Δ $913.37, debe superar $1000.00 Δ $913.37
+- 2026-12-12T19:07:27.853Z · s-20261212190727-improve-5ff7bf27aa6f-0 · Improve · Performance Analyst, Risk y Quant · none · improve · GGAL · 1/3 · VWAP@v4 · Superó los controles de prueba. Δ $4169.55
+- 2026-12-12T19:07:27.964Z · s-20261212190727-improve-5eb8d0aceaae-0 · Improve · Performance Analyst, Risk y Quant · none · improve · GGAL · 1/3 · VWAP@v5 · Falla · 2 cierres, mínimo 3 Δ $1436.93
+- 2026-12-12T19:07:27.972Z · s-20261212190727-improve-5eb8d0aceaae-1 · Improve · Performance Analyst, Risk y Quant · none · improve · GGAL · 2/3 · VWAP@v10 · Falla · 2 cierres, mínimo 3 Δ $1136.29
+- 2026-12-12T19:07:27.979Z · s-20261212190727-improve-5eb8d0aceaae-2 · Improve · Performance Analyst, Risk y Quant · none · improve · GGAL · 3/3 · VWAP@v15 · Falla · 2 cierres, mínimo 3 · Falla · Δ $913.37, debe superar $1000.00 Δ $913.37

@@ -1,0 +1,10 @@
+date: "2026-12-12"
+start: "14:00:00"
+hold: "16:00:00"
+cutoff: "16:50:00"
+targetTime: "16:55:00"
+freeze: "17:00:00"
+ARS: { initial: 10000000, target: 100000000, minimum: 100000 }
+USD: { initial: 10000, target: 100000, minimum: 100 }
+maxAgeSeconds: 60
+cancelSeconds: 90

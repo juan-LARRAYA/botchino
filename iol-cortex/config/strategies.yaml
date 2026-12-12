@@ -1,0 +1,46 @@
+# Capital en ARS por estrategia, dividido entre sus papeles elegibles.
+# Límites en puntos porcentuales. Se reserva el capital completo aun sin datos.
+account: { capital: 1000000, max_exposure_pct: 60 }
+# Horizonte, costo y profundidad en config/governance.yaml.
+strategies:
+  - id: Ruptura
+    version: 1
+    kind: breakout
+    params: { window: 5, stop_pct: 0.65, target_pct: 1.2 }
+    applies_to: { markets: [ BCBA ], symbols: "*", exclude: [] }
+    capital: 200000
+    max_position_pct: 80
+    max_daily_loss_pct: 2
+  - id: VWAP
+    version: 1
+    kind: vwap_reclaim
+    params: { window: 10, stop_pct: 0.7, target_pct: 1.5 }
+    applies_to: { markets: [ BCBA ], symbols: "*", exclude: [ TXAR ] }
+    capital: 200000
+    max_position_pct: 80
+    max_daily_loss_pct: 2
+  - id: Reversión
+    version: 1
+    kind: mean_reversion
+    params: { window: 12, k: 1.5, stop_pct: 0.8 }
+    applies_to: { markets: [ BCBA ], symbols: [ GGAL, YPFD, BMA, PAMP ], exclude: [] }
+    capital: 200000
+    max_position_pct: 75
+    max_daily_loss_pct: 2
+  - id: Tendencia
+    version: 1
+    kind: ema_trend
+    params: { fast: 5, slow: 15, stop_pct: 0.8, target_pct: 1.8 }
+    applies_to: { markets: [ BCBA ], symbols: "*", exclude: [] }
+    capital: 200000
+    max_position_pct: 90
+    max_daily_loss_pct: 2
+  - id: Pares
+    version: 1
+    kind: pairs_ratio
+    params: { window: 20, k: 2.5, stop_pct: 0.8 }
+    applies_to: { markets: [ BCBA ], symbols: [ GGAL, BMA ], exclude: [] }
+    capital: 200000
+    max_position_pct: 75
+    max_daily_loss_pct: 2
+    enabled: true

@@ -1,0 +1,28 @@
+{
+  "id": "s-20261212190533-improve-e370613f3f7e-0",
+  "agent": "improve-e370613f3f7e",
+  "agentName": "Improve · Performance Analyst, Risk y Quant",
+  "trigger": "improve · GGAL · 1/3",
+  "startedAt": "2026-12-12T19:05:33.990Z",
+  "provider": "none",
+  "model": null,
+  "strategies": [
+    "VWAP",
+    "VWAP@v1"
+  ],
+  "proposals": [
+    "VWAP@v2",
+    "VWAP@v3",
+    "VWAP@v4",
+    "VWAP@v5",
+    "VWAP@v6"
+  ],
+  "reads": [
+    "config/governance.yaml",
+    "src/lab · GGAL 1m"
+  ],
+  "endedAt": "2026-12-12T19:05:33.993Z",
+  "durationMs": 3,
+  "result": "VWAP@v5 · Falla · 2 cierres, mínimo 3 Δ $1436.93",
+  "executedWith": "reglas"
+}

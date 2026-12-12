@@ -1,0 +1,56 @@
+id: intradiario-costo-consciente
+name: Intradiario costo consciente
+description: VWAP y reversión a la media con un filtro de dos veces el costo.
+horizon: intraday
+idle_cash: cash
+teams:
+  - { id: analisis, name: Análisis, enabled: true }
+  - { id: control, name: Control, enabled: true }
+members:
+  - id: quant
+    name: Quant
+    team: analisis
+    role: analista
+    enabled: true
+    hooks: [signal]
+    tools: [replay.metrics, replay.strategies]
+  - id: performance
+    name: Performance Analyst
+    team: analisis
+    role: analista
+    enabled: true
+    hooks: [round:end]
+    tools: [replay.metrics, replay.strategies]
+  - id: riesgo
+    name: Risk
+    team: control
+    role: riesgo
+    enabled: true
+    hooks: [blocked, fill, round:end]
+    tools: [replay.metrics, replay.strategies, debate.proposal, replay.hooks]
+model_calls_per_round:
+  quant: 2
+  performance: 1
+  riesgo: 1
+strategies: [VWAP, Reversión]
+universe:
+  market: BCBA
+  selection:
+    mode: auto
+    symbols: [GGAL, BMA, YPFD, PAMP, ALUA, TXAR]
+    auto: { top_n: 3, rank_by: edge_after_cost, require_gates: true }
+governance:
+  approval: auto
+  horizon_bars: 20
+  cost_multiple: 2
+  depth_multiple: 5
+  min_closed_trades: 3
+  min_delta_pct: 0.5
+  max_dd_worsening_pp: 0.5
+  probation_rounds: 2
+  rollback_delta_pct: 0.5
+  max_drawdown_pct: 2
+risk:
+  max_exposure_pct: 60
+  max_daily_loss_pct: 1.5
+  max_trades_per_day: 10

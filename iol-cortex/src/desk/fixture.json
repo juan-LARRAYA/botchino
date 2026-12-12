@@ -1,0 +1,395 @@
+{
+  "generatedAt": "2026-12-11T16:03:00Z",
+  "source": {
+    "kind": "iol-simulator-capture",
+    "symbols": [
+      "GGAL",
+      "YPFD",
+      "PAMP",
+      "ALUA"
+    ],
+    "capturedAt": "2026-12-11T16:02:00Z",
+    "note": "Ejemplo ficticio para visualizar la mesa."
+  },
+  "diagnosis": {
+    "strategy": "Impulso",
+    "netPnl": -18420,
+    "grossPnl": -10420,
+    "commissions": 8000,
+    "spreadCost": 7220,
+    "causes": [
+      {
+        "cause": "Spread",
+        "amount": 7220,
+        "evidence": "La diferencia entre puntas encareció las entradas."
+      },
+      {
+        "cause": "Comisiones",
+        "amount": 8000,
+        "evidence": "Costos de 16 ejecuciones."
+      },
+      {
+        "cause": "Señales falsas",
+        "amount": 1200,
+        "evidence": "Dos rupturas se revirtieron."
+      },
+      {
+        "cause": "Posición abierta",
+        "amount": 2000,
+        "evidence": "Pérdida al cierre de la ventana."
+      }
+    ]
+  },
+  "scanner": [
+    {
+      "symbol": "GGAL",
+      "score": 92,
+      "spreadPct": 0.05,
+      "volatilityPct": 1,
+      "edgeAfterCostPct": 0.4,
+      "trend": "up",
+      "relVolume": 2,
+      "verdict": "candidate",
+      "reasons": [
+        "Spread bajo y volumen alto"
+      ]
+    },
+    {
+      "symbol": "YPFD",
+      "score": 81,
+      "spreadPct": 0.08,
+      "volatilityPct": 1,
+      "edgeAfterCostPct": 0.23,
+      "trend": "up",
+      "relVolume": 1.6,
+      "verdict": "candidate",
+      "reasons": [
+        "Tendencia alcista sostenida"
+      ]
+    },
+    {
+      "symbol": "PAMP",
+      "score": 63,
+      "spreadPct": 0.12,
+      "volatilityPct": 1,
+      "edgeAfterCostPct": 0.01,
+      "trend": "flat",
+      "relVolume": 1.2,
+      "verdict": "watch",
+      "reasons": [
+        "Volumen irregular"
+      ]
+    },
+    {
+      "symbol": "ALUA",
+      "score": 32,
+      "spreadPct": 0.4,
+      "volatilityPct": 1,
+      "edgeAfterCostPct": -0.22,
+      "trend": "flat",
+      "relVolume": 0.7999999999999998,
+      "verdict": "avoid",
+      "reasons": [
+        "El costo supera la ventaja"
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "dataWindow": {
+        "from": "2026-12-11T14:00:00Z",
+        "to": "2026-12-11T14:59:00Z",
+        "bars": 60
+      },
+      "champion": {
+        "id": "Impulso",
+        "version": 1,
+        "params": {
+          "maxSpreadPct": 0.3,
+          "relVolume": 1
+        }
+      },
+      "championResult": {
+        "netPnl": -16120,
+        "maxDrawdownPct": 1.84,
+        "trades": 5,
+        "fees": 5000
+      },
+      "challengers": [],
+      "trades": [
+        {
+          "t": "2026-12-11T14:00:00Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 100,
+          "price": 6050,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:05:00Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 100,
+          "price": 6030,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:10:00Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 100,
+          "price": 6040,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:15:00Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 100,
+          "price": 6010,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:20:00Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 100,
+          "price": 6020,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:25:00Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 100,
+          "price": 6000,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:30:00Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 100,
+          "price": 6010,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:35:00Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 100,
+          "price": 5960,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:40:00Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 100,
+          "price": 5980,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T14:45:00Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 100,
+          "price": 5988.8,
+          "strategy": "Impulso v1",
+          "fee": 500
+        }
+      ],
+      "events": [
+        {
+          "type": "trade.closed",
+          "detail": "GGAL cerró con pérdida.",
+          "t": "2026-12-11T14:55:00Z"
+        }
+      ],
+      "lessons": [
+        "Limitar el spread."
+      ]
+    },
+    {
+      "round": 2,
+      "dataWindow": {
+        "from": "2026-12-11T15:00:00Z",
+        "to": "2026-12-11T15:59:00Z",
+        "bars": 60
+      },
+      "champion": {
+        "id": "Impulso",
+        "version": 1,
+        "params": {
+          "maxSpreadPct": 0.3,
+          "relVolume": 1
+        }
+      },
+      "championResult": {
+        "netPnl": -2300,
+        "maxDrawdownPct": 0.94,
+        "trades": 3,
+        "fees": 3000
+      },
+      "challengers": [
+        {
+          "id": "Impulso",
+          "version": 2,
+          "parent": 1,
+          "author": "Quant Research",
+          "hypothesis": "Evitar entradas con puntas separadas reduce el costo.",
+          "changes": {
+            "maxSpreadPct": {
+              "from": 0.3,
+              "to": 0.1
+            }
+          },
+          "evidence": "El spread costó $ 7.220 en R1.",
+          "result": {
+            "netPnl": 6100,
+            "maxDrawdownPct": 0.38,
+            "trades": 3,
+            "fees": 3000
+          },
+          "deltaVsChampion": 8400,
+          "decision": "promoted",
+          "reason": "Mejoró el neto y bajó el drawdown."
+        },
+        {
+          "id": "Impulso",
+          "version": 3,
+          "parent": 1,
+          "author": "Risk Desk",
+          "hypothesis": "Exigir más volumen filtra rupturas falsas.",
+          "changes": {
+            "relVolume": {
+              "from": 1,
+              "to": 2
+            }
+          },
+          "evidence": "Dos rupturas fallidas en R1.",
+          "result": {
+            "netPnl": -3010,
+            "maxDrawdownPct": 0.99,
+            "trades": 2,
+            "fees": 2000
+          },
+          "deltaVsChampion": -710,
+          "decision": "rejected",
+          "reason": "Perdió dos entradas rentables."
+        }
+      ],
+      "trades": [
+        {
+          "t": "2026-12-11T15:00:00Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 100,
+          "price": 5960,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T15:05:00Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 100,
+          "price": 5970,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T15:10:00Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 100,
+          "price": 5985,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T15:15:00Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 100,
+          "price": 5960,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T15:20:00Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 100,
+          "price": 6014,
+          "strategy": "Impulso v1",
+          "fee": 500
+        },
+        {
+          "t": "2026-12-11T15:25:00Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 100,
+          "price": 6036,
+          "strategy": "Impulso v1",
+          "fee": 500
+        }
+      ],
+      "events": [
+        {
+          "type": "trade.closed",
+          "detail": "Se cerró la última operación en GGAL.",
+          "t": "2026-12-11T15:55:00Z"
+        },
+        {
+          "type": "hook.fired",
+          "detail": "El cierre activó la revisión de resultados.",
+          "t": "2026-12-11T15:56:00Z"
+        },
+        {
+          "type": "agent.woken",
+          "detail": "El analista recuperó la lección de R1.",
+          "t": "2026-12-11T15:57:00Z"
+        },
+        {
+          "type": "experiment.run",
+          "detail": "Se compararon las dos propuestas de R1 en R2.",
+          "t": "2026-12-11T15:58:00Z"
+        },
+        {
+          "type": "strategy.promoted",
+          "detail": "Impulso v2 pasó a ser champion para R3.",
+          "t": "2026-12-11T15:59:00Z"
+        }
+      ],
+      "lessons": [
+        "Conservar el filtro de volumen."
+      ]
+    }
+  ],
+  "memory": [
+    {
+      "id": "1",
+      "round": 1,
+      "lesson": "Limitar el spread antes de entrar.",
+      "evidence": "El spread explicó $ 7.220 de pérdida.",
+      "appliedInRound": 2
+    },
+    {
+      "id": "2",
+      "round": 2,
+      "lesson": "Conservar el filtro de volumen actual.",
+      "evidence": "Exigir el doble de volumen empeoró el neto en $ 710."
+    }
+  ]
+}

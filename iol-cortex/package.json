@@ -1,0 +1,23 @@
+{
+  "name": "iol-cortex",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "replay": "bun src/replay.ts",
+    "learn": "bun src/learning/cli.ts",
+    "improve": "bun src/learning/improve.ts",
+    "desk": "bun src/desk/server.ts",
+    "matrix": "bun src/matrix/cli.ts",
+    "tui": "bun src/tui/main.ts",
+    "start": "bun src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "effect": "^3", "react": "^19", "react-dom": "^19", "lightweight-charts": "^5", "yaml": "^2"
+  },
+  "devDependencies": {
+    "@types/bun": "latest", "@types/react": "^19", "@types/react-dom": "^19", "typescript": "^5.9"
+  }
+}

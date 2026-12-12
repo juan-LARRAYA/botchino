@@ -1,0 +1,1 @@
+- 2026-12-12T18:51:56.256Z · s-20261212185156-orquestador-0 · Account Manager · none · rollback: ggal-v2 · Rollback no disponible aún en la mesa (HTTP 405 en http://127.0.0.1:3418/api/rollback).
