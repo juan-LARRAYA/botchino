@@ -77,7 +77,8 @@ async function llamar(nombre, args = {}, privado = false) {
       if (p.frecuencia === "personal" && !frecuenciaTexto(p)) return "frecuencia personal requiere intervalo entero 1-999 y unidad min|h|d|w|mo.";
       await sql`update usuarios set preferencias = ${JSON.stringify(p)}, estrategia = ${estrategiaEnTexto(p, p.notas)} where telefono = ${fila.telefono}`;
     }
-    return JSON.stringify({ preferencias: p, resumen: resumenPerfil(p), faltan: faltantes(p) });
+    const faltan = faltantes(p);
+    return JSON.stringify({ onboarding_completo: faltan.length === 0, preferencias: p, resumen: resumenPerfil(p), faltan });
   }
   if (nombre === "enviar_grafico") {
     const s = String(args.simbolo || "").trim().toUpperCase();
@@ -111,7 +112,7 @@ async function atender(m, privado) {
       protocolVersion: m.params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "botchino", version: "1.0.0" },
-      instructions: "Botchino conecta tu Claude con WhatsApp y con la cuenta de IOL del usuario; todo opera en el simulador de IOL (no es dinero real). Al conectarte, llamá primero a ver_perfil. Si faltan respuestas, hacé el onboarding: preguntale al usuario en el chat una pregunta por vez, mostrando sus opciones, y guardá cada respuesta con guardar_perfil antes de seguir. Si ver_perfil no devuelve faltantes, no repitas el onboarding. El onboarding es en este chat: no lo mandes por WhatsApp. Leé la estrategia, revisá la cartera y escribile solo si algo se desvía. Para operar, usá proponer_orden: nada se ejecuta sin el SI del usuario.",
+      instructions: "Botchino conecta tu Claude con WhatsApp y con la cuenta de IOL del usuario; todo opera en el simulador de IOL (no es dinero real). Al conectarte, llamá primero a ver_perfil. Si onboarding_completo es false, preguntale en el chat solo lo que está en faltan, una pregunta por vez y mostrando sus opciones, y guardá cada respuesta con guardar_perfil. Si onboarding_completo es true, no repitas el cuestionario: mostrale un resumen corto de su perfil (el campo resumen), preguntale si sigue vigente o si quiere cambiar algo, y guardá con guardar_perfil solo lo que cambie. El onboarding es en este chat: no lo mandes por WhatsApp. Leé la estrategia, revisá la cartera y escribile solo si algo se desvía. Para operar, usá proponer_orden: nada se ejecuta sin el SI del usuario.",
     });
   }
   if (m.method === "ping") return res({});
