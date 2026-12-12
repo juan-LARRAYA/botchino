@@ -1,10 +1,9 @@
 // Conector MCP de Botchino para Claude (HTTP, JSON-RPC). En Claude: Conectores → Agregar conector personalizado →
 // https://<dominio>/api/mcp. Cada herramienta respeta los permisos que el dueño prende y apaga en /panel.
-import { iol, resumenCuenta } from "../bot/iol.mjs";
+import { iol, resumenCuenta, carteraResumida } from "../bot/iol.mjs";
 import { buscarSimbolo, armarPropuesta } from "../bot/cerebro.mjs";
 import { enviar, enviarImagen, canon } from "../bot/whatsapp.mjs";
 import { sql, preparar, permitido, evento } from "../bot/db.mjs";
-import { carteraResumida } from "./datos.mjs";
 
 import { resumenPerfil } from "../comun/estrategia.js";
 import { autorizado, conversar, privadas } from "../bot/agente.mjs";

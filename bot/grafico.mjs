@@ -1,7 +1,6 @@
 import { Resvg } from "@resvg/resvg-js";
 import { createRequire } from "node:module";
-import { iol, resumenCuenta } from "./iol.mjs";
-import { carteraResumida } from "../api/datos.mjs";
+import { iol, resumenCuenta, carteraResumida } from "./iol.mjs";
 const require = createRequire(import.meta.url);
 const fonts = [require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans.ttf"), require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf")];
 const fmt = n => Number(n).toLocaleString("es-AR",{maximumFractionDigits:2});

@@ -4,56 +4,29 @@ Equipo BotChino · HackaIOL (12/12/2026). Todo el código de este repo se escrib
 
 Operamos contra el **simulador de IOL** del hackathon, solo por el MCP y la API de IOL (operar en la web de IOL es dinero real).
 
-## ¿Dónde corre el bot?
+## Dónde corre Botchino
 
-**El bot corre en Vercel, en [bochino.vercel.app](https://bochino.vercel.app).** Cada mensaje de WhatsApp activa la función `/api/whatsapp`. La computadora del equipo puede estar apagada. Neon guarda las propuestas entre mensajes. El agente externo es opcional y corre en tu propio backend.
+El bot funciona en [Vercel](https://bochino.vercel.app). Podés apagar la computadora del equipo y seguir usando WhatsApp. La web pública incluye el [simulador](https://bochino.vercel.app/empezar) y el [dashboard de Facu](https://bochino.vercel.app/dashboard).
 
 ```mermaid
-flowchart TD
-  U["Tu WhatsApp"] <-->|mensajes| WA["Meta · WhatsApp Cloud API"]
-  subgraph V["Vercel · bochino.vercel.app"]
-    WH["/api/whatsapp · verifica la firma"]
-    BOT["bot/whatsapp.mjs · valida el número y responde"]
-    C["bot/cerebro.mjs · consultas, propuestas y SI / NO"]
-    A["bot/agente.mjs · bandeja privada"]
-    MCP["/api/mcp · conector Botchino"]
-    WEB["Landing, /empezar y /panel"]
-    CU["/api/cuenta · acceso, estrategia y permisos"]
-    DAT["/api/datos · datos de la landing"]
-    G["/api/grafico · cotización en PNG"]
-    D["/dashboard · IOL Cortex"]
-    D --> HIST["Snapshot de la mesa y la matriz de Facu"]
-    WEB --> G
-    G --> I
-    I["bot/iol.mjs · cliente del simulador"]
-    WH --> BOT
-    BOT <--> C
-    BOT -->|chat con agente conectado| A
-    MCP <--> A
-    MCP -->|mensajes y propuestas| BOT
-    MCP --> C
-    WEB --> CU
-    WEB --> DAT
-    CU -->|código de acceso| BOT
-    C <--> I
-    DAT --> I
-    MCP --> I
-  end
-  WA -->|POST firmado| WH
-  BOT -->|respuesta| WA
-  AG["Tu backend · agente"] <-->|leer_whatsapp y responder_whatsapp| MCP
-  CL["Claude del usuario"] <-->|herramientas| MCP
-  CL <--> IM["MCP de IOL"]
-  IM <--> SIM["Simulador IOL"]
-  I <-->|API de IOL| SIM
-  CU <--> DB[("Neon · Postgres")]
-  A <--> DB
-  C <--> DB
-  MCP <--> DB
-  OP["Operador VCA · local"] --> VIS["Visor · local"]
-  VIS -->|mercado| SIM
-  OP --> IM
+flowchart TB
+  WA["WhatsApp · Meta"] <-->|Mensajes y gráficos| BOT
+  WEB["Navegador"] -->|Abrir la web| BOT
+  CLAUDE["Claude o tu agente"] <-->|Conector MCP| BOT
+
+  BOT["BOTCHINO EN VERCEL<br/>Web, panel y dashboard<br/>Bot de WhatsApp y gráficos<br/>Conector MCP y control de órdenes"]
+
+  BOT <-->|Consultas en lenguaje natural| IA["GPT-4.1 mini<br/>Vercel AI Gateway"]
+  BOT <-->|Precios, cartera y órdenes| IOL["Simulador IOL"]
+  BOT <-->|Perfiles y propuestas| DB[("Neon · Postgres")]
+  DESK["IOL Cortex · local"] -->|Resultados guardados| BOT
+
+  style BOT fill:#102e20,stroke:#25d366,stroke-width:2px,color:#fff
 ```
+
+**Quién responde.** Botchino resuelve los comandos directos. GPT-4.1 mini interpreta preguntas en lenguaje natural y explica conceptos. Las cifras provienen del simulador de IOL. Claude se conecta por separado para revisar tu estrategia y proponer operaciones.
+
+**Quién decide.** El bot muestra la propuesta con precio, comisión y total. Solo un mensaje de confirmación **SI** dentro de los dos minutos puede enviar la orden al simulador. **NO** cancela la propuesta.
 
 ## Acceso libre
 
@@ -76,6 +49,8 @@ Si Meta devuelve 131047, iniciá el chat enviando **código** desde el teléfono
 En Meta, verificá que la app esté suscripta a `messages` y que el callback sea **`https://bochino.vercel.app/api/whatsapp`**. El dominio del proyecto de la hackatón se escribe **bochino**, sin la primera «t». Mandá un mensaje nuevo y buscá el POST en los registros de Vercel. Si Meta rechaza al destinatario con el código `131030`, verificá ese número en la lista de prueba de Meta. Habilitarlo en el panel de BotChino por sí solo no alcanza.
 
 ### Probar el bot localmente
+
+En Vercel la IA usa la identidad OIDC del proyecto. Para probarla localmente configurá AI_GATEWAY_API_KEY o VERCEL_OIDC_TOKEN. Sin esas variables siguen disponibles los comandos directos.
 
 Con Node.js 20 o posterior, ejecutá `npm ci` y creá un archivo `.env` privado en la raíz. Para consultar el simulador, configurá `IOL_USER` e `IOL_PASS`. Arrancá `node bot/server.mjs`. Desde otra terminal de PowerShell, probá el motor de respuestas sin enviar un WhatsApp.
 

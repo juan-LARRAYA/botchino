@@ -1,6 +1,7 @@
 // El cerebro del asistente: entiende mensajes en castellano y contesta con datos de IOL.
 // Nada se compra ni se vende sin un SI explícito del usuario, y la propuesta vence a los 2 minutos.
 import { iol, hoy, universo as universoIol, resumenCuenta } from "./iol.mjs";
+import { interpretar } from "./ia.mjs";
 import { resumenPerfil } from "../comun/estrategia.js";
 import { sql, preparar, permitido, evento } from "./db.mjs";
 
@@ -182,11 +183,26 @@ async function confirmar(tel) {
 export { buscarSimbolo, leerCantidad, saldo, cartera, precio };
 
 export async function responder(tel, texto, derivarAlAgente) {
+  const consulta = normalizar(texto);
+  if (/^(?:dale|confirmo|de una)[.!]*$/.test(consulta)) return "Revisá la propuesta. Mandá *SI* para confirmar o *NO* para cancelar.";
+  const directo = /^si[.!]*$|^(?:no|cancelar?|cancela|codigo|ayuda|menu|perfil|saldo|cartera|caidas|puntas|grafico|grafica)\b|^(?:compr|vend|quiero comprar|quiero vender)|^¿?como (compro|comprar)\b/;
+  if (!directo.test(consulta)) {
+    if (derivarAlAgente && await derivarAlAgente()) return null;
+    if (/^(hola|buenas)[! .]*$/.test(consulta)) return AYUDA;
+    if (/^¿?como (?:esta|va) mi cartera/.test(consulta)) return resolverComando(tel,"gráfico cartera");
+    const lectura = await interpretar(texto);
+    if (lectura?.respuesta) return lectura.respuesta;
+    if (lectura?.comando) texto = lectura.comando;
+  }
+  return resolverComando(tel, texto);
+}
+
+async function resolverComando(tel, texto) {
   const t = normalizar(texto);
   const palabras = texto.trim().split(/\s+/);
   try {
     // el SI tiene que ser todo el mensaje: "si, pero..." o "si?" no ejecutan nada
-    if (/^(si|dale|confirmo|de una)[.!]*$/.test(t)) return await confirmar(tel);
+    if (/^si[.!]*$/.test(t)) return await confirmar(tel);
     if (/^(no|cancelar?|cancela)\b/.test(t)) return (await tomarPropuesta(tel)) ? "Cancelado. No se operó nada." : "Nada que cancelar.";
     if (/^(mi )?perfil[.!?]*$/.test(t)) {
       const [fila] = await preparar() ? await sql`select preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by preferencias is not null desc limit 1` : [];
@@ -209,9 +225,8 @@ export async function responder(tel, texto, derivarAlAgente) {
       if (!i) return "Pedime *gráfico GGAL* o *gráfico cartera*.";
       return await cotizacionGrafica(i.s);
     }
-    if (derivarAlAgente && !/^(compr|quiero comprar|vend|quiero vender|ayuda|menu)/.test(t)
-      && await derivarAlAgente()) return null;
     if (/^(hola|buenas|ayuda|menu|que podes hacer|\?)/.test(t) || !t) return AYUDA;
+    if (/^(precio|puntas|caja|libro|book)\b/.test(t) && !await permitido("ver_mercado")) return sinPermiso("ver el mercado");
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero)/.test(t)) return await saldo();
     if (/(cartera|activos|tenencias|posiciones|que tengo)/.test(t)) return await cartera();
     if (/(caida|caidas|cayo|bajo|barato|oportunidad)/.test(t)) return await caidas();
@@ -221,6 +236,7 @@ export async function responder(tel, texto, derivarAlAgente) {
       const i = await buscarSimbolo(palabras.slice(1));
       return i ? await puntas(i) : "¿De qué papel? Por ejemplo *puntas GGAL*.";
     }
+    if (!await permitido("ver_mercado")) return sinPermiso("ver el mercado");
     const i = await buscarSimbolo(palabras.filter((p) => !/^(precio|cotizacion|cuanto|esta|vale|de|el|la)$/.test(normalizar(p))));
     if (i) return await precio(i);
     return `No te entendí. ${AYUDA.split("\n").slice(2).join("\n")}`;

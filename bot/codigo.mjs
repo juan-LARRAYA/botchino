@@ -3,7 +3,6 @@ import { sql, preparar } from "./db.mjs";
 
 export async function generarCodigo(tel) {
   if (!await preparar()) throw new Error("Falta Neon");
-  const hash = s => crypto.createHash("sha256").update((process.env.SESION_SECRETO || process.env.WA_APP_SECRET || "botchino") + s).digest("hex");
   const ult = (await sql`select creado from eventos where telefono = ${tel} and tipo = 'codigo' order by creado desc limit 1`)[0];
   if (ult && Date.now() - new Date(ult.creado).getTime() < 30_000) return null;
   const codigo = String(crypto.randomInt(0, 1e6)).padStart(6, "0");
@@ -13,3 +12,20 @@ export async function generarCodigo(tel) {
   await sql`insert into eventos (telefono, tipo) values (${tel}, 'codigo')`;
   return `Tu código de Botchino es *${codigo}*. Vence en 10 minutos. Si no lo pediste, ignoralo.`;
 }
+
+const SECRETO = () => process.env.SESION_SECRETO || process.env.WA_APP_SECRET;
+export const firmar = (v) => crypto.createHmac("sha256", SECRETO()).update(v).digest("base64url");
+export const hash = (s) => crypto.createHash("sha256").update(SECRETO() + s).digest("hex");
+export function sesion(request) {
+  const c = (request.headers.get("cookie") ?? "").match(/(?:^|;\s*)bc=([^;]+)/)?.[1];
+  if (!c) return null;
+  let valor;
+  try { valor = decodeURIComponent(c); } catch { return null; }
+  const [tel, vence, firma] = valor.split(".");
+  if (!tel || !(Number(vence) > Date.now()) || firma !== firmar(`${tel}.${vence}`)) return null;
+  return tel;
+}
+export const cookie = (tel) => {
+  const vence = Date.now() + 30 * 86400e3;
+  return `bc=${encodeURIComponent(`${tel}.${vence}.${firmar(`${tel}.${vence}`)}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}`;
+};

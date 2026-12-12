@@ -1,5 +1,5 @@
 // Datos en vivo para la landing: los papeles más operados y el valor de la cuenta del equipo.
-import { universo, resumenCuenta } from "../bot/iol.mjs";
+import { universo, resumenCuenta, carteraResumida } from "../bot/iol.mjs";
 
 export async function GET() {
   try {
@@ -15,16 +15,4 @@ export async function GET() {
   } catch (e) {
     return Response.json({ error: e.message }, { status: 502 });
   }
-}
-
-// cada papel con su valor, su peso dentro de lo invertido en su moneda y cuánto gana o pierde
-export function carteraResumida(c) {
-  const filas = (c.posiciones?.positions ?? []).map((p) => {
-    const q = Number(p.quantity), pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
-    const valor = q * Number(p.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1);
-    return { s: p.instrument?.symbol, moneda: String(p.instrument?.currency).toUpperCase(), valor, ganancia: costo ? (valor / costo - 1) * 100 : 0 };
-  });
-  const tot = {};
-  for (const f of filas) tot[f.moneda] = (tot[f.moneda] ?? 0) + f.valor;
-  return filas.map((f) => ({ ...f, peso: tot[f.moneda] ? (f.valor / tot[f.moneda]) * 100 : 0 })).sort((x, y) => y.valor - x.valor);
 }
