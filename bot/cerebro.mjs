@@ -1,11 +1,26 @@
 // El cerebro del asistente: entiende mensajes en castellano y contesta con datos de IOL.
 // Nada se compra ni se vende sin un SI explícito del usuario, y la propuesta vence a los 2 minutos.
 import { iol, hoy, universo as universoIol, resumenCuenta } from "./iol.mjs";
+import { sql, preparar, permitido, evento } from "./db.mjs";
 
 // Si corre al lado del visor usa su historia (caídas de la última media hora); si no, va directo a IOL.
 const VISOR = process.env.VISOR_URL || null;
 const VENCE_MS = 2 * 60 * 1000;
-const pendientes = new Map(); // telefono -> { orden, resumen, t }
+const pendientes = new Map(); // telefono -> { orden, resumen, t } (sin base de datos)
+
+// Las propuestas se guardan en Neon: en Vercel cada mensaje puede caer en otra instancia.
+async function guardarPropuesta(tel, orden, resumen, porque) {
+  if (await preparar()) await sql`insert into propuestas (telefono, orden, resumen, porque, creada) values (${tel}, ${JSON.stringify(orden)}, ${resumen}, ${porque ?? null}, now())
+    on conflict (telefono) do update set orden = excluded.orden, resumen = excluded.resumen, porque = excluded.porque, creada = now()`;
+  else pendientes.set(tel, { orden, resumen, t: Date.now() });
+}
+async function tomarPropuesta(tel) {
+  if (await preparar()) {
+    const f = await sql`delete from propuestas where telefono = ${tel} returning orden, resumen, extract(epoch from creada) * 1000 as t`;
+    return f[0] ? { orden: typeof f[0].orden === "string" ? JSON.parse(f[0].orden) : f[0].orden, resumen: f[0].resumen, t: Number(f[0].t) } : null;
+  }
+  const p = pendientes.get(tel); pendientes.delete(tel); return p ?? null;
+}
 
 // ---------- formato ----------
 const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -127,6 +142,11 @@ async function proponer(tel, lado, texto, palabras) {
   if (!i) return `¿Qué papel querés ${lado === "buy" ? "comprar" : "vender"}? Escribí el símbolo, por ejemplo *${lado === "buy" ? "comprar" : "vender"} 10 GGAL*.`;
   const c = leerCantidad(texto);
   if (!c) return `¿Cuánto? Por ejemplo *${lado === "buy" ? "comprar" : "vender"} 10 ${i.s}* o *${lado === "buy" ? "comprar" : "vender"} $100.000 de ${i.s}*.`;
+  return armarPropuesta(tel, lado, i, c);
+}
+
+// Arma la propuesta con la mejor punta y el costo que calcula IOL, la guarda y devuelve el mensaje para WhatsApp.
+export async function armarPropuesta(tel, lado, i, c, porque) {
   const d = await iol.puntas(i.s, i.mercado || "BCBA");
   const mejor = lado === "buy" ? d.asks?.[0] : d.bids?.[0];
   if (!mejor) return `Ahora no hay nadie ${lado === "buy" ? "vendiendo" : "comprando"} ${i.s}. Probá en un rato.`;
@@ -140,26 +160,33 @@ async function proponer(tel, lado, texto, palabras) {
   const est = await iol.estimar(orden);
   const m = signo(est.amount?.currency ?? i.moneda);
   const importe = Number(est.amount?.value), com = Number(est.commission?.value ?? 0);
-  pendientes.set(tel, { orden, t: Date.now(), resumen: `${lado === "buy" ? "Compra" : "Venta"} de ${fmt(cantidad, 0)} ${i.s} a ${m} ${fmt(precio)}` });
-  return `*${lado === "buy" ? "Comprar" : "Vender"} ${fmt(cantidad, 0)} ${i.s}*\nPrecio: ${m} ${fmt(precio)} (la mejor punta ahora)\nImporte: ${m} ${fmt(importe)}\nComisión: ${m} ${fmt(com)}\n*Total: ${m} ${fmt(lado === "buy" ? importe + com : importe - com)}*\n\nRespondé *SI* para confirmar o *NO* para cancelar. La propuesta vence en 2 minutos.`;
+  await guardarPropuesta(tel, orden, `${lado === "buy" ? "Compra" : "Venta"} de ${fmt(cantidad, 0)} ${i.s} a ${m} ${fmt(precio)}`, porque);
+  return `${porque ? `${porque}\n\n` : ""}*${lado === "buy" ? "Comprar" : "Vender"} ${fmt(cantidad, 0)} ${i.s}*\nPrecio: ${m} ${fmt(precio)} (la mejor punta ahora)\nImporte: ${m} ${fmt(importe)}\nComisión: ${m} ${fmt(com)}\n*Total: ${m} ${fmt(lado === "buy" ? importe + com : importe - com)}*\n\nRespondé *SI* para confirmar o *NO* para cancelar. La propuesta vence en 2 minutos.`;
 }
 
 async function confirmar(tel) {
-  const p = pendientes.get(tel);
+  const p = await tomarPropuesta(tel);
   if (!p) return "No tengo ninguna operación esperando tu SI. Escribí *ayuda* para ver qué puedo hacer.";
-  pendientes.delete(tel);
+  if (!(await permitido("ejecutar_con_si"))) return "La ejecución con SI está apagada en tu panel de permisos, así que no mandé la orden.";
   if (Date.now() - p.t > VENCE_MS) return "La propuesta venció (pasaron más de 2 minutos y el precio pudo cambiar). Pedímela de nuevo.";
   const r = await iol.ordenar(p.orden);
+  await evento(tel, "orden", p.resumen);
   const id = r?.order_id ?? r?.id ?? r?.order?.id ?? "";
   return `✅ Listo. Mandé la orden: ${p.resumen}.${id ? `\nNúmero de orden: ${id}` : ""}\n\nEscribí *cartera* para verla.`;
 }
+
+export { buscarSimbolo, leerCantidad, saldo, cartera, precio };
 
 export async function responder(tel, texto) {
   const t = normalizar(texto);
   const palabras = texto.trim().split(/\s+/);
   try {
-    if (/^(si|sí|dale|confirmo|ok|de una)\b/.test(t)) return await confirmar(tel);
-    if (/^(no|cancelar?|cancela)\b/.test(t)) return pendientes.delete(tel) ? "Cancelado. No se operó nada." : "Nada que cancelar.";
+    // el SI tiene que ser todo el mensaje: "si, pero..." o "si?" no ejecutan nada
+    if (/^(si|dale|confirmo|de una)[.!]*$/.test(t)) return await confirmar(tel);
+    if (/^(no|cancelar?|cancela)\b/.test(t)) return (await tomarPropuesta(tel)) ? "Cancelado. No se operó nada." : "Nada que cancelar.";
+    const sinPermiso = (q) => `Eso está apagado en tu panel de permisos (${q}).`;
+    if (/(saldo|plata|cuanto tengo|cuanta plata|dinero|cartera|activos|tenencias|posiciones|que tengo)/.test(t) && !(await permitido("ver_cartera"))) return sinPermiso("ver tu cartera");
+    if (/^(compr|quiero comprar|vend|quiero vender)/.test(t) && !(await permitido("proponer_ordenes"))) return sinPermiso("proponer compras y ventas");
     if (/^(hola|buenas|ayuda|menu|que podes hacer|\?)/.test(t) || !t) return AYUDA;
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero)/.test(t)) return await saldo();
     if (/(cartera|activos|tenencias|posiciones|que tengo)/.test(t)) return await cartera();
