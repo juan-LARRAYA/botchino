@@ -40,15 +40,20 @@
   // 4) Agentes: feed en vivo de la sala en lugar de la oficina local.
   const ag = document.querySelector('[data-pane="agentes"] section')
   if (ag) {
-    for (const c of [...ag.children]) c.hidden = true
-    ag.insertAdjacentHTML("afterbegin", `<div class="head"><h2>Agentes en vivo <small>Account Manager · Performance Analyst · Risk · Quant · claude-sonnet-5-5 con herramientas</small></h2><a href="/cortex/live" target="_blank">Abrir En vivo ↗</a></div>
-      <div class="cfeed" id="cfeed"><div>Esperando eventos de agentes (disparan cada 30 velas o tras 3 pérdidas)…</div></div>`)
+    for (const c of [...ag.children]) c.remove()
+    const ORG = [["Account Manager", "Resume la cuenta para el cliente"], ["Performance Analyst", "Explica qué estrategia gana o pierde"], ["Risk", "Vigila exposición y costo"], ["Quant", "Usa list_strategies, evaluate_strategy y propone cambios"]]
+    ag.insertAdjacentHTML("afterbegin", `<div class="head"><h2>Agentes en vivo <small>organigrama · claude-sonnet-5-5 con herramientas · sesiones de 6 llamadas que arrancan limpias</small></h2><a href="/cortex/live" target="_blank">Abrir En vivo ↗</a></div>
+      <div id="corg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0">${ORG.map(([n, r]) => `<div data-ag="${n}" style="border:1px solid #2a2f36;border-radius:8px;padding:8px"><b>${n}</b><br><small>${r}</small><br><small class="st" style="opacity:.8">en espera</small></div>`).join("")}</div>
+      <div style="opacity:.75;font-size:12px;margin:4px 0 8px">Los agentes hablan cuando corre el replay: En vivo → activar agentes → Play. Disparan cada 30 velas, tras 3 pérdidas seguidas o con “Probar agentes”.</div>
+      <div class="cfeed" id="cfeed"><div>Esperando eventos de agentes…</div></div>`)
+    const setSt = (n, t) => { const c = ag.querySelector(`[data-ag="${n}"] .st`); if (c) c.textContent = t }
     const feed = $("cfeed")
     const add = (html) => { if (feed.dataset.started !== "1") { feed.innerHTML = ""; feed.dataset.started = "1" } const d = document.createElement("div"); d.innerHTML = html; feed.prepend(d) }
     const open = () => {
       const es = new EventSource("/cortex/api/live/stream")
       es.onmessage = (m) => {
         const e = JSON.parse(m.data)
+        if (e.agent) setSt(e.agent, e.type === "agent_status" ? "pensando…" : e.type === "agent_tool" ? "usando " + e.tool : "habló " + new Date(e.at || Date.now()).toLocaleTimeString("es-AR"))
         if (e.type === "agent_status") add(`<small>${esc(e.model)}</small><small>${esc(e.trigger)}</small><b>${esc(e.agent)}</b> pensando… (llamada ${e.calls}/6)`)
         else if (e.type === "agent_message") add(`<small>${e.source === "modelo" ? esc(e.model) : "reglas"}</small><small>${esc(e.trigger)}</small><b>${esc(e.agent)}:</b> ${esc(e.text)}${e.proposal ? `<br><i>Propuesta (no aplicada): ${esc(e.proposal)}</i>` : ""}`)
         else if (e.type === "agent_tool") add(`<small>herramienta</small><b>${esc(e.agent)}</b> → <code>${esc(e.tool)}</code>(${esc(JSON.stringify(e.input || {}))}): <span style="opacity:.75">${esc(e.summary)}</span>`)
