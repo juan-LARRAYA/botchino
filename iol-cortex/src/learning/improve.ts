@@ -4,7 +4,7 @@ import { parseArgs } from "node:util"
 import { money } from "../engine"
 import {
   evaluateStrategy,
-  defaultCosts,
+  costsFor,
   findStrategy,
   findVersion,
   loadRegistry,
@@ -81,7 +81,7 @@ function run(
   v: Version,
   input: RequestInput,
   range: Range,
-  spreadPct = defaultCosts.spreadPct,
+  spreadPct = costsFor(input.symbol).spreadPct,
 ) {
   const result = evaluateStrategy(
     {
@@ -112,8 +112,9 @@ function proposals(
   iteration: number,
   steering: Steering,
   next: () => number,
+  costs: ReturnType<typeof costsFor>,
 ) {
-  const roundTrip = defaultCosts.spreadPct + 2 * defaultCosts.feePct
+  const roundTrip = costs.spreadPct + 2 * costs.feePct
   const learning = st.engine === "learning"
   const p = active.params
   const n = iteration
@@ -289,6 +290,7 @@ export async function improve(raw: RequestInput, base = root, rules = loadGovern
     timeframe,
     iterations: count,
   }
+  const costs = costsFor(input.symbol)
   const series = loadSeries(input.symbol, input.timeframe)
   if (!series) throw Error("Sin datos para " + input.symbol)
   const times = series.bars
@@ -313,7 +315,7 @@ export async function improve(raw: RequestInput, base = root, rules = loadGovern
     const iteration = i + 1
     const champion = active
     const train = simulate(champion, ranges.train).result
-    const candidates = proposals(st, champion, train, iteration, steerParsed, () => ++version).map((p) => ({
+    const candidates = proposals(st, champion, train, iteration, steerParsed, () => ++version, costs).map((p) => ({
       ...p,
       train: simulate(p.v, ranges.train).result,
     }))
@@ -328,7 +330,7 @@ export async function improve(raw: RequestInput, base = root, rules = loadGovern
       )[0]
     const previous = simulate(champion, range)
     const atCost = (v: Version, normal: Metrics, spread: number) =>
-      spread === defaultCosts.spreadPct ? normal.netPnl : simulate(v, range, spread).result.netPnl
+      spread === costs.spreadPct ? normal.netPnl : simulate(v, range, spread).result.netPnl
     const before = spreads.map((s) => atCost(champion, previous.result, s))
     const challengers = candidates.map(({ v, train: fit, author, hypothesis, changes, evidence }) => {
       const tested = simulate(v, range)
@@ -433,7 +435,7 @@ export async function improve(raw: RequestInput, base = root, rules = loadGovern
     steerSource,
     input,
     governance: rules,
-    costs: defaultCosts,
+    costs,
     ranges,
     initial,
     iterations,

@@ -1,3 +1,4 @@
+import { feeRate } from "../costs"
 import { build } from "../matrix/cli"
 import { ask, modelsEnabled, startHint } from "./model"
 import { loadCandles, loadDaily } from "./bars"
@@ -30,8 +31,7 @@ export function createReplay(source = build) {
   let timer: ReturnType<typeof setTimeout> | undefined
   const log: LiveEvent[] = []
   const clients = new Set<(e: LiveEvent) => void>()
-  let pos = new Map<string, { qty: number; price: number }>()
-  let realized = new Map<string, number>()
+  let pos = new Map<string, { qty: number; price: number; fee: number }>()
   const recent: Fill[] = []
 
   function load() {
@@ -53,7 +53,8 @@ export function createReplay(source = build) {
     const times = [...new Set(Object.values(series).flat().map((b) => b.time))].sort((a, b) => a - b)
     const ok = (e: { strategyId: string; symbol: string }) => cells.some((c: any) => c.strategyId === e.strategyId && c.symbol === e.symbol)
     return {
-      symbols, series, times, prevClose,
+      symbols, series, times, prevClose, cells,
+      spreads: new Map(r.analysis.map(row => [row.symbol, row.spread])),
       strategies: [...new Set(cells.map((c: any) => c.strategyId as string))],
       gate: { fills: cells.flatMap((c: any) => c.fills) as Fill[], events: (r.events as Ev[]).filter(ok) },
       shadow: { fills: cells.flatMap((c: any) => c.shadow?.fills ?? []) as Fill[], events: (r.shadowEvents as Ev[]).filter(ok) },
@@ -74,19 +75,36 @@ export function createReplay(source = build) {
     return v
   }
   function pnl(t: number) {
+    const open = []
     const byStrategy: Record<string, number> = {}
     const bySymbol: Record<string, number> = {}
-    for (const s of data.strategies) byStrategy[s] = realized.get(s) ?? 0
-    for (const [k, v] of realized) if (k.includes("|")) bySymbol[k.split("|")[1]] = (bySymbol[k.split("|")[1]] ?? 0) + v
+    // La matriz ya marca al bid con la comisión pagada. Reconstruir desde fills
+    // redondeados introduce diferencias de centavos que se acumulan por papel.
+    for (const cell of data.cells) {
+      const curve = gate ? cell.equity : cell.shadow.equity
+      const value = curve.findLast(point => point.time <= t)?.value ?? cell.capital
+      const net = value - cell.capital
+      byStrategy[cell.strategyId] = (byStrategy[cell.strategyId] ?? 0) + net
+      bySymbol[cell.symbol] = (bySymbol[cell.symbol] ?? 0) + net
+    }
     for (const [k, p] of pos) {
       if (!p.qty) continue
       const [st, sym] = k.split("|")
-      const u = (last(sym, t) - p.price) * p.qty
-      byStrategy[st] = (byStrategy[st] ?? 0) + u
-      bySymbol[sym] = (bySymbol[sym] ?? 0) + u
+      const mid = last(sym, t)
+      const spread = data.spreads.get(sym)
+      if (spread == null) continue // Sin libro no hay celdas elegibles.
+      const bid = mid * (1 - spread / 2)
+      const u = (bid - p.price) * p.qty - p.fee
+      // La cartera marca al bid. Sólo la comparación de salida descuenta la venta hipotética.
+      open.push({
+        strategy: st, symbol: sym, qty: p.qty, bid: round(bid),
+        iol: round((mid - p.price) * p.qty),
+        net: round(u - bid * p.qty * feeRate),
+        breakEven: round(p.price * (1 + feeRate) / (1 - feeRate)),
+      })
     }
     const total = Object.values(byStrategy).reduce((a, b) => a + b, 0)
-    return { total: round(total), byStrategy: map(byStrategy, round), bySymbol: map(bySymbol, round) }
+    return { open, total: round(total), byStrategy: map(byStrategy, round), bySymbol: map(bySymbol, round) }
   }
 
   function step() {
@@ -107,13 +125,11 @@ export function createReplay(source = build) {
     }
     for (const f of at(mode.fills, t) as Fill[]) {
       const k = f.strategyId + "|" + f.symbol
-      const p = pos.get(k) ?? { qty: 0, price: 0 }
-      if (f.side === "buy") pos.set(k, { qty: p.qty + f.qty, price: f.price })
+      const p = pos.get(k) ?? { qty: 0, price: 0, fee: 0 }
+      if (f.side === "buy") pos.set(k, { qty: p.qty + f.qty, price: f.price, fee: f.fee })
       else {
-        pos.set(k, { qty: Math.max(0, p.qty - f.qty), price: p.price })
-        const v = f.pnl ?? (f.price - p.price) * f.qty
-        realized.set(f.strategyId, (realized.get(f.strategyId) ?? 0) + v)
-        realized.set(k, (realized.get(k) ?? 0) + v)
+        pos.set(k, { qty: Math.max(0, p.qty - f.qty), price: p.price, fee: 0 })
+        const v = f.pnl ?? ((f.price - p.price) * f.qty - p.fee - f.fee)
         lossStreak = v < 0 ? lossStreak + 1 : 0
       }
       recent.push(f)
@@ -192,7 +208,6 @@ export function createReplay(source = build) {
     lossStreak = 0
     lastWake = -99
     pos = new Map()
-    realized = new Map()
     recent.length = 0
     log.length = 0
     emit({ type: "reset", ...info() })

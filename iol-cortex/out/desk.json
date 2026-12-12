@@ -1,149 +1,149 @@
 {
-  "generatedAt": "2026-12-12T18:55:11.189Z",
+  "generatedAt": "2026-12-12T19:58:54.982Z",
   "scanner": [
-    {
-      "symbol": "BMA",
-      "gates": [
-        "146 velas ≥ 21 requeridas",
-        "Movimiento mediano a 20 velas 0.37% < 1.00% (2 × costo 0.50%)",
-        "Ask top-5 9356 ≥ 100 (5 × 20 nominales)"
-      ],
-      "score": 37,
-      "moveVsRequiredPct": 37.17,
-      "spreadPct": 0.4,
-      "volatilityPct": 2.43,
-      "edgeAfterCostPct": -0.13,
-      "trend": "up",
-      "relVolume": 0.92,
-      "verdict": "watch",
-      "reasons": [
-        "Movimiento mediano a 20 velas 0.37% < 1.00% (2 × costo 0.50%)",
-        "Medio $9828.72 · 1.48% desde apertura.",
-        "Profundidad en cinco niveles 18693 nominales · volumen diario 0.92× la mediana del grupo."
-      ]
-    },
-    {
-      "symbol": "PAMP",
-      "gates": [
-        "154 velas ≥ 21 requeridas",
-        "Movimiento mediano a 20 velas 0.33% < 1.00% (2 × costo 0.50%)",
-        "Ask top-5 7085 ≥ 220 (5 × 44 nominales)"
-      ],
-      "score": 33,
-      "moveVsRequiredPct": 32.86,
-      "spreadPct": 0.4,
-      "volatilityPct": 1.92,
-      "edgeAfterCostPct": -0.17,
-      "trend": "down",
-      "relVolume": 1,
-      "verdict": "watch",
-      "reasons": [
-        "Movimiento mediano a 20 velas 0.33% < 1.00% (2 × costo 0.50%)",
-        "Medio $4422.11 · -0.63% desde apertura.",
-        "Profundidad en cinco niveles 13001 nominales · volumen diario 1.00× la mediana del grupo."
-      ]
-    },
     {
       "symbol": "GGAL",
       "gates": [
-        "127 velas ≥ 21 requeridas",
-        "Movimiento mediano a 20 velas 0.31% < 1.00% (2 × costo 0.50%)",
-        "Ask top-5 7138 ≥ 200 (5 × 40 nominales)"
+        "127 velas ≥ 61 requeridas",
+        "Movimiento mediano a 60 velas 0.60% <= 2.80% (2 × costo 1.40%)",
+        "Ask top-5 7138 ≥ 190 (5 × 38 nominales)"
       ],
-      "score": 31,
-      "moveVsRequiredPct": 30.98,
+      "score": 22,
+      "moveVsRequiredPct": 21.57,
       "spreadPct": 0.4,
       "volatilityPct": 2.02,
-      "edgeAfterCostPct": -0.19,
+      "edgeAfterCostPct": -0.8,
       "trend": "up",
       "relVolume": 1.11,
       "verdict": "watch",
       "reasons": [
-        "Movimiento mediano a 20 velas 0.31% < 1.00% (2 × costo 0.50%)",
+        "Movimiento mediano a 60 velas 0.60% <= 2.80% (2 × costo 1.40%)",
         "Medio $4971.93 · 0.80% desde apertura.",
         "Profundidad en cinco niveles 16082 nominales · volumen diario 1.11× la mediana del grupo."
       ]
     },
     {
+      "symbol": "PAMP",
+      "gates": [
+        "154 velas ≥ 61 requeridas",
+        "Movimiento mediano a 60 velas 0.45% <= 2.80% (2 × costo 1.40%)",
+        "Ask top-5 7085 ≥ 220 (5 × 44 nominales)"
+      ],
+      "score": 16,
+      "moveVsRequiredPct": 16.12,
+      "spreadPct": 0.4,
+      "volatilityPct": 1.92,
+      "edgeAfterCostPct": -0.95,
+      "trend": "down",
+      "relVolume": 1,
+      "verdict": "watch",
+      "reasons": [
+        "Movimiento mediano a 60 velas 0.45% <= 2.80% (2 × costo 1.40%)",
+        "Medio $4422.11 · -0.63% desde apertura.",
+        "Profundidad en cinco niveles 13001 nominales · volumen diario 1.00× la mediana del grupo."
+      ]
+    },
+    {
       "symbol": "YPFD",
       "gates": [
-        "156 velas ≥ 21 requeridas",
-        "Movimiento mediano a 20 velas 0.24% < 1.00% (2 × costo 0.50%)",
-        "Ask top-5 6858 ≥ 170 (5 × 34 nominales)"
+        "156 velas ≥ 61 requeridas",
+        "Movimiento mediano a 60 velas 0.45% <= 2.80% (2 × costo 1.40%)",
+        "Ask top-5 6858 ≥ 160 (5 × 32 nominales)"
       ],
-      "score": 24,
-      "moveVsRequiredPct": 23.95,
+      "score": 16,
+      "moveVsRequiredPct": 15.97,
       "spreadPct": 0.4,
       "volatilityPct": 2.62,
-      "edgeAfterCostPct": -0.26,
+      "edgeAfterCostPct": -0.95,
       "trend": "up",
       "relVolume": 1.12,
       "verdict": "watch",
       "reasons": [
-        "Movimiento mediano a 20 velas 0.24% < 1.00% (2 × costo 0.50%)",
+        "Movimiento mediano a 60 velas 0.45% <= 2.80% (2 × costo 1.40%)",
         "Medio $5848.96 · 0.67% desde apertura.",
         "Profundidad en cinco niveles 15682 nominales · volumen diario 1.12× la mediana del grupo."
       ]
     },
     {
-      "symbol": "ALUA",
-      "gates": [
-        "145 velas ≥ 21 requeridas",
-        "Movimiento mediano a 20 velas 0.23% < 1.00% (2 × costo 0.50%)",
-        "Ask top-5 6123 ≥ 1130 (5 × 226 nominales)"
-      ],
-      "score": 23,
-      "moveVsRequiredPct": 23.35,
-      "spreadPct": 0.4,
-      "volatilityPct": 1.53,
-      "edgeAfterCostPct": -0.27,
-      "trend": "up",
-      "relVolume": 1,
-      "verdict": "watch",
-      "reasons": [
-        "Movimiento mediano a 20 velas 0.23% < 1.00% (2 × costo 0.50%)",
-        "Medio $876.77 · 0.60% desde apertura.",
-        "Profundidad en cinco niveles 15044 nominales · volumen diario 1.00× la mediana del grupo."
-      ]
-    },
-    {
       "symbol": "TXAR",
       "gates": [
-        "146 velas ≥ 21 requeridas",
-        "Movimiento mediano a 20 velas 0.19% < 1.00% (2 × costo 0.50%)",
+        "146 velas ≥ 61 requeridas",
+        "Movimiento mediano a 60 velas 0.89% <= 2.80% (2 × costo 1.40%)",
         "Ask top-5 9082 ≥ 1390 (5 × 278 nominales)"
       ],
-      "score": 19,
-      "moveVsRequiredPct": 19.38,
+      "score": 32,
+      "moveVsRequiredPct": 31.85,
       "spreadPct": 0.4,
       "volatilityPct": 2.07,
-      "edgeAfterCostPct": -0.31,
+      "edgeAfterCostPct": -0.51,
       "trend": "down",
       "relVolume": 0.99,
       "verdict": "watch",
       "reasons": [
-        "Movimiento mediano a 20 velas 0.19% < 1.00% (2 × costo 0.50%)",
+        "Movimiento mediano a 60 velas 0.89% <= 2.80% (2 × costo 1.40%)",
         "Medio $712.56 · -1.17% desde apertura.",
         "Profundidad en cinco niveles 17178 nominales · volumen diario 0.99× la mediana del grupo."
+      ]
+    },
+    {
+      "symbol": "BMA",
+      "gates": [
+        "146 velas ≥ 61 requeridas",
+        "Movimiento mediano a 60 velas 0.85% <= 2.80% (2 × costo 1.40%)",
+        "Ask top-5 9356 ≥ 100 (5 × 20 nominales)"
+      ],
+      "score": 30,
+      "moveVsRequiredPct": 30.41,
+      "spreadPct": 0.4,
+      "volatilityPct": 2.43,
+      "edgeAfterCostPct": -0.55,
+      "trend": "up",
+      "relVolume": 0.92,
+      "verdict": "watch",
+      "reasons": [
+        "Movimiento mediano a 60 velas 0.85% <= 2.80% (2 × costo 1.40%)",
+        "Medio $9828.72 · 1.48% desde apertura.",
+        "Profundidad en cinco niveles 18693 nominales · volumen diario 0.92× la mediana del grupo."
+      ]
+    },
+    {
+      "symbol": "ALUA",
+      "gates": [
+        "145 velas ≥ 61 requeridas",
+        "Movimiento mediano a 60 velas 0.29% <= 2.80% (2 × costo 1.40%)",
+        "Ask top-5 6123 ≥ 1130 (5 × 226 nominales)"
+      ],
+      "score": 11,
+      "moveVsRequiredPct": 10.51,
+      "spreadPct": 0.4,
+      "volatilityPct": 1.53,
+      "edgeAfterCostPct": -1.1,
+      "trend": "up",
+      "relVolume": 1,
+      "verdict": "watch",
+      "reasons": [
+        "Movimiento mediano a 60 velas 0.29% <= 2.80% (2 × costo 1.40%)",
+        "Medio $876.77 · 0.60% desde apertura.",
+        "Profundidad en cinco niveles 15044 nominales · volumen diario 1.00× la mediana del grupo."
       ]
     }
   ],
   "source": {
     "kind": "iol-simulator-capture",
     "symbols": [
-      "BMA",
-      "PAMP",
       "GGAL",
+      "PAMP",
       "YPFD",
-      "ALUA",
-      "TXAR"
+      "TXAR",
+      "BMA",
+      "ALUA"
     ],
     "capturedAt": "2026-12-12T18:32:13.000Z",
-    "note": "Foto del libro top-5 de 2026-12-12T15:18:24-03:00. 6 series intradiarias sin el acumulado final. Orden por porcentaje del movimiento requerido a 20 velas. El 100% cubre el mínimo. Volumen relativo a la mediana del grupo. Diagnóstico y rondas sobre GGAL de src/rounds, sesión parcial. Spread de la foto del libro GGAL 0,40% constante sobre el medio causal de 60 s, comisión 0,05% por lado. Ambas carteras conservan caja, posiciones y órdenes entre rondas. Valuación al bid estimado, sin liquidación final. Usamos hooks determinísticos y plantillas de hipótesis fijadas a partir del diagnóstico de la sesión completa. Evaluación por ronda causal, sin validación independiente."
+    "note": "Foto del libro top-5 de 2026-12-12T15:18:24-03:00. 6 series intradiarias sin el acumulado final. Baja volatilidad al final. Orden por porcentaje del movimiento requerido a 60 velas. Debe superar el 100%. Volumen relativo a la mediana del grupo. Diagnóstico y rondas sin filtro de entrada sobre GGAL de src/rounds, sesión parcial. Spread de la foto del libro GGAL 0,40% constante sobre el medio causal de 60 s, comisión 0,50% por lado. Ambas carteras conservan caja, posiciones y órdenes entre rondas. Valuación al bid estimado, sin liquidación final. Usamos hooks determinísticos y plantillas de hipótesis fijadas a partir del diagnóstico de la sesión completa. Evaluación por ronda causal, sin validación independiente."
   },
   "governance": {
     "approval": "auto",
-    "horizon_bars": 20,
+    "horizon_bars": 60,
     "cost_multiple": 2,
     "depth_multiple": 5,
     "min_closed_trades": 3,
@@ -162,9 +162,9 @@
     "rollbackPending": false,
     "proposals": [
       {
-        "id": "ggal-v13",
+        "id": "ggal-v6",
         "changeReport": {
-          "proposedId": "ggal-v13",
+          "proposedId": "ggal-v6",
           "previousId": "ggal-v1",
           "author": "Risk",
           "hypothesis": "Limitar la cartera a 30 GGAL reduciría pérdidas simultáneas.",
@@ -174,51 +174,33 @@
               "to": 30
             }
           },
-          "evidence": "R3 · ggal-v8 en espera sobre ggal-v1 · Cumple · 6 cierres, mínimo 3 · Falla · Δ $863.13, debe superar $1000.00 · Cumple · Δ caída -0.44 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
+          "evidence": "R3 · Ruptura · 19 GGAL compradas 2026-12-12T16:19:00.000Z, cierre 2026-12-12T17:18:00.000Z por $-404.51 netos · Exposición conjunta de 38 GGAL",
           "verdict": "sin evidencia",
           "reason": "Pendiente de la próxima ronda walk-forward."
         }
       },
       {
-        "id": "ggal-v14",
+        "id": "ggal-v7",
         "changeReport": {
-          "proposedId": "ggal-v14",
+          "proposedId": "ggal-v7",
           "previousId": "ggal-v1",
           "author": "Performance Analyst",
           "hypothesis": "Exigir un movimiento absoluto mediano superior al costo de ida y vuelta evitaría señales débiles.",
           "changes": {
             "minMovePct": {
               "from": 0,
-              "to": 0.5
+              "to": 1.4
             }
           },
-          "evidence": "R3 · ggal-v9 en espera sobre ggal-v1 · Falla · 1 cierre, mínimo 3 · Cumple · Δ $2735.79, debe superar $1000.00 · Cumple · Δ caída -1.62 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
+          "evidence": "R3 · Ruptura · 19 GGAL compradas 2026-12-12T16:19:00.000Z, cierre 2026-12-12T17:18:00.000Z por $-404.51 netos · Movimiento bruto $910.2 menor al costo $1314.71",
           "verdict": "sin evidencia",
           "reason": "Pendiente de la próxima ronda walk-forward."
         }
       },
       {
-        "id": "ggal-v15",
+        "id": "ggal-v8",
         "changeReport": {
-          "proposedId": "ggal-v15",
-          "previousId": "ggal-v1",
-          "author": "Performance Analyst",
-          "hypothesis": "Usar el punto medio de los extremos de los últimos 60 s en señales y salidas filtraría rebotes.",
-          "changes": {
-            "signal": {
-              "from": "print",
-              "to": "mid60s"
-            }
-          },
-          "evidence": "R3 · ggal-v10 en espera sobre ggal-v1 · Cumple · 4 cierres, mínimo 3 · Falla · Δ $957.95, debe superar $1000.00 · Cumple · Δ caída -0.68 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-          "verdict": "sin evidencia",
-          "reason": "Pendiente de la próxima ronda walk-forward."
-        }
-      },
-      {
-        "id": "ggal-v16",
-        "changeReport": {
-          "proposedId": "ggal-v16",
+          "proposedId": "ggal-v8",
           "previousId": "ggal-v1",
           "author": "Risk",
           "hypothesis": "Esperar cinco barras tras cada pérdida reduciría reentradas en falso.",
@@ -228,15 +210,15 @@
               "to": 5
             }
           },
-          "evidence": "R3 · ggal-v11 en espera sobre ggal-v1 · Cumple · 5 cierres, mínimo 3 · Falla · Δ $419.25, debe superar $1000.00 · Cumple · Δ caída -0.43 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
+          "evidence": "R3 · Ruptura · 19 GGAL compradas 2026-12-12T16:19:00.000Z, cierre 2026-12-12T17:18:00.000Z por $-404.51 netos · 3 pérdidas consecutivas",
           "verdict": "sin evidencia",
           "reason": "Pendiente de la próxima ronda walk-forward."
         }
       },
       {
-        "id": "ggal-v17",
+        "id": "ggal-v9",
         "changeReport": {
-          "proposedId": "ggal-v17",
+          "proposedId": "ggal-v9",
           "previousId": "ggal-v1",
           "author": "Risk",
           "hypothesis": "Ampliar el stop a 0,8% y el objetivo a 1,2% reduciría salidas por ruido.",
@@ -250,15 +232,15 @@
               "to": 1.2
             }
           },
-          "evidence": "R3 · ggal-v12 en espera sobre ggal-v1 · Falla · 0 cierres, mínimo 3 · Cumple · Δ $3475.22, debe superar $1000.00 · Cumple · Δ caída -1.08 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
+          "evidence": "R3 · Recuperación VWAP · 19 GGAL compradas 2026-12-12T16:11:00.000Z, cierre 2026-12-12T17:18:00.000Z por $-455.31 netos · 4 pérdidas consecutivas pese al stop",
           "verdict": "sin evidencia",
           "reason": "Pendiente de la próxima ronda walk-forward."
         }
       },
       {
-        "id": "ggal-v18",
+        "id": "ggal-v10",
         "changeReport": {
-          "proposedId": "ggal-v18",
+          "proposedId": "ggal-v10",
           "previousId": "ggal-v1",
           "author": "Risk",
           "hypothesis": "Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible.",
@@ -268,7 +250,7 @@
               "to": 1005
             }
           },
-          "evidence": "R3 · abiertas al corte Recuperación VWAP 19 GGAL desde 2026-12-12T17:42:00.000Z",
+          "evidence": "R3 · abiertas al corte Recuperación VWAP 19 GGAL desde 2026-12-12T17:55:00.000Z",
           "verdict": "sin evidencia",
           "reason": "Pendiente de la próxima ronda walk-forward."
         }
@@ -277,53 +259,53 @@
   },
   "diagnosis": {
     "strategy": "Ruptura + Recuperación VWAP v1",
-    "netPnl": -9625.16,
-    "grossPnl": -1106.06,
-    "commissions": 1666.23,
-    "spreadCost": 6852.87,
+    "netPnl": -14803.07,
+    "grossPnl": 342.76,
+    "commissions": 10683.93,
+    "spreadCost": 4461.9,
     "causes": [
       {
         "cause": "Comisiones",
-        "amount": 1666.23,
-        "evidence": "35 ejecuciones al 0,05% por lado."
+        "amount": 10683.93,
+        "evidence": "23 ejecuciones al 0,50% por lado."
       },
       {
         "cause": "Spread simulado",
-        "amount": 6852.87,
+        "amount": 4461.9,
         "evidence": "Cruce de puntas y ajuste de $188.86 por valuar 19 GGAL abiertas al bid estimado."
       },
       {
         "cause": "Movimiento de precios",
-        "amount": 1106.06,
+        "amount": -342.76,
         "evidence": "Resultado a precios medios antes del spread y las comisiones."
       }
     ]
   },
   "summary": {
-    "controlNet": -9625.16,
-    "activeNet": -9625.16,
+    "controlNet": -14803.07,
+    "activeNet": -14803.07,
     "delta": 0,
     "perRound": [
       {
         "round": 1,
-        "controlNet": -4265.81,
-        "activeNet": -4265.81,
+        "controlNet": -4865.48,
+        "activeNet": -4865.48,
         "activeId": "ggal-v1"
       },
       {
         "round": 2,
-        "controlNet": -2028.04,
-        "activeNet": -2028.04,
+        "controlNet": -104.12,
+        "activeNet": -104.12,
         "activeId": "ggal-v1"
       },
       {
         "round": 3,
-        "controlNet": -3331.31,
-        "activeNet": -3331.31,
+        "controlNet": -9833.47,
+        "activeNet": -9833.47,
         "activeId": "ggal-v1"
       }
     ],
-    "originalNet": -2471.03,
+    "originalNet": -14803.07,
     "spreadPct": 0.4
   },
   "rounds": [
@@ -348,173 +330,86 @@
         }
       },
       "championResult": {
-        "netPnl": -4265.81,
-        "maxDrawdownPct": 2.18,
-        "trades": 6,
-        "fees": 627.97
+        "netPnl": -4865.48,
+        "maxDrawdownPct": 2.54,
+        "trades": 2,
+        "fees": 2910.3
       },
       "status": "champion",
       "challengers": [],
       "trades": [
         {
-          "t": "2026-12-12T15:56:00.000Z",
+          "t": "2026-12-12T15:57:00.000Z",
           "symbol": "GGAL",
           "side": "buy",
           "qty": 20,
-          "price": 4948.88,
+          "price": 4951.13,
           "strategy": "Ruptura",
-          "fee": 49.49
+          "fee": 495.11
         },
         {
-          "t": "2026-12-12T15:56:00.000Z",
+          "t": "2026-12-12T16:00:00.000Z",
           "symbol": "GGAL",
           "side": "buy",
           "qty": 20,
-          "price": 4948.88,
+          "price": 4951.27,
           "strategy": "Recuperación VWAP",
-          "fee": 49.49
+          "fee": 495.13
         },
         {
-          "t": "2026-12-12T16:04:00.000Z",
+          "t": "2026-12-12T16:05:00.000Z",
           "symbol": "GGAL",
           "side": "sell",
           "qty": 20,
-          "price": 4919.21,
+          "price": 4917.53,
           "strategy": "Ruptura",
-          "fee": 49.19,
-          "pnl": -692.08
+          "fee": 491.75,
+          "pnl": -1658.86
         },
         {
-          "t": "2026-12-12T16:04:00.000Z",
+          "t": "2026-12-12T16:05:00.000Z",
           "symbol": "GGAL",
           "side": "sell",
           "qty": 20,
-          "price": 4919.21,
+          "price": 4917.53,
           "strategy": "Recuperación VWAP",
-          "fee": 49.19,
-          "pnl": -692.08
+          "fee": 491.75,
+          "pnl": -1661.68
         },
         {
-          "t": "2026-12-12T16:07:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 20,
-          "price": 4929.89,
-          "strategy": "Recuperación VWAP",
-          "fee": 49.3
-        },
-        {
-          "t": "2026-12-12T16:15:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 20,
-          "price": 4902.59,
-          "strategy": "Recuperación VWAP",
-          "fee": 49.03,
-          "pnl": -644.33
-        },
-        {
-          "t": "2026-12-12T16:18:00.000Z",
+          "t": "2026-12-12T16:11:00.000Z",
           "symbol": "GGAL",
           "side": "buy",
           "qty": 19,
-          "price": 4935.07,
+          "price": 4930.59,
           "strategy": "Recuperación VWAP",
-          "fee": 46.88
+          "fee": 468.41
         },
         {
           "t": "2026-12-12T16:19:00.000Z",
           "symbol": "GGAL",
-          "side": "sell",
-          "qty": 19,
-          "price": 4908.25,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.63,
-          "pnl": -603.09
-        },
-        {
-          "t": "2026-12-12T16:21:00.000Z",
-          "symbol": "GGAL",
           "side": "buy",
-          "qty": 20,
-          "price": 4934.83,
+          "qty": 19,
+          "price": 4927.93,
           "strategy": "Ruptura",
-          "fee": 49.35
-        },
-        {
-          "t": "2026-12-12T16:21:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 19,
-          "price": 4934.83,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.88
-        },
-        {
-          "t": "2026-12-12T16:25:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 20,
-          "price": 4907.56,
-          "strategy": "Ruptura",
-          "fee": 49.08,
-          "pnl": -643.83
-        },
-        {
-          "t": "2026-12-12T16:25:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 19,
-          "price": 4907.56,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.62,
-          "pnl": -611.63
-        },
-        {
-          "t": "2026-12-12T16:26:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 19,
-          "price": 4930.72,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.84
+          "fee": 468.15
         }
       ],
       "events": [
         {
-          "t": "2026-12-12T16:04:00.000Z",
+          "t": "2026-12-12T16:05:00.000Z",
           "type": "trade.closed",
-          "detail": "Ruptura · 20 GGAL · neto $-692.08"
+          "detail": "Ruptura · 20 GGAL · neto $-1658.86"
         },
         {
-          "t": "2026-12-12T16:04:00.000Z",
+          "t": "2026-12-12T16:05:00.000Z",
           "type": "trade.closed",
-          "detail": "Recuperación VWAP · 20 GGAL · neto $-692.08"
-        },
-        {
-          "t": "2026-12-12T16:15:00.000Z",
-          "type": "trade.closed",
-          "detail": "Recuperación VWAP · 20 GGAL · neto $-644.33"
-        },
-        {
-          "t": "2026-12-12T16:19:00.000Z",
-          "type": "trade.closed",
-          "detail": "Recuperación VWAP · 19 GGAL · neto $-603.09"
-        },
-        {
-          "t": "2026-12-12T16:25:00.000Z",
-          "type": "trade.closed",
-          "detail": "Ruptura · 20 GGAL · neto $-643.83"
-        },
-        {
-          "t": "2026-12-12T16:25:00.000Z",
-          "type": "trade.closed",
-          "detail": "Recuperación VWAP · 19 GGAL · neto $-611.63"
+          "detail": "Recuperación VWAP · 20 GGAL · neto $-1661.68"
         },
         {
           "t": "2026-12-12T16:30:00.000Z",
           "type": "hook.fired",
-          "detail": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Exposición conjunta de 40 GGAL"
+          "detail": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:57:00.000Z, cierre 2026-12-12T16:05:00.000Z por $-1658.86 netos · Exposición conjunta de 40 GGAL"
         },
         {
           "t": "2026-12-12T16:30:00.000Z",
@@ -529,7 +424,7 @@
         {
           "t": "2026-12-12T16:30:00.000Z",
           "type": "hook.fired",
-          "detail": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Movimiento bruto $-198.7 menor al costo $493.38"
+          "detail": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:57:00.000Z, cierre 2026-12-12T16:05:00.000Z por $-1658.86 netos · Movimiento bruto $-277.2 menor al costo $1381.66"
         },
         {
           "t": "2026-12-12T16:30:00.000Z",
@@ -544,22 +439,7 @@
         {
           "t": "2026-12-12T16:30:00.000Z",
           "type": "hook.fired",
-          "detail": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Print de señal $10.57 sobre el medio estimado, sin confirmación del ask"
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "agent.woken",
-          "detail": "Performance Analyst · reglas"
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v4 · Usar el punto medio de los extremos de los últimos 60 s en señales y salidas filtraría rebotes."
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "hook.fired",
-          "detail": "R1 · Recuperación VWAP · 20 GGAL compradas 2026-12-12T16:07:00.000Z, cierre 2026-12-12T16:15:00.000Z por $-644.33 netos · 3 pérdidas consecutivas"
+          "detail": "R1 · abiertas al corte Ruptura 19 GGAL desde 2026-12-12T16:19:00.000Z, Recuperación VWAP 19 GGAL desde 2026-12-12T16:11:00.000Z"
         },
         {
           "t": "2026-12-12T16:30:00.000Z",
@@ -569,37 +449,7 @@
         {
           "t": "2026-12-12T16:30:00.000Z",
           "type": "hypothesis.created",
-          "detail": "v5 · Esperar cinco barras tras cada pérdida reduciría reentradas en falso."
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "hook.fired",
-          "detail": "R1 · Recuperación VWAP · 19 GGAL compradas 2026-12-12T16:18:00.000Z, cierre 2026-12-12T16:19:00.000Z por $-603.09 netos · 4 pérdidas consecutivas pese al stop"
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "agent.woken",
-          "detail": "Risk · reglas"
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v6 · Ampliar el stop a 0,8% y el objetivo a 1,2% reduciría salidas por ruido."
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "hook.fired",
-          "detail": "R1 · abiertas al corte Recuperación VWAP 19 GGAL desde 2026-12-12T16:26:00.000Z"
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "agent.woken",
-          "detail": "Risk · reglas"
-        },
-        {
-          "t": "2026-12-12T16:30:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v7 · Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible."
+          "detail": "v4 · Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible."
         }
       ],
       "lessons": [
@@ -627,10 +477,10 @@
         }
       },
       "championResult": {
-        "netPnl": -2028.04,
-        "maxDrawdownPct": 1.12,
-        "trades": 5,
-        "fees": 426.61
+        "netPnl": -104.12,
+        "maxDrawdownPct": 0.69,
+        "trades": 0,
+        "fees": 0
       },
       "status": "champion",
       "challengers": [
@@ -646,14 +496,14 @@
               "to": 30
             }
           },
-          "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Exposición conjunta de 40 GGAL",
+          "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:57:00.000Z, cierre 2026-12-12T16:05:00.000Z por $-1658.86 netos · Exposición conjunta de 40 GGAL",
           "changeReport": {
             "round": 2,
             "previousId": "ggal-v1",
             "proposedId": "ggal-v2",
             "author": "Risk",
             "hypothesis": "Limitar la cartera a 30 GGAL reduciría pérdidas simultáneas.",
-            "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Exposición conjunta de 40 GGAL",
+            "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:57:00.000Z, cierre 2026-12-12T16:05:00.000Z por $-1658.86 netos · Exposición conjunta de 40 GGAL",
             "changes": {
               "maxQty": {
                 "from": 0,
@@ -661,446 +511,23 @@
               }
             },
             "previous": {
-              "netPnl": -2028.04,
-              "maxDrawdownPct": 1.12,
-              "trades": 5,
-              "fees": 426.61
-            },
-            "proposed": {
-              "netPnl": -1602.04,
-              "maxDrawdownPct": 0.86,
-              "trades": 5,
-              "fees": 342.68
-            },
-            "delta": 426,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 1000,
-              "probabilityBetter": 0.592,
-              "deltaInterval95": [
-                -2698.16,
-                3362.54
-              ]
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": 212.14
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 300.12
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 426
-              }
-            ],
-            "signChanged": false,
-            "fragile": true,
-            "verdict": "mejora frágil",
-            "reason": "El intervalo incluye resultados sin mejora."
-          },
-          "result": {
-            "netPnl": -1602.04,
-            "maxDrawdownPct": 0.86,
-            "trades": 5,
-            "fees": 342.68
-          },
-          "deltaVsChampion": 426,
-          "decision": "waiting",
-          "gates": [
-            "Cumple · 5 cierres, mínimo 3",
-            "Falla · Δ $426.00, debe superar $1000.00",
-            "Cumple · Δ caída -0.26 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "fd6d09467127ec3cf03bb21bb25ca3c562ffa988021cdf8880f25855c05d5576",
-          "reason": "Evidencia insuficiente (5 cierres)"
-        },
-        {
-          "id": "ggal-v3",
-          "version": 3,
-          "parent": 1,
-          "author": "Performance Analyst",
-          "hypothesis": "Exigir un movimiento absoluto mediano superior al costo de ida y vuelta evitaría señales débiles.",
-          "changes": {
-            "minMovePct": {
-              "from": 0,
-              "to": 0.5
-            }
-          },
-          "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Movimiento bruto $-198.7 menor al costo $493.38",
-          "changeReport": {
-            "round": 2,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v3",
-            "author": "Performance Analyst",
-            "hypothesis": "Exigir un movimiento absoluto mediano superior al costo de ida y vuelta evitaría señales débiles.",
-            "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Movimiento bruto $-198.7 menor al costo $493.38",
-            "changes": {
-              "minMovePct": {
-                "from": 0,
-                "to": 0.5
-              }
-            },
-            "previous": {
-              "netPnl": -2028.04,
-              "maxDrawdownPct": 1.12,
-              "trades": 5,
-              "fees": 426.61
-            },
-            "proposed": {
-              "netPnl": -237.72,
-              "maxDrawdownPct": 0.12,
-              "trades": 1,
-              "fees": 46.58
-            },
-            "delta": 1790.32,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 1000,
-              "probabilityBetter": 0.912,
-              "deltaInterval95": [
-                -591.56,
-                4028.1
-              ]
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": 935.7
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 1399.26
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 1790.32
-              }
-            ],
-            "signChanged": false,
-            "fragile": true,
-            "verdict": "mejora frágil",
-            "reason": "Menos de 3 cierres en alguna versión."
-          },
-          "result": {
-            "netPnl": -237.72,
-            "maxDrawdownPct": 0.12,
-            "trades": 1,
-            "fees": 46.58
-          },
-          "deltaVsChampion": 1790.32,
-          "decision": "waiting",
-          "gates": [
-            "Falla · 1 cierre, mínimo 3",
-            "Cumple · Δ $1790.32, debe superar $1000.00",
-            "Cumple · Δ caída -1.00 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "019f5c88928b7acb7f2667040b3ae68be09edf9daa504583b86725500a476fda",
-          "reason": "Evidencia insuficiente (1 cierre)"
-        },
-        {
-          "id": "ggal-v4",
-          "version": 4,
-          "parent": 1,
-          "author": "Performance Analyst",
-          "hypothesis": "Usar el punto medio de los extremos de los últimos 60 s en señales y salidas filtraría rebotes.",
-          "changes": {
-            "signal": {
-              "from": "print",
-              "to": "mid60s"
-            }
-          },
-          "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Print de señal $10.57 sobre el medio estimado, sin confirmación del ask",
-          "changeReport": {
-            "round": 2,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v4",
-            "author": "Performance Analyst",
-            "hypothesis": "Usar el punto medio de los extremos de los últimos 60 s en señales y salidas filtraría rebotes.",
-            "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Print de señal $10.57 sobre el medio estimado, sin confirmación del ask",
-            "changes": {
-              "signal": {
-                "from": "print",
-                "to": "mid60s"
-              }
-            },
-            "previous": {
-              "netPnl": -2028.04,
-              "maxDrawdownPct": 1.12,
-              "trades": 5,
-              "fees": 426.61
-            },
-            "proposed": {
-              "netPnl": 771.75,
-              "maxDrawdownPct": 0.44,
-              "trades": 2,
-              "fees": 140.82
-            },
-            "delta": 2799.79,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 1000,
-              "probabilityBetter": 0.991,
-              "deltaInterval95": [
-                520.29,
-                5039.09
-              ]
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": 2252.82
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 2567.81
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 2799.79
-              }
-            ],
-            "signChanged": false,
-            "fragile": true,
-            "verdict": "mejora frágil",
-            "reason": "Menos de 3 cierres en alguna versión."
-          },
-          "result": {
-            "netPnl": 771.75,
-            "maxDrawdownPct": 0.44,
-            "trades": 2,
-            "fees": 140.82
-          },
-          "deltaVsChampion": 2799.79,
-          "decision": "waiting",
-          "gates": [
-            "Falla · 2 cierres, mínimo 3",
-            "Cumple · Δ $2799.79, debe superar $1000.00",
-            "Cumple · Δ caída -0.68 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "384f279a5947498035235a5bba88b3a39e38c17e1dc34b23ff409220386d8019",
-          "reason": "Evidencia insuficiente (2 cierres)"
-        },
-        {
-          "id": "ggal-v5",
-          "version": 5,
-          "parent": 1,
-          "author": "Risk",
-          "hypothesis": "Esperar cinco barras tras cada pérdida reduciría reentradas en falso.",
-          "changes": {
-            "cooldownBars": {
-              "from": 0,
-              "to": 5
-            }
-          },
-          "evidence": "R1 · Recuperación VWAP · 20 GGAL compradas 2026-12-12T16:07:00.000Z, cierre 2026-12-12T16:15:00.000Z por $-644.33 netos · 3 pérdidas consecutivas",
-          "changeReport": {
-            "round": 2,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v5",
-            "author": "Risk",
-            "hypothesis": "Esperar cinco barras tras cada pérdida reduciría reentradas en falso.",
-            "evidence": "R1 · Recuperación VWAP · 20 GGAL compradas 2026-12-12T16:07:00.000Z, cierre 2026-12-12T16:15:00.000Z por $-644.33 netos · 3 pérdidas consecutivas",
-            "changes": {
-              "cooldownBars": {
-                "from": 0,
-                "to": 5
-              }
-            },
-            "previous": {
-              "netPnl": -2028.04,
-              "maxDrawdownPct": 1.12,
-              "trades": 5,
-              "fees": 426.61
-            },
-            "proposed": {
-              "netPnl": -1671.06,
-              "maxDrawdownPct": 0.85,
-              "trades": 3,
-              "fees": 281.02
-            },
-            "delta": 356.98,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 1000,
-              "probabilityBetter": 0.713,
-              "deltaInterval95": [
-                -1970.12,
-                3830.24
-              ]
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": -138.4
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 1032.29
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 356.98
-              }
-            ],
-            "signChanged": true,
-            "fragile": true,
-            "verdict": "mejora frágil",
-            "reason": "El signo del delta cambia con el spread."
-          },
-          "result": {
-            "netPnl": -1671.06,
-            "maxDrawdownPct": 0.85,
-            "trades": 3,
-            "fees": 281.02
-          },
-          "deltaVsChampion": 356.98,
-          "decision": "waiting",
-          "gates": [
-            "Cumple · 3 cierres, mínimo 3",
-            "Falla · Δ $356.98, debe superar $1000.00",
-            "Cumple · Δ caída -0.27 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "fc9939fe0fb80bcc126ca829332acbe61e0e97bcf6b80b0d57cd2911e75be826",
-          "reason": "Evidencia insuficiente (3 cierres)"
-        },
-        {
-          "id": "ggal-v6",
-          "version": 6,
-          "parent": 1,
-          "author": "Risk",
-          "hypothesis": "Ampliar el stop a 0,8% y el objetivo a 1,2% reduciría salidas por ruido.",
-          "changes": {
-            "stopPct": {
-              "from": 0.45,
-              "to": 0.8
-            },
-            "takePct": {
-              "from": 0.6,
-              "to": 1.2
-            }
-          },
-          "evidence": "R1 · Recuperación VWAP · 19 GGAL compradas 2026-12-12T16:18:00.000Z, cierre 2026-12-12T16:19:00.000Z por $-603.09 netos · 4 pérdidas consecutivas pese al stop",
-          "changeReport": {
-            "round": 2,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v6",
-            "author": "Risk",
-            "hypothesis": "Ampliar el stop a 0,8% y el objetivo a 1,2% reduciría salidas por ruido.",
-            "evidence": "R1 · Recuperación VWAP · 19 GGAL compradas 2026-12-12T16:18:00.000Z, cierre 2026-12-12T16:19:00.000Z por $-603.09 netos · 4 pérdidas consecutivas pese al stop",
-            "changes": {
-              "stopPct": {
-                "from": 0.45,
-                "to": 0.8
-              },
-              "takePct": {
-                "from": 0.6,
-                "to": 1.2
-              }
-            },
-            "previous": {
-              "netPnl": -2028.04,
-              "maxDrawdownPct": 1.12,
-              "trades": 5,
-              "fees": 426.61
-            },
-            "proposed": {
-              "netPnl": -497.36,
-              "maxDrawdownPct": 0.7,
+              "netPnl": -104.12,
+              "maxDrawdownPct": 0.69,
               "trades": 0,
-              "fees": 49.3
+              "fees": 0
             },
-            "delta": 1530.68,
+            "proposed": {
+              "netPnl": -104.12,
+              "maxDrawdownPct": 0.69,
+              "trades": 0,
+              "fees": 0
+            },
+            "delta": 0,
             "bootstrap": {
               "seed": 20261212,
               "resamples": 0,
               "probabilityBetter": null,
               "deltaInterval95": null
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": 971.59
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 1287.29
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 1530.68
-              }
-            ],
-            "signChanged": false,
-            "fragile": false,
-            "verdict": "sin evidencia",
-            "reason": "Faltan cierres para remuestrear ambas versiones."
-          },
-          "result": {
-            "netPnl": -497.36,
-            "maxDrawdownPct": 0.7,
-            "trades": 0,
-            "fees": 49.3
-          },
-          "deltaVsChampion": 1530.68,
-          "decision": "waiting",
-          "gates": [
-            "Falla · 0 cierres, mínimo 3",
-            "Cumple · Δ $1530.68, debe superar $1000.00",
-            "Cumple · Δ caída -0.42 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "1ba0a48fa44126315f93c1b0561c10dd4b9fa553b3e913176d612148a1eefce2",
-          "reason": "Evidencia insuficiente (0 cierres)"
-        },
-        {
-          "id": "ggal-v7",
-          "version": 7,
-          "parent": 1,
-          "author": "Risk",
-          "hypothesis": "Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible.",
-          "changes": {
-            "exitMinuteART": {
-              "from": 0,
-              "to": 1005
-            }
-          },
-          "evidence": "R1 · abiertas al corte Recuperación VWAP 19 GGAL desde 2026-12-12T16:26:00.000Z",
-          "changeReport": {
-            "round": 2,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v7",
-            "author": "Risk",
-            "hypothesis": "Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible.",
-            "evidence": "R1 · abiertas al corte Recuperación VWAP 19 GGAL desde 2026-12-12T16:26:00.000Z",
-            "changes": {
-              "exitMinuteART": {
-                "from": 0,
-                "to": 1005
-              }
-            },
-            "previous": {
-              "netPnl": -2028.04,
-              "maxDrawdownPct": 1.12,
-              "trades": 5,
-              "fees": 426.61
-            },
-            "proposed": {
-              "netPnl": -2028.04,
-              "maxDrawdownPct": 1.12,
-              "trades": 5,
-              "fees": 426.61
-            },
-            "delta": 0,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 1000,
-              "probabilityBetter": 0.488,
-              "deltaInterval95": [
-                -3347.2,
-                3239.17
-              ]
             },
             "sensitivity": [
               {
@@ -1122,197 +549,215 @@
             "reason": "No mejora el neto de cartera."
           },
           "result": {
-            "netPnl": -2028.04,
-            "maxDrawdownPct": 1.12,
-            "trades": 5,
-            "fees": 426.61
+            "netPnl": -104.12,
+            "maxDrawdownPct": 0.69,
+            "trades": 0,
+            "fees": 0
           },
           "deltaVsChampion": 0,
           "decision": "no_effect",
           "gates": [
-            "Cumple · 5 cierres, mínimo 3",
+            "Falla · 0 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "reason": "sin efecto: la regla no se activó."
+        },
+        {
+          "id": "ggal-v3",
+          "version": 3,
+          "parent": 1,
+          "author": "Performance Analyst",
+          "hypothesis": "Exigir un movimiento absoluto mediano superior al costo de ida y vuelta evitaría señales débiles.",
+          "changes": {
+            "minMovePct": {
+              "from": 0,
+              "to": 1.4
+            }
+          },
+          "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:57:00.000Z, cierre 2026-12-12T16:05:00.000Z por $-1658.86 netos · Movimiento bruto $-277.2 menor al costo $1381.66",
+          "changeReport": {
+            "round": 2,
+            "previousId": "ggal-v1",
+            "proposedId": "ggal-v3",
+            "author": "Performance Analyst",
+            "hypothesis": "Exigir un movimiento absoluto mediano superior al costo de ida y vuelta evitaría señales débiles.",
+            "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:57:00.000Z, cierre 2026-12-12T16:05:00.000Z por $-1658.86 netos · Movimiento bruto $-277.2 menor al costo $1381.66",
+            "changes": {
+              "minMovePct": {
+                "from": 0,
+                "to": 1.4
+              }
+            },
+            "previous": {
+              "netPnl": -104.12,
+              "maxDrawdownPct": 0.69,
+              "trades": 0,
+              "fees": 0
+            },
+            "proposed": {
+              "netPnl": -104.12,
+              "maxDrawdownPct": 0.69,
+              "trades": 0,
+              "fees": 0
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 0,
+              "probabilityBetter": null,
+              "deltaInterval95": null
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera."
+          },
+          "result": {
+            "netPnl": -104.12,
+            "maxDrawdownPct": 0.69,
+            "trades": 0,
+            "fees": 0
+          },
+          "deltaVsChampion": 0,
+          "decision": "no_effect",
+          "gates": [
+            "Falla · 0 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
+          ],
+          "reason": "sin efecto: la regla no se activó."
+        },
+        {
+          "id": "ggal-v4",
+          "version": 4,
+          "parent": 1,
+          "author": "Risk",
+          "hypothesis": "Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible.",
+          "changes": {
+            "exitMinuteART": {
+              "from": 0,
+              "to": 1005
+            }
+          },
+          "evidence": "R1 · abiertas al corte Ruptura 19 GGAL desde 2026-12-12T16:19:00.000Z, Recuperación VWAP 19 GGAL desde 2026-12-12T16:11:00.000Z",
+          "changeReport": {
+            "round": 2,
+            "previousId": "ggal-v1",
+            "proposedId": "ggal-v4",
+            "author": "Risk",
+            "hypothesis": "Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible.",
+            "evidence": "R1 · abiertas al corte Ruptura 19 GGAL desde 2026-12-12T16:19:00.000Z, Recuperación VWAP 19 GGAL desde 2026-12-12T16:11:00.000Z",
+            "changes": {
+              "exitMinuteART": {
+                "from": 0,
+                "to": 1005
+              }
+            },
+            "previous": {
+              "netPnl": -104.12,
+              "maxDrawdownPct": 0.69,
+              "trades": 0,
+              "fees": 0
+            },
+            "proposed": {
+              "netPnl": -104.12,
+              "maxDrawdownPct": 0.69,
+              "trades": 0,
+              "fees": 0
+            },
+            "delta": 0,
+            "bootstrap": {
+              "seed": 20261212,
+              "resamples": 0,
+              "probabilityBetter": null,
+              "deltaInterval95": null
+            },
+            "sensitivity": [
+              {
+                "spreadPct": 0.1,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.25,
+                "delta": 0
+              },
+              {
+                "spreadPct": 0.4,
+                "delta": 0
+              }
+            ],
+            "signChanged": false,
+            "fragile": false,
+            "verdict": "sin evidencia",
+            "reason": "No mejora el neto de cartera."
+          },
+          "result": {
+            "netPnl": -104.12,
+            "maxDrawdownPct": 0.69,
+            "trades": 0,
+            "fees": 0
+          },
+          "deltaVsChampion": 0,
+          "decision": "no_effect",
+          "gates": [
+            "Falla · 0 cierres, mínimo 3",
             "Falla · Δ $0.00, debe superar $1000.00",
             "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
           ],
           "reason": "sin efecto: la regla no se activó."
         }
       ],
-      "trades": [
-        {
-          "t": "2026-12-12T16:34:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 19,
-          "price": 4903.19,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.58,
-          "pnl": -616.49
-        },
-        {
-          "t": "2026-12-12T16:35:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 19,
-          "price": 4924.67,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.78
-        },
-        {
-          "t": "2026-12-12T16:39:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 20,
-          "price": 4930.31,
-          "strategy": "Ruptura",
-          "fee": 49.3
-        },
-        {
-          "t": "2026-12-12T17:00:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 20,
-          "price": 4940.08,
-          "strategy": "Ruptura",
-          "fee": 49.4,
-          "pnl": 96.7
-        },
-        {
-          "t": "2026-12-12T17:00:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 19,
-          "price": 4940.08,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.93,
-          "pnl": 199.08
-        },
-        {
-          "t": "2026-12-12T17:06:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 19,
-          "price": 4958.28,
-          "strategy": "Recuperación VWAP",
-          "fee": 47.1
-        },
-        {
-          "t": "2026-12-12T17:10:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 19,
-          "price": 4965.86,
-          "strategy": "Ruptura",
-          "fee": 47.18
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 19,
-          "price": 4912.11,
-          "strategy": "Ruptura",
-          "fee": 46.67,
-          "pnl": -1115.1
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 19,
-          "price": 4912.11,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.67,
-          "pnl": -971
-        }
-      ],
+      "trades": [],
       "events": [
         {
-          "t": "2026-12-12T16:34:00.000Z",
-          "type": "trade.closed",
-          "detail": "Recuperación VWAP · 19 GGAL · neto $-616.49"
-        },
-        {
-          "t": "2026-12-12T17:00:00.000Z",
-          "type": "trade.closed",
-          "detail": "Ruptura · 20 GGAL · neto $96.70"
-        },
-        {
-          "t": "2026-12-12T17:00:00.000Z",
-          "type": "trade.closed",
-          "detail": "Recuperación VWAP · 19 GGAL · neto $199.08"
-        },
-        {
           "t": "2026-12-12T17:12:00.000Z",
-          "type": "trade.closed",
-          "detail": "Ruptura · 19 GGAL · neto $-1115.10"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "trade.closed",
-          "detail": "Recuperación VWAP · 19 GGAL · neto $-971.00"
+          "type": "experiment.run",
+          "detail": "ggal-v2 · sin efecto: la regla no se activó."
         },
         {
           "t": "2026-12-12T17:12:00.000Z",
           "type": "experiment.run",
-          "detail": "ggal-v2 · Evidencia insuficiente (5 cierres)"
+          "detail": "ggal-v3 · sin efecto: la regla no se activó."
+        },
+        {
+          "t": "2026-12-12T17:12:00.000Z",
+          "type": "experiment.run",
+          "detail": "ggal-v4 · sin efecto: la regla no se activó."
+        },
+        {
+          "t": "2026-12-12T17:12:00.000Z",
+          "type": "hook.fired",
+          "detail": "R2 · abiertas al corte Ruptura 19 GGAL desde 2026-12-12T16:19:00.000Z, Recuperación VWAP 19 GGAL desde 2026-12-12T16:11:00.000Z"
+        },
+        {
+          "t": "2026-12-12T17:12:00.000Z",
+          "type": "agent.woken",
+          "detail": "Risk · reglas"
         },
         {
           "t": "2026-12-12T17:12:00.000Z",
           "type": "hypothesis.created",
-          "detail": "v8 · Repetir ggal-v2 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v3 · Evidencia insuficiente (1 cierre)"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v9 · Repetir ggal-v3 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v4 · Evidencia insuficiente (2 cierres)"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v10 · Repetir ggal-v4 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v5 · Evidencia insuficiente (3 cierres)"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v11 · Repetir ggal-v5 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v6 · Evidencia insuficiente (0 cierres)"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v12 · Repetir ggal-v6 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:12:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v7 · sin efecto: la regla no se activó."
+          "detail": "v5 · Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible."
         }
       ],
       "lessons": [
-        "En espera maxQty=30 · Evidencia insuficiente (5 cierres)",
-        "En espera minMovePct=0.5 · Evidencia insuficiente (1 cierre)",
-        "En espera signal=mid60s · Evidencia insuficiente (2 cierres)",
-        "En espera cooldownBars=5 · Evidencia insuficiente (3 cierres)",
-        "En espera stopPct=0.8, takePct=1.2 · Evidencia insuficiente (0 cierres)",
+        "Sin evidencia para maxQty=30 · sin efecto: la regla no se activó.",
+        "Sin evidencia para minMovePct=1.4 · sin efecto: la regla no se activó.",
         "Sin evidencia para exitMinuteART=1005 · sin efecto: la regla no se activó.",
         "Ninguna variante supera los criterios. Se mantiene el control."
       ]
@@ -1338,481 +783,135 @@
         }
       },
       "championResult": {
-        "netPnl": -3331.31,
-        "maxDrawdownPct": 1.93,
-        "trades": 6,
-        "fees": 611.65
+        "netPnl": -9833.47,
+        "maxDrawdownPct": 5.83,
+        "trades": 9,
+        "fees": 7773.63
       },
       "status": "champion",
       "challengers": [
         {
-          "id": "ggal-v8",
-          "version": 8,
+          "id": "ggal-v5",
+          "version": 5,
           "parent": 1,
           "author": "Risk",
-          "hypothesis": "Limitar la cartera a 30 GGAL reduciría pérdidas simultáneas.",
+          "hypothesis": "Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible.",
           "changes": {
-            "maxQty": {
+            "exitMinuteART": {
               "from": 0,
-              "to": 30
+              "to": 1005
             }
           },
-          "evidence": "R2 · ggal-v2 en espera sobre ggal-v1 · Cumple · 5 cierres, mínimo 3 · Falla · Δ $426.00, debe superar $1000.00 · Cumple · Δ caída -0.26 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
+          "evidence": "R2 · abiertas al corte Ruptura 19 GGAL desde 2026-12-12T16:19:00.000Z, Recuperación VWAP 19 GGAL desde 2026-12-12T16:11:00.000Z",
           "changeReport": {
             "round": 3,
             "previousId": "ggal-v1",
-            "proposedId": "ggal-v8",
+            "proposedId": "ggal-v5",
             "author": "Risk",
-            "hypothesis": "Limitar la cartera a 30 GGAL reduciría pérdidas simultáneas.",
-            "evidence": "R2 · ggal-v2 en espera sobre ggal-v1 · Cumple · 5 cierres, mínimo 3 · Falla · Δ $426.00, debe superar $1000.00 · Cumple · Δ caída -0.26 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
+            "hypothesis": "Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible.",
+            "evidence": "R2 · abiertas al corte Ruptura 19 GGAL desde 2026-12-12T16:19:00.000Z, Recuperación VWAP 19 GGAL desde 2026-12-12T16:11:00.000Z",
             "changes": {
-              "maxQty": {
+              "exitMinuteART": {
                 "from": 0,
-                "to": 30
+                "to": 1005
               }
             },
             "previous": {
-              "netPnl": -3331.31,
-              "maxDrawdownPct": 1.93,
-              "trades": 6,
-              "fees": 611.65
+              "netPnl": -9833.47,
+              "maxDrawdownPct": 5.83,
+              "trades": 9,
+              "fees": 7773.63
             },
             "proposed": {
-              "netPnl": -2468.18,
-              "maxDrawdownPct": 1.49,
-              "trades": 6,
-              "fees": 492.84
+              "netPnl": -9833.47,
+              "maxDrawdownPct": 5.83,
+              "trades": 9,
+              "fees": 7773.63
             },
-            "delta": 863.13,
+            "delta": 0,
             "bootstrap": {
               "seed": 20261212,
               "resamples": 1000,
-              "probabilityBetter": 0.776,
+              "probabilityBetter": 0.503,
               "deltaInterval95": [
-                -1510.68,
-                2932.55
+                -4120.42,
+                4005.14
               ]
             },
             "sensitivity": [
               {
                 "spreadPct": 0.1,
-                "delta": 110.23
+                "delta": 0
               },
               {
                 "spreadPct": 0.25,
-                "delta": 533.6
+                "delta": 0
               },
               {
                 "spreadPct": 0.4,
-                "delta": 863.13
-              }
-            ],
-            "signChanged": false,
-            "fragile": true,
-            "verdict": "mejora frágil",
-            "reason": "El intervalo incluye resultados sin mejora."
-          },
-          "result": {
-            "netPnl": -2468.18,
-            "maxDrawdownPct": 1.49,
-            "trades": 6,
-            "fees": 492.84
-          },
-          "deltaVsChampion": 863.13,
-          "decision": "waiting",
-          "gates": [
-            "Cumple · 6 cierres, mínimo 3",
-            "Falla · Δ $863.13, debe superar $1000.00",
-            "Cumple · Δ caída -0.44 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "c4c7112201b44ee7c9942d6b06d3af4ac1ab964a9dd6a48543de2f2ada466591",
-          "reason": "Evidencia insuficiente (6 cierres)"
-        },
-        {
-          "id": "ggal-v9",
-          "version": 9,
-          "parent": 1,
-          "author": "Performance Analyst",
-          "hypothesis": "Exigir un movimiento absoluto mediano superior al costo de ida y vuelta evitaría señales débiles.",
-          "changes": {
-            "minMovePct": {
-              "from": 0,
-              "to": 0.5
-            }
-          },
-          "evidence": "R2 · ggal-v3 en espera sobre ggal-v1 · Falla · 1 cierre, mínimo 3 · Cumple · Δ $1790.32, debe superar $1000.00 · Cumple · Δ caída -1.00 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-          "changeReport": {
-            "round": 3,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v9",
-            "author": "Performance Analyst",
-            "hypothesis": "Exigir un movimiento absoluto mediano superior al costo de ida y vuelta evitaría señales débiles.",
-            "evidence": "R2 · ggal-v3 en espera sobre ggal-v1 · Falla · 1 cierre, mínimo 3 · Cumple · Δ $1790.32, debe superar $1000.00 · Cumple · Δ caída -1.00 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-            "changes": {
-              "minMovePct": {
-                "from": 0,
-                "to": 0.5
-              }
-            },
-            "previous": {
-              "netPnl": -3331.31,
-              "maxDrawdownPct": 1.93,
-              "trades": 6,
-              "fees": 611.65
-            },
-            "proposed": {
-              "netPnl": -595.52,
-              "maxDrawdownPct": 0.31,
-              "trades": 1,
-              "fees": 94.11
-            },
-            "delta": 2735.79,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 1000,
-              "probabilityBetter": 0.992,
-              "deltaInterval95": [
-                693.38,
-                3705.49
-              ]
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": 387.51
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 2175.22
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 2735.79
-              }
-            ],
-            "signChanged": false,
-            "fragile": true,
-            "verdict": "mejora frágil",
-            "reason": "Menos de 3 cierres en alguna versión."
-          },
-          "result": {
-            "netPnl": -595.52,
-            "maxDrawdownPct": 0.31,
-            "trades": 1,
-            "fees": 94.11
-          },
-          "deltaVsChampion": 2735.79,
-          "decision": "waiting",
-          "gates": [
-            "Falla · 1 cierre, mínimo 3",
-            "Cumple · Δ $2735.79, debe superar $1000.00",
-            "Cumple · Δ caída -1.62 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "9c48f71e230c595bfdbfb8e9421c580beb0022af3b84575e85f957ffb7eaa1e2",
-          "reason": "Evidencia insuficiente (1 cierre)"
-        },
-        {
-          "id": "ggal-v10",
-          "version": 10,
-          "parent": 1,
-          "author": "Performance Analyst",
-          "hypothesis": "Usar el punto medio de los extremos de los últimos 60 s en señales y salidas filtraría rebotes.",
-          "changes": {
-            "signal": {
-              "from": "print",
-              "to": "mid60s"
-            }
-          },
-          "evidence": "R2 · ggal-v4 en espera sobre ggal-v1 · Falla · 2 cierres, mínimo 3 · Cumple · Δ $2799.79, debe superar $1000.00 · Cumple · Δ caída -0.68 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-          "changeReport": {
-            "round": 3,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v10",
-            "author": "Performance Analyst",
-            "hypothesis": "Usar el punto medio de los extremos de los últimos 60 s en señales y salidas filtraría rebotes.",
-            "evidence": "R2 · ggal-v4 en espera sobre ggal-v1 · Falla · 2 cierres, mínimo 3 · Cumple · Δ $2799.79, debe superar $1000.00 · Cumple · Δ caída -0.68 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-            "changes": {
-              "signal": {
-                "from": "print",
-                "to": "mid60s"
-              }
-            },
-            "previous": {
-              "netPnl": -3331.31,
-              "maxDrawdownPct": 1.93,
-              "trades": 6,
-              "fees": 611.65
-            },
-            "proposed": {
-              "netPnl": -2373.36,
-              "maxDrawdownPct": 1.25,
-              "trades": 4,
-              "fees": 424.53
-            },
-            "delta": 957.95,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 1000,
-              "probabilityBetter": 0.791,
-              "deltaInterval95": [
-                -1901.18,
-                3967.68
-              ]
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": -862.71
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 975.75
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 957.95
-              }
-            ],
-            "signChanged": true,
-            "fragile": true,
-            "verdict": "mejora frágil",
-            "reason": "El signo del delta cambia con el spread."
-          },
-          "result": {
-            "netPnl": -2373.36,
-            "maxDrawdownPct": 1.25,
-            "trades": 4,
-            "fees": 424.53
-          },
-          "deltaVsChampion": 957.95,
-          "decision": "waiting",
-          "gates": [
-            "Cumple · 4 cierres, mínimo 3",
-            "Falla · Δ $957.95, debe superar $1000.00",
-            "Cumple · Δ caída -0.68 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "04c36249846313211b6826a414184c7eb078df101abd71097882d77fc3be4378",
-          "reason": "Evidencia insuficiente (4 cierres)"
-        },
-        {
-          "id": "ggal-v11",
-          "version": 11,
-          "parent": 1,
-          "author": "Risk",
-          "hypothesis": "Esperar cinco barras tras cada pérdida reduciría reentradas en falso.",
-          "changes": {
-            "cooldownBars": {
-              "from": 0,
-              "to": 5
-            }
-          },
-          "evidence": "R2 · ggal-v5 en espera sobre ggal-v1 · Cumple · 3 cierres, mínimo 3 · Falla · Δ $356.98, debe superar $1000.00 · Cumple · Δ caída -0.27 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-          "changeReport": {
-            "round": 3,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v11",
-            "author": "Risk",
-            "hypothesis": "Esperar cinco barras tras cada pérdida reduciría reentradas en falso.",
-            "evidence": "R2 · ggal-v5 en espera sobre ggal-v1 · Cumple · 3 cierres, mínimo 3 · Falla · Δ $356.98, debe superar $1000.00 · Cumple · Δ caída -0.27 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-            "changes": {
-              "cooldownBars": {
-                "from": 0,
-                "to": 5
-              }
-            },
-            "previous": {
-              "netPnl": -3331.31,
-              "maxDrawdownPct": 1.93,
-              "trades": 6,
-              "fees": 611.65
-            },
-            "proposed": {
-              "netPnl": -2912.06,
-              "maxDrawdownPct": 1.5,
-              "trades": 5,
-              "fees": 471.51
-            },
-            "delta": 419.25,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 1000,
-              "probabilityBetter": 0.629,
-              "deltaInterval95": [
-                -1749.14,
-                1525.59
-              ]
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": 971.9
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 1376.54
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 419.25
-              }
-            ],
-            "signChanged": false,
-            "fragile": true,
-            "verdict": "mejora frágil",
-            "reason": "El intervalo incluye resultados sin mejora."
-          },
-          "result": {
-            "netPnl": -2912.06,
-            "maxDrawdownPct": 1.5,
-            "trades": 5,
-            "fees": 471.51
-          },
-          "deltaVsChampion": 419.25,
-          "decision": "waiting",
-          "gates": [
-            "Cumple · 5 cierres, mínimo 3",
-            "Falla · Δ $419.25, debe superar $1000.00",
-            "Cumple · Δ caída -0.43 pp, máximo +0.5 pp"
-          ],
-          "approvalKey": "22e096fd5752e8d7769af539bba5f664442f8f9fcd975ddd91b654efe9c8895d",
-          "reason": "Evidencia insuficiente (5 cierres)"
-        },
-        {
-          "id": "ggal-v12",
-          "version": 12,
-          "parent": 1,
-          "author": "Risk",
-          "hypothesis": "Ampliar el stop a 0,8% y el objetivo a 1,2% reduciría salidas por ruido.",
-          "changes": {
-            "stopPct": {
-              "from": 0.45,
-              "to": 0.8
-            },
-            "takePct": {
-              "from": 0.6,
-              "to": 1.2
-            }
-          },
-          "evidence": "R2 · ggal-v6 en espera sobre ggal-v1 · Falla · 0 cierres, mínimo 3 · Cumple · Δ $1530.68, debe superar $1000.00 · Cumple · Δ caída -0.42 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-          "changeReport": {
-            "round": 3,
-            "previousId": "ggal-v1",
-            "proposedId": "ggal-v12",
-            "author": "Risk",
-            "hypothesis": "Ampliar el stop a 0,8% y el objetivo a 1,2% reduciría salidas por ruido.",
-            "evidence": "R2 · ggal-v6 en espera sobre ggal-v1 · Falla · 0 cierres, mínimo 3 · Cumple · Δ $1530.68, debe superar $1000.00 · Cumple · Δ caída -0.42 pp, máximo +0.5 pp Repetir sobre ggal-v1.",
-            "changes": {
-              "stopPct": {
-                "from": 0.45,
-                "to": 0.8
-              },
-              "takePct": {
-                "from": 0.6,
-                "to": 1.2
-              }
-            },
-            "previous": {
-              "netPnl": -3331.31,
-              "maxDrawdownPct": 1.93,
-              "trades": 6,
-              "fees": 611.65
-            },
-            "proposed": {
-              "netPnl": 143.91,
-              "maxDrawdownPct": 0.85,
-              "trades": 0,
-              "fees": 94.16
-            },
-            "delta": 3475.22,
-            "bootstrap": {
-              "seed": 20261212,
-              "resamples": 0,
-              "probabilityBetter": null,
-              "deltaInterval95": null
-            },
-            "sensitivity": [
-              {
-                "spreadPct": 0.1,
-                "delta": 804.95
-              },
-              {
-                "spreadPct": 0.25,
-                "delta": 3068.23
-              },
-              {
-                "spreadPct": 0.4,
-                "delta": 3475.22
+                "delta": 0
               }
             ],
             "signChanged": false,
             "fragile": false,
             "verdict": "sin evidencia",
-            "reason": "Faltan cierres para remuestrear ambas versiones."
+            "reason": "No mejora el neto de cartera."
           },
           "result": {
-            "netPnl": 143.91,
-            "maxDrawdownPct": 0.85,
-            "trades": 0,
-            "fees": 94.16
+            "netPnl": -9833.47,
+            "maxDrawdownPct": 5.83,
+            "trades": 9,
+            "fees": 7773.63
           },
-          "deltaVsChampion": 3475.22,
-          "decision": "waiting",
+          "deltaVsChampion": 0,
+          "decision": "no_effect",
           "gates": [
-            "Falla · 0 cierres, mínimo 3",
-            "Cumple · Δ $3475.22, debe superar $1000.00",
-            "Cumple · Δ caída -1.08 pp, máximo +0.5 pp"
+            "Cumple · 9 cierres, mínimo 3",
+            "Falla · Δ $0.00, debe superar $1000.00",
+            "Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
           ],
-          "approvalKey": "506444f20ae3c154fbe61bd682c8b7f5b8bb564e25af41d56e9320e2f7ba1e55",
-          "reason": "Evidencia insuficiente (0 cierres)"
+          "reason": "sin efecto: la regla no se activó."
         }
       ],
       "trades": [
         {
-          "t": "2026-12-12T17:15:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 19,
-          "price": 4951.88,
-          "strategy": "Recuperación VWAP",
-          "fee": 47.04
-        },
-        {
-          "t": "2026-12-12T17:17:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 19,
-          "price": 4960.51,
-          "strategy": "Ruptura",
-          "fee": 47.12
-        },
-        {
-          "t": "2026-12-12T17:22:00.000Z",
+          "t": "2026-12-12T17:18:00.000Z",
           "symbol": "GGAL",
           "side": "sell",
           "qty": 19,
-          "price": 4921.52,
+          "price": 4956.06,
           "strategy": "Ruptura",
-          "fee": 46.75,
-          "pnl": -834.68
+          "fee": 470.83,
+          "pnl": -404.51
         },
         {
-          "t": "2026-12-12T17:22:00.000Z",
+          "t": "2026-12-12T17:18:00.000Z",
           "symbol": "GGAL",
           "side": "sell",
           "qty": 19,
-          "price": 4921.52,
+          "price": 4956.06,
           "strategy": "Recuperación VWAP",
-          "fee": 46.75,
-          "pnl": -670.63
+          "fee": 470.83,
+          "pnl": -455.31
         },
         {
-          "t": "2026-12-12T17:25:00.000Z",
+          "t": "2026-12-12T17:19:00.000Z",
           "symbol": "GGAL",
           "side": "buy",
           "qty": 19,
-          "price": 4966.43,
+          "price": 4980.57,
           "strategy": "Ruptura",
-          "fee": 47.18
+          "fee": 473.15
+        },
+        {
+          "t": "2026-12-12T17:20:00.000Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 19,
+          "price": 4952.98,
+          "strategy": "Ruptura",
+          "fee": 470.53,
+          "pnl": -1467.89
         },
         {
           "t": "2026-12-12T17:25:00.000Z",
@@ -1821,7 +920,16 @@
           "qty": 19,
           "price": 4966.43,
           "strategy": "Recuperación VWAP",
-          "fee": 47.18
+          "fee": 471.81
+        },
+        {
+          "t": "2026-12-12T17:26:00.000Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 19,
+          "price": 4975.16,
+          "strategy": "Ruptura",
+          "fee": 472.64
         },
         {
           "t": "2026-12-12T17:27:00.000Z",
@@ -1830,152 +938,160 @@
           "qty": 19,
           "price": 4940.04,
           "strategy": "Ruptura",
-          "fee": 46.93,
-          "pnl": -595.52
+          "fee": 469.3,
+          "pnl": -1609.22
         },
         {
-          "t": "2026-12-12T17:27:00.000Z",
-          "symbol": "GGAL",
-          "side": "sell",
-          "qty": 19,
-          "price": 4940.04,
-          "strategy": "Recuperación VWAP",
-          "fee": 46.93,
-          "pnl": -595.52
-        },
-        {
-          "t": "2026-12-12T17:28:00.000Z",
+          "t": "2026-12-12T17:32:00.000Z",
           "symbol": "GGAL",
           "side": "buy",
-          "qty": 19,
-          "price": 4955.51,
-          "strategy": "Recuperación VWAP",
-          "fee": 47.08
-        },
-        {
-          "t": "2026-12-12T17:31:00.000Z",
-          "symbol": "GGAL",
-          "side": "buy",
-          "qty": 19,
-          "price": 4973.04,
+          "qty": 18,
+          "price": 4977.94,
           "strategy": "Ruptura",
-          "fee": 47.24
+          "fee": 448.01
         },
         {
           "t": "2026-12-12T17:33:00.000Z",
           "symbol": "GGAL",
           "side": "sell",
-          "qty": 19,
+          "qty": 18,
           "price": 4945.38,
           "strategy": "Ruptura",
-          "fee": 46.98,
-          "pnl": -619.76
+          "fee": 445.08,
+          "pnl": -1479.17
+        },
+        {
+          "t": "2026-12-12T17:34:00.000Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 18,
+          "price": 4983.58,
+          "strategy": "Ruptura",
+          "fee": 448.52
+        },
+        {
+          "t": "2026-12-12T17:36:00.000Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 18,
+          "price": 4948.69,
+          "strategy": "Ruptura",
+          "fee": 445.38,
+          "pnl": -1521.92
         },
         {
           "t": "2026-12-12T17:37:00.000Z",
           "symbol": "GGAL",
-          "side": "sell",
-          "qty": 19,
-          "price": 4971.84,
-          "strategy": "Recuperación VWAP",
-          "fee": 47.23,
-          "pnl": 215.96
+          "side": "buy",
+          "qty": 18,
+          "price": 4991.76,
+          "strategy": "Ruptura",
+          "fee": 449.26
         },
         {
-          "t": "2026-12-12T17:42:00.000Z",
+          "t": "2026-12-12T17:39:00.000Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 18,
+          "price": 4950.69,
+          "strategy": "Ruptura",
+          "fee": 445.56,
+          "pnl": -1634.08
+        },
+        {
+          "t": "2026-12-12T17:45:00.000Z",
+          "symbol": "GGAL",
+          "side": "buy",
+          "qty": 17,
+          "price": 4993.71,
+          "strategy": "Ruptura",
+          "fee": 424.47
+        },
+        {
+          "t": "2026-12-12T17:51:00.000Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 19,
+          "price": 4987.47,
+          "strategy": "Recuperación VWAP",
+          "fee": 473.81,
+          "pnl": -545.86
+        },
+        {
+          "t": "2026-12-12T17:52:00.000Z",
+          "symbol": "GGAL",
+          "side": "sell",
+          "qty": 17,
+          "price": 4954.42,
+          "strategy": "Ruptura",
+          "fee": 421.13,
+          "pnl": -1513.53
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
           "symbol": "GGAL",
           "side": "buy",
           "qty": 19,
-          "price": 4972.14,
+          "price": 4982.34,
           "strategy": "Recuperación VWAP",
-          "fee": 47.24
+          "fee": 473.32
         }
       ],
       "events": [
         {
-          "t": "2026-12-12T17:22:00.000Z",
+          "t": "2026-12-12T17:18:00.000Z",
           "type": "trade.closed",
-          "detail": "Ruptura · 19 GGAL · neto $-834.68"
+          "detail": "Ruptura · 19 GGAL · neto $-404.51"
         },
         {
-          "t": "2026-12-12T17:22:00.000Z",
+          "t": "2026-12-12T17:18:00.000Z",
           "type": "trade.closed",
-          "detail": "Recuperación VWAP · 19 GGAL · neto $-670.63"
+          "detail": "Recuperación VWAP · 19 GGAL · neto $-455.31"
+        },
+        {
+          "t": "2026-12-12T17:20:00.000Z",
+          "type": "trade.closed",
+          "detail": "Ruptura · 19 GGAL · neto $-1467.89"
         },
         {
           "t": "2026-12-12T17:27:00.000Z",
           "type": "trade.closed",
-          "detail": "Ruptura · 19 GGAL · neto $-595.52"
-        },
-        {
-          "t": "2026-12-12T17:27:00.000Z",
-          "type": "trade.closed",
-          "detail": "Recuperación VWAP · 19 GGAL · neto $-595.52"
+          "detail": "Ruptura · 19 GGAL · neto $-1609.22"
         },
         {
           "t": "2026-12-12T17:33:00.000Z",
           "type": "trade.closed",
-          "detail": "Ruptura · 19 GGAL · neto $-619.76"
+          "detail": "Ruptura · 18 GGAL · neto $-1479.17"
         },
         {
-          "t": "2026-12-12T17:37:00.000Z",
+          "t": "2026-12-12T17:36:00.000Z",
           "type": "trade.closed",
-          "detail": "Recuperación VWAP · 19 GGAL · neto $215.96"
+          "detail": "Ruptura · 18 GGAL · neto $-1521.92"
+        },
+        {
+          "t": "2026-12-12T17:39:00.000Z",
+          "type": "trade.closed",
+          "detail": "Ruptura · 18 GGAL · neto $-1634.08"
+        },
+        {
+          "t": "2026-12-12T17:51:00.000Z",
+          "type": "trade.closed",
+          "detail": "Recuperación VWAP · 19 GGAL · neto $-545.86"
+        },
+        {
+          "t": "2026-12-12T17:52:00.000Z",
+          "type": "trade.closed",
+          "detail": "Ruptura · 17 GGAL · neto $-1513.53"
         },
         {
           "t": "2026-12-12T17:55:00.000Z",
           "type": "experiment.run",
-          "detail": "ggal-v8 · Evidencia insuficiente (6 cierres)"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v13 · Repetir ggal-v8 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v9 · Evidencia insuficiente (1 cierre)"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v14 · Repetir ggal-v9 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v10 · Evidencia insuficiente (4 cierres)"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v15 · Repetir ggal-v10 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v11 · Evidencia insuficiente (5 cierres)"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v16 · Repetir ggal-v11 sobre ggal-v1"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "experiment.run",
-          "detail": "ggal-v12 · Evidencia insuficiente (0 cierres)"
-        },
-        {
-          "t": "2026-12-12T17:55:00.000Z",
-          "type": "hypothesis.created",
-          "detail": "v17 · Repetir ggal-v12 sobre ggal-v1"
+          "detail": "ggal-v5 · sin efecto: la regla no se activó."
         },
         {
           "t": "2026-12-12T17:55:00.000Z",
           "type": "hook.fired",
-          "detail": "R3 · abiertas al corte Recuperación VWAP 19 GGAL desde 2026-12-12T17:42:00.000Z"
+          "detail": "R3 · Ruptura · 19 GGAL compradas 2026-12-12T16:19:00.000Z, cierre 2026-12-12T17:18:00.000Z por $-404.51 netos · Exposición conjunta de 38 GGAL"
         },
         {
           "t": "2026-12-12T17:55:00.000Z",
@@ -1985,15 +1101,71 @@
         {
           "t": "2026-12-12T17:55:00.000Z",
           "type": "hypothesis.created",
-          "detail": "v18 · Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible."
+          "detail": "v6 · Limitar la cartera a 30 GGAL reduciría pérdidas simultáneas."
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "hook.fired",
+          "detail": "R3 · Ruptura · 19 GGAL compradas 2026-12-12T16:19:00.000Z, cierre 2026-12-12T17:18:00.000Z por $-404.51 netos · Movimiento bruto $910.2 menor al costo $1314.71"
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "agent.woken",
+          "detail": "Performance Analyst · reglas"
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "hypothesis.created",
+          "detail": "v7 · Exigir un movimiento absoluto mediano superior al costo de ida y vuelta evitaría señales débiles."
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "hook.fired",
+          "detail": "R3 · Ruptura · 19 GGAL compradas 2026-12-12T16:19:00.000Z, cierre 2026-12-12T17:18:00.000Z por $-404.51 netos · 3 pérdidas consecutivas"
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "agent.woken",
+          "detail": "Risk · reglas"
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "hypothesis.created",
+          "detail": "v8 · Esperar cinco barras tras cada pérdida reduciría reentradas en falso."
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "hook.fired",
+          "detail": "R3 · Recuperación VWAP · 19 GGAL compradas 2026-12-12T16:11:00.000Z, cierre 2026-12-12T17:18:00.000Z por $-455.31 netos · 4 pérdidas consecutivas pese al stop"
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "agent.woken",
+          "detail": "Risk · reglas"
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "hypothesis.created",
+          "detail": "v9 · Ampliar el stop a 0,8% y el objetivo a 1,2% reduciría salidas por ruido."
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "hook.fired",
+          "detail": "R3 · abiertas al corte Recuperación VWAP 19 GGAL desde 2026-12-12T17:55:00.000Z"
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "agent.woken",
+          "detail": "Risk · reglas"
+        },
+        {
+          "t": "2026-12-12T17:55:00.000Z",
+          "type": "hypothesis.created",
+          "detail": "v10 · Ordenar salida desde las 16:45 ART limitaría exposición al cierre si hay otra apertura disponible."
         }
       ],
       "lessons": [
-        "En espera maxQty=30 · Evidencia insuficiente (6 cierres)",
-        "En espera minMovePct=0.5 · Evidencia insuficiente (1 cierre)",
-        "En espera signal=mid60s · Evidencia insuficiente (4 cierres)",
-        "En espera cooldownBars=5 · Evidencia insuficiente (5 cierres)",
-        "En espera stopPct=0.8, takePct=1.2 · Evidencia insuficiente (0 cierres)",
+        "Sin evidencia para exitMinuteART=1005 · sin efecto: la regla no se activó.",
         "Ninguna variante supera los criterios. Se mantiene el control."
       ]
     }
@@ -2002,74 +1174,29 @@
     {
       "id": "ggal-v2",
       "round": 2,
-      "lesson": "En espera maxQty=30 · Evidencia insuficiente (5 cierres)",
-      "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Exposición conjunta de 40 GGAL · prueba R2 · Cumple · 5 cierres, mínimo 3 · Falla · Δ $426.00, debe superar $1000.00 · Cumple · Δ caída -0.26 pp, máximo +0.5 pp",
+      "lesson": "Sin evidencia para maxQty=30 · sin efecto: la regla no se activó.",
+      "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:57:00.000Z, cierre 2026-12-12T16:05:00.000Z por $-1658.86 netos · Exposición conjunta de 40 GGAL · prueba R2 · Falla · 0 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00 · Cumple · Δ caída 0.00 pp, máximo +0.5 pp",
       "appliedInRound": 3
     },
     {
       "id": "ggal-v3",
       "round": 2,
-      "lesson": "En espera minMovePct=0.5 · Evidencia insuficiente (1 cierre)",
-      "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Movimiento bruto $-198.7 menor al costo $493.38 · prueba R2 · Falla · 1 cierre, mínimo 3 · Cumple · Δ $1790.32, debe superar $1000.00 · Cumple · Δ caída -1.00 pp, máximo +0.5 pp",
+      "lesson": "Sin evidencia para minMovePct=1.4 · sin efecto: la regla no se activó.",
+      "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:57:00.000Z, cierre 2026-12-12T16:05:00.000Z por $-1658.86 netos · Movimiento bruto $-277.2 menor al costo $1381.66 · prueba R2 · Falla · 0 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00 · Cumple · Δ caída 0.00 pp, máximo +0.5 pp",
       "appliedInRound": 3
     },
     {
       "id": "ggal-v4",
       "round": 2,
-      "lesson": "En espera signal=mid60s · Evidencia insuficiente (2 cierres)",
-      "evidence": "R1 · Ruptura · 20 GGAL compradas 2026-12-12T15:56:00.000Z, cierre 2026-12-12T16:04:00.000Z por $-692.08 netos · Print de señal $10.57 sobre el medio estimado, sin confirmación del ask · prueba R2 · Falla · 2 cierres, mínimo 3 · Cumple · Δ $2799.79, debe superar $1000.00 · Cumple · Δ caída -0.68 pp, máximo +0.5 pp",
+      "lesson": "Sin evidencia para exitMinuteART=1005 · sin efecto: la regla no se activó.",
+      "evidence": "R1 · abiertas al corte Ruptura 19 GGAL desde 2026-12-12T16:19:00.000Z, Recuperación VWAP 19 GGAL desde 2026-12-12T16:11:00.000Z · prueba R2 · Falla · 0 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00 · Cumple · Δ caída 0.00 pp, máximo +0.5 pp",
       "appliedInRound": 3
     },
     {
       "id": "ggal-v5",
-      "round": 2,
-      "lesson": "En espera cooldownBars=5 · Evidencia insuficiente (3 cierres)",
-      "evidence": "R1 · Recuperación VWAP · 20 GGAL compradas 2026-12-12T16:07:00.000Z, cierre 2026-12-12T16:15:00.000Z por $-644.33 netos · 3 pérdidas consecutivas · prueba R2 · Cumple · 3 cierres, mínimo 3 · Falla · Δ $356.98, debe superar $1000.00 · Cumple · Δ caída -0.27 pp, máximo +0.5 pp",
-      "appliedInRound": 3
-    },
-    {
-      "id": "ggal-v6",
-      "round": 2,
-      "lesson": "En espera stopPct=0.8, takePct=1.2 · Evidencia insuficiente (0 cierres)",
-      "evidence": "R1 · Recuperación VWAP · 19 GGAL compradas 2026-12-12T16:18:00.000Z, cierre 2026-12-12T16:19:00.000Z por $-603.09 netos · 4 pérdidas consecutivas pese al stop · prueba R2 · Falla · 0 cierres, mínimo 3 · Cumple · Δ $1530.68, debe superar $1000.00 · Cumple · Δ caída -0.42 pp, máximo +0.5 pp",
-      "appliedInRound": 3
-    },
-    {
-      "id": "ggal-v7",
-      "round": 2,
+      "round": 3,
       "lesson": "Sin evidencia para exitMinuteART=1005 · sin efecto: la regla no se activó.",
-      "evidence": "R1 · abiertas al corte Recuperación VWAP 19 GGAL desde 2026-12-12T16:26:00.000Z · prueba R2 · Cumple · 5 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00 · Cumple · Δ caída 0.00 pp, máximo +0.5 pp",
-      "appliedInRound": 3
-    },
-    {
-      "id": "ggal-v8",
-      "round": 3,
-      "lesson": "En espera maxQty=30 · Evidencia insuficiente (6 cierres)",
-      "evidence": "R2 · ggal-v2 en espera sobre ggal-v1 · Cumple · 5 cierres, mínimo 3 · Falla · Δ $426.00, debe superar $1000.00 · Cumple · Δ caída -0.26 pp, máximo +0.5 pp Repetir sobre ggal-v1. · prueba R3 · Cumple · 6 cierres, mínimo 3 · Falla · Δ $863.13, debe superar $1000.00 · Cumple · Δ caída -0.44 pp, máximo +0.5 pp"
-    },
-    {
-      "id": "ggal-v9",
-      "round": 3,
-      "lesson": "En espera minMovePct=0.5 · Evidencia insuficiente (1 cierre)",
-      "evidence": "R2 · ggal-v3 en espera sobre ggal-v1 · Falla · 1 cierre, mínimo 3 · Cumple · Δ $1790.32, debe superar $1000.00 · Cumple · Δ caída -1.00 pp, máximo +0.5 pp Repetir sobre ggal-v1. · prueba R3 · Falla · 1 cierre, mínimo 3 · Cumple · Δ $2735.79, debe superar $1000.00 · Cumple · Δ caída -1.62 pp, máximo +0.5 pp"
-    },
-    {
-      "id": "ggal-v10",
-      "round": 3,
-      "lesson": "En espera signal=mid60s · Evidencia insuficiente (4 cierres)",
-      "evidence": "R2 · ggal-v4 en espera sobre ggal-v1 · Falla · 2 cierres, mínimo 3 · Cumple · Δ $2799.79, debe superar $1000.00 · Cumple · Δ caída -0.68 pp, máximo +0.5 pp Repetir sobre ggal-v1. · prueba R3 · Cumple · 4 cierres, mínimo 3 · Falla · Δ $957.95, debe superar $1000.00 · Cumple · Δ caída -0.68 pp, máximo +0.5 pp"
-    },
-    {
-      "id": "ggal-v11",
-      "round": 3,
-      "lesson": "En espera cooldownBars=5 · Evidencia insuficiente (5 cierres)",
-      "evidence": "R2 · ggal-v5 en espera sobre ggal-v1 · Cumple · 3 cierres, mínimo 3 · Falla · Δ $356.98, debe superar $1000.00 · Cumple · Δ caída -0.27 pp, máximo +0.5 pp Repetir sobre ggal-v1. · prueba R3 · Cumple · 5 cierres, mínimo 3 · Falla · Δ $419.25, debe superar $1000.00 · Cumple · Δ caída -0.43 pp, máximo +0.5 pp"
-    },
-    {
-      "id": "ggal-v12",
-      "round": 3,
-      "lesson": "En espera stopPct=0.8, takePct=1.2 · Evidencia insuficiente (0 cierres)",
-      "evidence": "R2 · ggal-v6 en espera sobre ggal-v1 · Falla · 0 cierres, mínimo 3 · Cumple · Δ $1530.68, debe superar $1000.00 · Cumple · Δ caída -0.42 pp, máximo +0.5 pp Repetir sobre ggal-v1. · prueba R3 · Falla · 0 cierres, mínimo 3 · Cumple · Δ $3475.22, debe superar $1000.00 · Cumple · Δ caída -1.08 pp, máximo +0.5 pp"
+      "evidence": "R2 · abiertas al corte Ruptura 19 GGAL desde 2026-12-12T16:19:00.000Z, Recuperación VWAP 19 GGAL desde 2026-12-12T16:11:00.000Z · prueba R3 · Cumple · 9 cierres, mínimo 3 · Falla · Δ $0.00, debe superar $1000.00 · Cumple · Δ caída 0.00 pp, máximo +0.5 pp"
     }
   ]
 }

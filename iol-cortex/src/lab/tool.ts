@@ -5,7 +5,7 @@ export const evaluateStrategyTool = {
   name: "evaluate_strategy",
   description:
     "Evalúa una versión de una estrategia de IOL Cortex sobre una ventana fija de datos históricos (velas de 1 minuto de hoy o diarias de ~12 meses). " +
-    "Señal con el cierre de la vela i y ejecución en la apertura de i+1 (sin lookahead), costo spread 0,40% del libro + comisión 0,05% por lado. " +
+    "Señal con el cierre de la vela i y ejecución en la apertura de i+1 (sin lookahead), spread según activo (0,40% local) y comisión 0,50% por lado, con filtro de costo en 1m. " +
     "Devuelve neto, operaciones, % ganadoras, comisiones, drawdown, exposición media, fills, equity, posición y la serie de precios, " +
     "más ajustes corporativos y advertencias de datos.",
   input_schema: {
@@ -21,7 +21,7 @@ export const evaluateStrategyTool = {
       timeframe: { type: "string", enum: ["1d", "1m"], default: "1d" },
       costs: {
         type: "object",
-        properties: { spreadPct: { type: "number", default: 0.4 }, feePct: { type: "number", default: 0.05 } },
+        properties: { spreadPct: { type: "number", default: 0.4 }, feePct: { type: "number", default: 0.5 } },
       },
     },
     required: ["strategyId", "symbol"],

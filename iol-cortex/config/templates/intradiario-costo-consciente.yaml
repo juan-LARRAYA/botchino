@@ -1,6 +1,6 @@
 id: intradiario-costo-consciente
 name: Intradiario costo consciente
-description: VWAP y reversión a la media con un filtro de dos veces el costo.
+description: VWAP y reversión a la media con un filtro de dos veces el costo a una hora.
 horizon: intraday
 idle_cash: cash
 teams:
@@ -37,12 +37,12 @@ universe:
   market: BCBA
   selection:
     mode: auto
-    symbols: [GGAL, BMA, YPFD, PAMP, ALUA, TXAR]
+    symbols: [GGAL, YPFD, PAMP]
     auto: { top_n: 3, rank_by: edge_after_cost, require_gates: true }
 governance:
   approval: auto
-  horizon_bars: 20
-  cost_multiple: 2
+  horizon_bars: 60
+  cost_multiple: 2 # k + margen de 1 k
   depth_multiple: 5
   min_closed_trades: 3
   min_delta_pct: 0.5
@@ -53,4 +53,4 @@ governance:
 risk:
   max_exposure_pct: 60
   max_daily_loss_pct: 1.5
-  max_trades_per_day: 10
+  max_trades_per_day: 2

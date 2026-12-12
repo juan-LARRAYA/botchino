@@ -70,8 +70,12 @@ test("steering acotado y esquema sin decisiones ni umbrales", () => {
 test("runMatrix aplica los filtros opcionales de movimiento y pausa tras pérdidas", () => {
   const st = findStrategy(loadRegistry(undefined, false), "Ruptura")
   const v = findVersion(st, "active")
+  const filtered = evaluateStrategy({ ...intraday, strategyId: st.id }, [st])
+  expect(filtered.metrics?.costGateBlocked).toBeGreaterThan(0)
+  expect(filtered.fills).toHaveLength(0)
+  // La serie diaria permite observar el efecto aislado de los filtros opcionales.
   const run = (patch: Record<string, number>) =>
-    evaluateStrategy({ ...intraday, strategyId: st.id }, [
+    evaluateStrategy({ ...daily, strategyId: st.id }, [
       { ...st, versions: [{ ...v, params: { ...v.params, ...patch } }] },
     ])
   const regular = run({})

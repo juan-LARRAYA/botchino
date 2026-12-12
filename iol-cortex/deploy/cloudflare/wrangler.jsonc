@@ -1,7 +1,14 @@
 {
-  "name": "iol-cortex-preview",
+  // IOL Cortex en Workers: estáticos + Durable Object LiveRoom. Secretos: ANTHROPIC_API_KEY, AGENTE_TOKEN, CORTEX_ADMIN_TOKEN.
+  "name": "iol-cortex",
   "main": "./worker.ts",
-  "compatibility_date": "2026-12-12",
-  "workers_dev": false,
-  "preview_urls": false
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveRoom"] }],
+  "vars": { "BOTCHINO_URL": "https://bochino.vercel.app", "EXECUTION_MODE": "sim" },
+  "observability": { "enabled": true }
 }

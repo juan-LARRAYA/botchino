@@ -219,7 +219,7 @@ function simulate(universe: Universe, config: Config, tapes: Map<string, Tape>, 
             const why =
               expected === null
                 ? "Historial < " + config.horizon_bars + " velas"
-                : (expected * 100).toFixed(2) + "% < " + (required * 100).toFixed(2) + "%"
+                : (expected * 100).toFixed(2) + "% ≤ " + (required * 100).toFixed(2) + "%"
             emit(time, "Costo", rule.buy + " · " + why)
           } else if (costGate && !row.selected.has(time)) emit(time, "Selección", "Fuera del universo operativo")
           else order = { side: "buy", reason: rule.buy }

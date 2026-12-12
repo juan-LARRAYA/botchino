@@ -19,7 +19,7 @@ evaluateStrategyTool                                                // definici�
 
 `fromTime`/`toTime` (epoch s, inclusivos) recortan inicio y fin antes de simular y tienen prioridad sobre `from`/`to`. Las velas previas a `fromTime` sólo calientan indicadores (no operan); nada posterior a `toTime` se carga.
 
-Reglas: señal con el cierre de la vela i, ejecución en la apertura de i+1 (sólo se cargan velas ≤ `to`); spread 0,40% (medio spread por lado) + comisión 0,05% por lado; valuación al bid estimado. Estrategias de `strategies.yaml` corren con las señales de `src/matrix/signals.ts` (una pata, sin gate de costo ni corte de pérdida diaria); `GGAL-aprendizaje` corre con `simulate` de `src/learning/simulation.ts` (Ruptura + VWAP, 2 × $100.000). En diario, `exitMinuteART` se ignora y `signal=mid60s` equivale al cierre (se avisa en `dataWarnings`).
+Reglas: señal con el cierre de la vela i, ejecución en la apertura de i+1 (sólo se cargan velas ≤ `to`); spread de config/costs.yaml según activo (medio spread por lado) + comisión 0,50% por lado; valuación al bid estimado. Estrategias de `strategies.yaml` corren con las señales de `src/matrix/signals.ts` (una pata, filtro de costo en 1m, sin corte de pérdida diaria); `GGAL-aprendizaje` corre con `simulate` de `src/learning/simulation.ts` (Ruptura + VWAP, 2 × $100.000). En diario, `exitMinuteART` se ignora y `signal=mid60s` equivale al cierre (se avisa en `dataWarnings`).
 
 Datos: `1m` = velas de 1 minuto del medio causal de 60 s (`data/market/<fecha>/*.intraday.csv` y la captura GGAL). `1d` = `data/market/daily/<SYM>.daily.csv`: high/low corregidos si son inconsistentes, la vela de hoy (parcial) se excluye y los splits no ajustados (salto de apertura > 40% con razón ~entera) se ajustan hacia atrás; todo queda en `dataWarnings` y `corporateAdjustments`.
 
@@ -30,7 +30,7 @@ Estados de versión: `activa`, `en prueba`, `en espera`, `rechazada`, `revertida
 ```json
 {
   "name": "evaluate_strategy",
-  "description": "Evalúa una versión de una estrategia de IOL Cortex sobre una ventana fija de datos históricos (velas de 1 minuto de hoy o diarias de ~12 meses). Señal con el cierre de la vela i y ejecución en la apertura de i+1 (sin lookahead), costo spread 0,40% del libro + comisión 0,05% por lado. Devuelve neto, operaciones, % ganadoras, comisiones, drawdown, exposición media, fills, equity, posición y la serie de precios, más ajustes corporativos y advertencias de datos.",
+  "description": "Evalúa una versión de una estrategia de IOL Cortex sobre una ventana fija de datos históricos (velas de 1 minuto de hoy o diarias de ~12 meses). Señal con el cierre de la vela i y ejecución en la apertura de i+1 (sin lookahead), spread según activo (0,40% local) y comisión 0,50% por lado, con filtro de costo en 1m. Devuelve neto, operaciones, % ganadoras, comisiones, drawdown, exposición media, fills, equity, posición y la serie de precios, más ajustes corporativos y advertencias de datos.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -42,7 +42,7 @@ Estados de versión: `activa`, `en prueba`, `en espera`, `rechazada`, `revertida
       "fromTime": { "type": "integer", "description": "Epoch en segundos, inclusivo. Prioridad sobre from (p. ej. partir el día de 1m en 60/40)" },
       "toTime": { "type": "integer", "description": "Epoch en segundos, inclusivo. Prioridad sobre to" },
       "timeframe": { "type": "string", "enum": ["1d", "1m"], "default": "1d" },
-      "costs": { "type": "object", "properties": { "spreadPct": { "type": "number", "default": 0.4 }, "feePct": { "type": "number", "default": 0.05 } } }
+      "costs": { "type": "object", "properties": { "spreadPct": { "type": "number", "default": 0.4 }, "feePct": { "type": "number", "default": 0.5 } } }
     },
     "required": ["strategyId", "symbol"],
     "additionalProperties": false
@@ -51,7 +51,7 @@ Estados de versión: `activa`, `en prueba`, `en espera`, `rechazada`, `revertida
 ```
 
 Salida (`EvaluateResult`): `{ ok, error?, strategyId, versionId, version, symbol, timeframe, from, to, costs,
-metrics: { netPnl, netPct, trades, winRatePct, fees, maxDrawdownPct, avgExposurePct, capital, bars } | null,
+metrics: { netPnl, netPct, trades, costGateBlocked, winRatePct, fees, maxDrawdownPct, avgExposurePct, capital, bars } | null,
 fills: [{ time, side, price, qty, fee, reason, pnl? }], equity: [{ time, value }], position: [{ time, value }],
 priceSeries: [{ time, open, high, low, close, volume }], corporateAdjustments: [{ date, ratio, note }], dataWarnings: string[] }`.
 `ok: false` con `error: "sin datos ..."` cuando falta el archivo o la ventana está vacía.

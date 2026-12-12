@@ -148,7 +148,7 @@ function render(r) {
   $("updated").textContent = `${r.symbol} · ${r.timeframe} · ${r.from} → ${r.to}`
   const m = sel?.metrics
   $("kpis").innerHTML = m
-    ? `<span>${esc(sel.versionId)}</span><span>neto <b class="${sign(m.netPnl)}">${ars(m.netPnl)}</b> (${fmt.format(m.netPct)}%)</span><span>ops <b>${m.trades}</b></span><span>ganadoras <b>${fmt.format(m.winRatePct)}%</b></span><span>comisiones <b>${ars(m.fees)}</b></span><span>DD <b>${fmt.format(m.maxDrawdownPct)}%</b></span><span>exposición <b>${fmt.format(m.avgExposurePct)}%</b></span>`
+    ? `<span>${esc(sel.versionId)}</span><span>neto <b class="${sign(m.netPnl)}">${ars(m.netPnl)}</b> (${fmt.format(m.netPct)}%)</span><span>ops <b>${m.trades}</b></span>${sel.timeframe === "1m" ? `<span>bloqueos por costo <b>${m.costGateBlocked}</b></span>` : ""}<span>ganadoras <b>${fmt.format(m.winRatePct)}%</b></span><span>comisiones <b>${ars(m.fees)}</b></span><span>DD <b>${fmt.format(m.maxDrawdownPct)}%</b></span><span>exposición <b>${fmt.format(m.avgExposurePct)}%</b></span>`
     : ""
   $("chartNote").textContent = sel?.ok ? `${sel.versionId} · ${sel.fills.length} fills · ${m.bars} velas` : ""
   for (const c of state.charts) c.remove()

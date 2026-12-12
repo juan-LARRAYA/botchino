@@ -20,7 +20,7 @@ test("el replay conserva la posición y mide cada tramo desde la valuación prev
     expect(bars.at(-1)!.text).toContain(qty + " GGAL")
     expect(bars.some(f => f.text.includes(round.decision))).toBeFalse()
   }
-  expect(frames.find(f => f.kind === "bar" && f.round === 2)!.text).toContain("20 GGAL")
+  expect(frames.find(f => f.kind === "bar" && f.round === 2)!.text).toContain("38 GGAL")
 })
 
 test("los mensajes aparecen sólo en su retrospectiva y el HTML escapa el contenido", () => {

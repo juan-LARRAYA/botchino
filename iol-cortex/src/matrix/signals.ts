@@ -1,3 +1,4 @@
+import { entryThreshold } from "../costs"
 import type { Bar } from "../contracts"
 import { feeRate, priorHigh, rollingVwap } from "../engine"
 import { median } from "../scanner"
@@ -52,14 +53,14 @@ export function skipReason(s: Strategy, p: Instrument, universe: Universe) {
   if (s.status === "paused") return "paused"
 }
 
-export function costGate(bars: Bar[], spread: number, config: Config) {
+export function costGate(bars: Bar[], spread: number, config: Pick<Config, "horizon_bars" | "cost_multiple">, fee = feeRate) {
   const moves: number[] = []
   const h = config.horizon_bars
-  const required = config.cost_multiple * (spread + 2 * feeRate)
+  const { required, passes } = entryThreshold(spread, config.cost_multiple, fee)
   return bars.map((b, i) => {
     if (i >= h) moves.push(Math.abs(b.close / bars[i - h].close - 1))
     const expected = moves.length ? median(moves) : null
-    return { expected, required, blocked: expected === null || expected < required }
+    return { expected, required, blocked: expected === null || !passes(expected) }
   })
 }
 

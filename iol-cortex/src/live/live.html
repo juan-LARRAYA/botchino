@@ -36,6 +36,7 @@
   .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 0; padding: 8px 10px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
   #chart { flex: 1; min-height: 0; }
   #legend { display: flex; gap: 10px; padding: 6px 10px; font-size: 12px; color: var(--soft); flex-wrap: wrap; }
+  #open { padding: 0 10px; font-size: 12px; line-height: 1.65; overflow: auto; max-height: 100px; }
   #legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
   #feed { overflow-y: auto; flex: 1; padding: 4px 0; }
   .msg { padding: 6px 10px; border-bottom: 1px solid var(--line); animation: in .25s ease-out; }
@@ -76,6 +77,7 @@
   <section class="panel">
     <h2><span id="title">—</span><span id="range" style="text-transform:none"><button data-r="day" aria-pressed="true">Hoy · velas 1 min</button> <button data-r="hist">Histórico · 1 año diario</button></span></h2>
     <div id="chart"></div>
+    <div id="open" class="num"></div>
     <div id="legend"></div>
   </section>
   <section class="panel">
@@ -120,6 +122,11 @@ const line = chart.addSeries(LightweightCharts.CandlestickSeries, { upColor: "#5
 const mk = LightweightCharts.createSeriesMarkers(line, [])
 
 function cards() {
+  const open = (pnl.open || []).filter(p => p.symbol === sel)
+  const price = x => x.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  $("open").innerHTML = open.length ? open.map(p =>
+    `<div><b>${esc(p.strategy)} · ${p.qty} ${esc(sel)}</b> · Como IOL $${price(p.iol)} · <b class="${p.net >= 0 ? "pos" : "neg"}">Neto real $${price(p.net)}</b> · Bid $${price(p.bid)} · Equilibrio $${price(p.breakEven)}</div>`
+  ).join("") + "<small>Simulación en ARS · Como IOL al medio estimado, salida al bid estimado con ambas comisiones.</small>" : ""
   $("cards").innerHTML = (info.symbols || []).map((s) => {
     const b = last[s], prev = info.prevClose?.[s], ch = b && prev ? (b.value / prev - 1) * 100 : 0
     const qty = Object.entries(positions).filter(([k, v]) => k.endsWith("|" + s) && v.qty).map(([k, v]) => k.split("|")[0] + " " + v.qty)
@@ -177,7 +184,7 @@ function controls(i) {
   info = { ...info, ...i }
   $("play").textContent = info.playing ? "⏸" : "▶"
   for (const b of $("speeds").children) b.setAttribute("aria-pressed", Number(b.dataset.s) === info.speed)
-  $("gate").setAttribute("aria-pressed", !!info.gate); $("gate").textContent = "Gate de costo: " + (info.gate ? "ON" : "OFF")
+  $("gate").setAttribute("aria-pressed", !!info.gate); $("gate").textContent = "Gate de costo: " + (info.gate ? "ON" : "OFF · sombra")
   $("agents").setAttribute("aria-pressed", !!info.agentsOn); $("agents").textContent = "Agentes reales: " + (info.agentsOn ? "ON" : "OFF")
   $("progress").textContent = (info.index ?? 0) + " / " + (info.total ?? 0) + " velas"
   const t = info.index ? hhmm(Object.values(last).reduce((m, b) => Math.max(m, b?.time ?? 0), 0) || info.sessionStart) : "--:--"

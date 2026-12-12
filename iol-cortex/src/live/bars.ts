@@ -1,19 +1,17 @@
 import { existsSync, readFileSync } from "node:fs"
 import { parse } from "yaml"
 import type { Bar } from "../contracts"
-import { causalMid, cleanPrints, type Print } from "../scanner"
+import { causalMid, intradayCsv, cleanPrints, type Print } from "../intraday"
 
 // Mismas velas 1 min que arma src/matrix/cli.ts (medio causal de 60 s), pero con OHLC completo.
 function prints(file: string): Print[] {
   const text = readFileSync(file, "utf8")
   if (file.endsWith(".json")) {
     const raw = JSON.parse(text)
-    return raw.trades ?? raw.intraday?.sessions[0].trades ?? []
+    const rows = raw.trades ?? raw.intraday?.sessions[0].trades ?? []
+    return rows.length ? cleanPrints(rows) : []
   }
-  return text.trim().split(/\r?\n/).slice(1).filter(Boolean).map((line) => {
-    const [time, price, volume] = line.split(",").map(Number)
-    return { time, price, volume }
-  })
+  return intradayCsv(text)
 }
 
 export function loadCandles(): Record<string, Bar[]> {
@@ -22,7 +20,7 @@ export function loadCandles(): Record<string, Bar[]> {
   for (const p of universe.symbols as { symbol: string; status: string; file: string }[]) {
     if (p.status !== "active" || !existsSync(p.file)) continue
     const rows = prints(p.file)
-    if (rows.length) out[p.symbol] = causalMid(cleanPrints(rows))
+    if (rows.length) out[p.symbol] = causalMid(rows)
   }
   return out
 }

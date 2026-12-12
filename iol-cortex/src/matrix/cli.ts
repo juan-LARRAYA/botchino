@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs"
 import { loadGovernance } from "../learning/governance"
 import { parse } from "yaml"
-import { cleanPrints, causalMid, type Print } from "../scanner"
+import { intradayCsv, cleanPrints, causalMid, type Print } from "../intraday"
 import { key, type Selection, type Config, type Universe } from "./signals"
 import { runMatrix, type Tape } from "./index"
 import { loadRisk } from "../capital/allocate"
@@ -24,17 +24,10 @@ export function build(override?: Pick<Selection, "mode" | "symbols">) {
   function load(file: string): Print[] {
     if (file.endsWith(".json")) {
       const raw = JSON.parse(read(file))
-      return raw.trades ?? raw.intraday?.sessions[0].trades ?? []
+      const rows = raw.trades ?? raw.intraday?.sessions[0].trades ?? []
+      return rows.length ? cleanPrints(rows) : []
     }
-    return read(file)
-      .trim()
-      .split(/\r?\n/)
-      .slice(1)
-      .filter(Boolean)
-      .map((line) => {
-        const [time, price, volume] = line.split(",").map(Number)
-        return { time, price, volume }
-      })
+    return intradayCsv(read(file))
   }
 
   const tapes = new Map<string, Tape>()
@@ -45,8 +38,7 @@ export function build(override?: Pick<Selection, "mode" | "symbols">) {
       if (!existsSync(p.file)) continue
       const rows = load(p.file)
       if (!rows.length) continue
-      const ticks = cleanPrints(rows)
-      const bars = causalMid(ticks)
+      const bars = causalMid(rows)
       const q = quotes.find((q: { symbol: string }) => q.symbol === p.symbol)
       const ask = q?.ask?.price,
         bid = q?.bid?.price

@@ -51,7 +51,7 @@ function tape(closes: number[], spread = 0.004): Tape {
     bars: closes.map((close, i) => ({ time: 60 * i, open: close, high: close, low: close, close, volume: 100 })),
   }
 }
-const rally = tape([100, 102, 105, 106])
+const rally = tape([100, 103, 106, 107])
 const tapes = new Map([
   ["X:A", rally],
   ["X:B", tape([100, 105, 110, 111])],
@@ -106,7 +106,7 @@ test("el futuro no cambia el medio, las señales, el gate ni las órdenes previa
   }
   expect(costGate(prefix, 0.004, config)).toEqual(costGate(full, 0.004, config).slice(0, prefix.length))
   const later = new Map(tapes)
-  later.set("X:A", tape([100, 102, 105, 106, 999, 1500, 3000]))
+  later.set("X:A", tape([100, 103, 106, 107, 999, 1500, 3000]))
   expect(runMatrix(universe, config, later).events.filter((e) => e.time < 240)).toEqual(
     runMatrix(universe, config, tapes).events,
   )
@@ -127,10 +127,10 @@ test("dos estrategias comparten el límite al abrir y pagan spread y comisiones"
   const result = runMatrix(u, { ...config, strategies }, tapes)
   const fills = result.cells.flatMap((c) => c.fills)
   expect(fills.map((f) => f.time)).toEqual([180, 180])
-  expect(fills.map((f) => f.qty)).toEqual([47, 9])
-  expect(fills[0].price).toBe(106.21)
+  expect(fills.map((f) => f.qty)).toEqual([46, 10])
+  expect(fills[0].price).toBe(107.21)
   expect(result.totals.account.exposure).toBeLessThanOrEqual(6000)
-  expect(result.cells[0].position?.bid).toBe(105.79)
+  expect(result.cells[0].position?.bid).toBe(106.79)
   expect(result.totals.account.fees).toBeGreaterThan(0)
   expect(result.totals.account.netPnl).toBeLessThan(0)
   expect(result.totals.account.netPnl).toBeCloseTo(
@@ -140,7 +140,7 @@ test("dos estrategias comparten el límite al abrir y pagan spread y comisiones"
 })
 
 test("stop diario cierra en el próximo minuto e impide reentrada", () => {
-  const t = tape([100, 102, 105, 106, 90, 92, 110, 120, 125])
+  const t = tape([100, 103, 106, 107, 90, 92, 110, 120, 125])
   const [c] = runMatrix(universe, config, new Map([["X:A", t]])).cells
   expect(c.halted).toBe(true)
   expect(c.fills.map((f) => f.side)).toEqual(["buy", "sell"])

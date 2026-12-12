@@ -1,12 +1,15 @@
 import type { Bar } from "../contracts"
+import { feeRate, spreadPct } from "../costs"
+import { loadGovernance } from "../learning/governance"
 import { maxDrawdown, money } from "../engine"
 import { initialState, passesMovement, simulate, type Params as LearningParams } from "../learning/simulation"
-import { pairSignals, signals, type Strategy as MatrixStrategy } from "../matrix/signals"
+import { costGate, pairSignals, signals, type Strategy as MatrixStrategy } from "../matrix/signals"
 import { artDate, dayStart, loadSeries, type DataNotes, type Timeframe } from "./data"
 import { findStrategy, findVersion, loadRegistry, type LabStrategy, type LabVersion } from "./registry"
 
 export type Costs = { spreadPct: number; feePct: number }
-export const defaultCosts: Costs = { spreadPct: 0.4, feePct: 0.05 }
+export const costsFor = (symbol: string): Costs => ({ spreadPct: spreadPct(symbol.toUpperCase()), feePct: feeRate * 100 })
+export const defaultCosts = costsFor("GGAL")
 export type EvaluateInput = {
   strategyId: string
   version?: string | number // número, "v3", "ggal-v3", "latest" (default), "active"
@@ -24,6 +27,7 @@ export type Point = { time: number; value: number }
 export type Metrics = {
   netPnl: number
   netPct: number
+  costGateBlocked: number
   trades: number
   winRatePct: number
   fees: number
@@ -52,7 +56,7 @@ export type EvaluateResult = {
   dataWarnings: string[]
 }
 
-type Run = { fills: LabFill[]; equity: Point[]; position: Point[]; capital: number }
+type Run = { costGateBlocked: number; fills: LabFill[]; equity: Point[]; position: Point[]; capital: number }
 
 function window(bars: Bar[], tf: Timeframe, from?: string, to?: string, fromTime?: number, toTime?: number) {
   const last = bars.at(-1)!.time
@@ -76,13 +80,14 @@ function window(bars: Bar[], tf: Timeframe, from?: string, to?: string, fromTime
 }
 
 // Runner de una pata (o par) con las reglas de src/matrix: señal con el cierre de i, orden a la apertura de i+1.
-function runMatrix(st: LabStrategy, v: LabVersion, bars: Bar[], start: number, costs: Costs, peer?: { bars: Bar[]; first: boolean }): Run {
+function runMatrix(st: LabStrategy, v: LabVersion, bars: Bar[], start: number, costs: Costs, blocked: boolean[], peer?: { bars: Bar[]; first: boolean }): Run {
   const strategy = { id: st.id, version: v.version, kind: st.kind, params: v.params } as unknown as MatrixStrategy
   const rules = peer ? pairSignals(bars, peer.bars, peer.first, strategy) : signals(bars, strategy)
   const p = v.params as Record<string, number>
   const spread = costs.spreadPct / 100,
     fee = costs.feePct / 100
   const capital = st.capital
+  let costGateBlocked = 0
   let lastLoss = -Infinity
   let cash = capital,
     qty = 0,
@@ -128,18 +133,19 @@ function runMatrix(st: LabStrategy, v: LabVersion, bars: Bar[], start: number, c
       if (hit) order = { side: "sell", reason: hit }
     } else if (rule.buy && i - lastLoss >= (p.cooldownBars ?? 0) &&
       passesMovement(bars, i, p.window ?? p.slow ?? 5, p.minMovePct ?? 0)) {
-      order = { side: "buy", reason: rule.buy }
+      if (blocked[i]) costGateBlocked++
+      else order = { side: "buy", reason: rule.buy }
     }
   }
-  return { fills, equity, position, capital }
+  return { fills, equity, position, capital, costGateBlocked }
 }
 
 // Versiones de learning: mismo simulador que src/learning (dos cuentas Ruptura + VWAP sobre una pata).
-function runLearning(v: LabVersion, bars: Bar[], start: number, costs: Costs): Run {
+function runLearning(v: LabVersion, bars: Bar[], start: number, costs: Costs, blocked: boolean[]): Run {
   const params = v.params as unknown as LearningParams
   const state = initialState()
   const capital = state.equity
-  const { trades } = simulate(state, params, bars, bars, start, costs.spreadPct)
+  const { trades, costGateBlocked } = simulate(state, params, bars, bars, start, costs.spreadPct, costs.feePct / 100, blocked)
   const byTime = new Map(bars.map((b, i) => [b.time, i]))
   const fills: LabFill[] = trades.map((t) => ({
     time: Math.floor(Date.parse(t.t) / 1000),
@@ -167,7 +173,7 @@ function runLearning(v: LabVersion, bars: Bar[], start: number, costs: Costs): R
     equity.push({ time: b.time, value: money(cash + qty * bid) })
     position.push({ time: b.time, value: money(qty * bid) })
   }
-  return { fills, equity, position, capital }
+  return { fills, equity, position, capital, costGateBlocked }
 }
 
 function metrics(run: Run, bars: number): Metrics {
@@ -180,6 +186,7 @@ function metrics(run: Run, bars: number): Metrics {
     netPnl: money(last - run.capital),
     netPct: money((100 * (last - run.capital)) / run.capital),
     trades: closes.length,
+    costGateBlocked: run.costGateBlocked,
     winRatePct: closes.length ? money((100 * closes.filter((f) => f.pnl! > 0).length) / closes.length) : 0,
     fees: money(run.fills.reduce((n, f) => n + f.fee, 0)),
     maxDrawdownPct: maxDrawdown(run.equity, run.capital),
@@ -193,7 +200,7 @@ const num = (x: unknown) => (x === undefined || x === null || x === "" ? undefin
 
 export function evaluateStrategy(input: EvaluateInput, registry: LabStrategy[] = loadRegistry()): EvaluateResult {
   const tf: Timeframe = input.timeframe ?? "1d"
-  const costs = { ...defaultCosts, ...input.costs }
+  const costs = { ...costsFor(input.symbol), ...input.costs }
   const st = findStrategy(registry, input.strategyId)
   const v = findVersion(st, input.version ?? "latest")
   const symbol = input.symbol.toUpperCase()
@@ -203,6 +210,7 @@ export function evaluateStrategy(input: EvaluateInput, registry: LabStrategy[] =
     corporateAdjustments: [] as DataNotes["corporateAdjustments"], dataWarnings: [] as string[],
   }
   const fail = (error: string): EvaluateResult => ({ ...base, ok: false, error })
+  if (![costs.feePct, costs.spreadPct].every(n => Number.isFinite(n) && n >= 0 && n < 100)) return fail("Costos inválidos")
   if (st.symbols !== "*" && !st.symbols.includes(symbol)) return fail(st.id + " no aplica a " + symbol + " (sólo " + st.symbols.join(", ") + ")")
   const series = loadSeries(symbol, tf, input.includePartial)
   if (series) Object.assign(base, series.notes)
@@ -212,6 +220,10 @@ export function evaluateStrategy(input: EvaluateInput, registry: LabStrategy[] =
   if (start < 0 || end < start) return fail("sin datos para " + symbol + " entre " + fromDate + " y " + toDate)
   // Sólo se pasan velas hasta "to": nada posterior puede influir en una señal.
   const bars = all.slice(0, end + 1)
+  // El horizonte de admisión se expresa en minutos y sólo aplica al intradiario.
+  const blocked = tf === "1m"
+    ? costGate(bars, costs.spreadPct / 100, loadGovernance(), costs.feePct / 100).map(g => g.blocked)
+    : []
   let run: Run
   if (st.engine === "learning") {
     const params = { ...v.params }
@@ -222,15 +234,15 @@ export function evaluateStrategy(input: EvaluateInput, registry: LabStrategy[] =
     }
     if (tf === "1d" && params.signal !== "print")
       base.dataWarnings = [...base.dataWarnings, "signal=" + params.signal + " usa el medio de 60 s: en diario equivale al cierre"]
-    run = runLearning({ ...v, params }, bars, start, costs)
+    run = runLearning({ ...v, params }, bars, start, costs, blocked)
   }
   else if (st.kind === "pairs_ratio") {
     const legs = st.symbols as string[]
     const other = legs[0] === symbol ? legs[1] : legs[0]
     const peerBars = loadSeries(other, tf, input.includePartial)?.bars
     if (!peerBars) return fail("sin datos de la otra pata " + other)
-    run = runMatrix(st, v, bars, start, costs, { bars: peerBars, first: legs[0] === symbol })
-  } else run = runMatrix(st, v, bars, start, costs)
+    run = runMatrix(st, v, bars, start, costs, blocked, { bars: peerBars, first: legs[0] === symbol })
+  } else run = runMatrix(st, v, bars, start, costs, blocked)
   return {
     ...base,
     ok: true,

@@ -90,7 +90,7 @@ test("paper con auth, estimate, status y cancel solo con fake", async () => {
   expect(calls.at(-1)?.path).toBe("/broker/orders")
   expect(calls.at(-1)?.init.headers).toMatchObject({ Authorization: "Bearer fake-secret" })
   expect(calls.at(-1)?.init.body).toEqual(calls.at(-2)?.init.body)
-  expect(log[0]).toMatchObject({ cost: { amount: 5000, fees: 4, assumedFees: 2.5 } })
+  expect(log[0]).toMatchObject({ cost: { amount: 5000, fees: 4, assumedFees: 25 } })
   expect((await adapter.status(id)).status).toBe("pending")
   expect((await adapter.cancel(id)).status).toBe("cancelled")
   expect(calls.at(-1)?.init.method).toBe("DELETE")

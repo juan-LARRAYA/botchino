@@ -1,0 +1,8 @@
+# Simulador HackaIOL, 12/12/2026. Puntos básicos (100 pb = 1 %).
+fee_bps: 50
+# Si hay libro se usa el spread observado. CEDEAR usa el extremo alto de 27–30 pb.
+spread_bps: { local: 40, cedear: 30, option: 200 }
+cedear: [MELI, GOOGL, GLD, DIAC, EEMC, METAD]
+option: [GFGC5000DI]
+# Sólo los de baja volatilidad del universo actual. No extrapolar a símbolos desconocidos.
+low_volatility: [BMA, ALUA, TXAR]

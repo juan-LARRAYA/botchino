@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { defaultHooks as hooks, defaultStrategies as strategies, feeRate, halfSpread, maxDrawdown, money, portfolio, priorHigh, rollingVwap, runReplay } from "./index"
+import { defaultHooks as hooks, defaultStrategies as strategies, feeRate, halfSpread, maxDrawdown, money, portfolio, priorHigh, rollingVwap, replayCapture, runReplay } from "./index"
 import fixture from "./ggal.json"
 
 const replay = (cursor = 99999) => runReplay({ cursor, strategies, hooks })
@@ -12,8 +12,12 @@ test("GGAL conserva los dos prints del mismo segundo y descarta el acumulado", (
   expect(trades.reduce((v, t) => v + t.volume, 0)).toBe(113476)
   expect(full.bars).toHaveLength(92)
   expect(full.bars.reduce((v, b) => v + b.volume, 0)).toBe(113476)
+  const mids = trades.map((t, i) => {
+    const prices = trades.slice(0, i + 1).filter(x => x.time >= t.time - 60).map(x => x.price)
+    return { ...t, price: (Math.max(...prices) + Math.min(...prices)) / 2 }
+  })
   for (const b of full.bars) {
-    const group = trades.filter(t => t.time >= b.time && t.time < b.time + 60)
+    const group = mids.filter(t => t.time >= b.time && t.time < b.time + 60)
     expect(b.time % 60).toBe(0)
     expect(b).toEqual({ time: b.time, open: group[0]!.price, close: group.at(-1)!.price,
       high: Math.max(...group.map(t => t.price)), low: Math.min(...group.map(t => t.price)),
@@ -69,20 +73,25 @@ test("cada ejecución requiere señal anterior, respeta cupo y concilia al centa
         cash = money(cash - sign * f.qty * f.price - f.fee)
         expect(cash).toBeGreaterThanOrEqual(0)
       }
-      expect(r.equity[i]?.value).toBe(money(cash + qty * b.close))
+      expect(r.equity[i]?.value).toBe(money(cash + qty * money(b.close * (1 - halfSpread))))
     }
     expect(r.cash).toBe(cash)
     expect(r.qty).toBe(qty)
     expect(r.net).toBe(money(r.equity.at(-1)!.value - s.budget))
   }
   const total = portfolio(full.results)
-  expect(total.net).toBe(-2062.99)
-  expect(total.drawdownPct).toBe(1.61)
-  expect(total.equity.at(-1)?.value).toBe(money(total.cash + total.qty * full.bars.at(-1)!.close))
+  expect(total.net).toBe(-5648.25)
+  expect(total.drawdownPct).toBe(2.82)
+  expect(total.equity.at(-1)?.value).toBe(money(total.cash + total.qty * money(full.bars.at(-1)!.close * (1 - halfSpread))))
 })
 
 test("prioridad de venta cancela compras opuestas y no abre cortos", () => {
-  const s = runReplay({ cursor: 99999, hooks, strategies: strategies.map(x => ({ ...x, stopPct: 0.2 })) })
+  const bars = [100, 100, 101, 103, 104].map((close, i) => ({
+    time: 60 * i, open: i === 3 ? 101 : close, high: close, low: close, close, volume: 1,
+  }))
+  const s = replayCapture({ cursor: 5, hooks, strategies: strategies.map((x, i) => ({
+    ...x, kind: "breakout", window: 2 + i,
+  })) }, bars, "prioridad")
   expect(s.events.some(e => e.type === "blocked")).toBeTrue()
   for (const f of s.fills) expect(s.fills.some(x => x.time === f.time && x.side !== f.side)).toBeFalse()
   for (const e of s.events.filter(e => e.type === "blocked")) {
@@ -118,27 +127,27 @@ test("retrospectiva única al final, con dos simulaciones independientes", () =>
   const event = full.events.at(-1)!
   expect(event.type).toBe("spread")
   expect(event.text).toContain("Escenarios hipotéticos")
-  expect(event.text).toContain("0,05% por lado")
-  expect(event.text).toContain("0,10% → neto −$2062,99 (39 GGAL abiertas)")
-  expect(event.text).toContain("0,40% → neto −$5105,60 (38 GGAL abiertas)")
-  expect(event.text).toContain("−$3042,61")
+  expect(event.text).toContain("0,50% por lado")
+  expect(event.text).toContain("0,40% → neto −$5648,25 (sin posición abierta)")
+  expect(event.text).toContain("0,80% → neto −$17545,55 (18 GGAL abiertas)")
+  expect(event.text).toContain("−$11897,30")
   expect(event.text).toContain("foto puntual de GGAL")
   expect(event.text).toContain("no representa una serie histórica")
-  expect(full.fills).toHaveLength(18)
+  expect(full.fills).toHaveLength(10)
   const flat = runReplay({ cursor: 99999, hooks, strategies: strategies.map(s => ({ ...s, enabled: false })) })
   expect(flat.events.at(-1)?.text.match(/neto \$0,00 \(sin posición abierta\)/g)).toHaveLength(2)
 })
 
 test("última vela parcial ejecuta la señal previa pero no dispara un stop con su último precio", () => {
-  const input = { hooks, strategies: strategies.map(s => ({ ...s, stopPct: 0.1 })) }
-  const prev = runReplay({ ...input, cursor: full.total - 1 })
-  const end = runReplay({ ...input, cursor: full.total })
-  const last = end.bars.at(-1)!
-  const buy = end.fills.find(f => f.time === last.time && f.side === "buy")!
-  expect(prev.events.some(e => e.type === "signal" && e.strategyId === buy.strategyId && e.time === prev.bars.at(-1)!.time)).toBeTrue()
-  expect(buy.price).toBe(money(last.open * (1 + halfSpread)))
-  expect(last.close).toBeLessThan(buy.price * 0.999)
-  expect(end.events.some(e => e.time === last.time && e.type === "signal")).toBeFalse()
+  const bars = [100, 100, 101, 90].map((close, i) => ({
+    time: 60 * i, open: i === 3 ? 101 : close, high: i === 3 ? 101 : close, low: close, close, volume: 1,
+  }))
+  const input = { hooks, strategies: [{ ...strategies[0], window: 2 }] }
+  const prev = replayCapture({ ...input, cursor: 3 }, bars, "parcial")
+  const end = replayCapture({ ...input, cursor: 4 }, bars, "parcial")
+  expect(prev.events.at(-2)?.type).toBe("signal")
+  expect(end.fills).toHaveLength(1)
+  expect(end.fills[0]).toMatchObject({ side: "buy", time: 180, price: money(101 * (1 + halfSpread)) })
+  expect(end.events.some(e => e.time === 180 && e.type === "signal")).toBeFalse()
   expect(end.events.slice(0, prev.events.length)).toEqual(prev.events)
-  expect(end.events.at(-1)?.text).toContain("−$14703,36 (18 GGAL abiertas)")
 })

@@ -1,3 +1,4 @@
+import { lowVolatility } from "../costs"
 import { feeRate } from "../engine"
 import { costGate, key, skipReason, type Config, type Universe } from "./signals"
 import type { Tape } from "./index"
@@ -78,7 +79,7 @@ export function selectUniverse(universe: Universe, config: Config, tapes: Map<st
         m.expected === null
           ? "historial insuficiente"
           : gates[i].blocked
-            ? "movimiento < umbral"
+            ? "movimiento ≤ umbral"
             : !qty
               ? "sin cupo"
               : m.depth < config.depth_multiple * qty
@@ -91,6 +92,7 @@ export function selectUniverse(universe: Universe, config: Config, tapes: Map<st
       .filter((r) => !r.reason && r.i && (mode === "manual" || !auto.require_gates || r.metrics.passed))
       .sort(
         (a, b) =>
+          Number(lowVolatility(a.metrics.symbol)) - Number(lowVolatility(b.metrics.symbol)) ||
           (b.metrics.edge ?? -Infinity) - (a.metrics.edge ?? -Infinity) ||
           b.metrics.depth - a.metrics.depth ||
           b.metrics.volume - a.metrics.volume,

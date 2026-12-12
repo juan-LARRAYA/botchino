@@ -11,7 +11,7 @@ test("el precio medio descarta rebote y el spread y ambas comisiones consumen el
     volatilityPct: 0,
     verdict: "avoid",
     spreadPct: 2,
-    edgeAfterCostPct: -2.1,
+    edgeAfterCostPct: -3,
     relVolume: 2.33,
   })
 })
@@ -58,7 +58,7 @@ test("admisión exige cubrir dos veces el costo y cinco veces la compra al ask",
   const rules = { ...loadGovernance(), horizon_bars: 20, cost_multiple: 2, depth_multiple: 5 }
   const ggal = market("data/market/2026-12-12", rules).scanner.find((s) => s.symbol === "GGAL")!
   expect(ggal.verdict).not.toBe("candidate")
-  expect(ggal.gates[1]).toContain("0.31% < 1.00%")
+  expect(ggal.gates[1]).toContain("0.31% <= 2.80%")
   const book = { bid: 99.8, ask: 100.2 }
   const prints = Array.from({ length: 21 }, (_, i) => ({
     time: i * 60,
@@ -83,9 +83,11 @@ test("admisión exige cubrir dos veces el costo y cinco veces la compra al ask",
 test("CSV intradiario excluye el total verificado y comparte los controles de GGAL", () => {
   const csv = "time,price,volume\r\n1,10,20\r\n2,11,10\r\n3,11,30\r\n"
   expect(intradayCsv(csv).map((t) => t.volume)).toEqual([20, 10])
-  expect(() => intradayCsv(csv.replace(",30", ",31"))).toThrow("acumulado")
+  expect(intradayCsv(csv.replace(",30", ",31")).at(-1)?.volume).toBe(31)
+  expect(intradayCsv(csv.replace("3,11", "3,50"))).toHaveLength(2)
+  expect(intradayCsv("time,price,volume\n1,10,5\n2,12,5")).toHaveLength(1)
   const rows = market("data/market/2026-12-12", { ...loadGovernance(), horizon_bars: 20, cost_multiple: 2 }).scanner
-  expect(rows.map((r) => r.symbol)).toEqual(["BMA", "PAMP", "GGAL", "YPFD", "ALUA", "TXAR"])
+  expect(rows.map((r) => r.symbol)).toEqual(["PAMP", "GGAL", "YPFD", "BMA", "ALUA", "TXAR"])
   const doubled = market("data/market/2026-12-12", { ...loadGovernance(), horizon_bars: 20, cost_multiple: 4 }).scanner
   for (const [i, row] of rows.entries()) {
     expect(row.score).toBe(Math.round(row.moveVsRequiredPct))
@@ -95,7 +97,7 @@ test("CSV intradiario excluye el total verificado y comparte los controles de GG
   for (const row of rows) {
     expect(row.gates[0]).toContain("≥ 21")
     expect(row.gates[1]).toContain("20 velas")
-    expect(row.gates[1]).toContain("costo 0.50%")
+    expect(row.gates[1]).toContain("costo 1.40%")
     expect(row.verdict).not.toBe("candidate")
   }
 })

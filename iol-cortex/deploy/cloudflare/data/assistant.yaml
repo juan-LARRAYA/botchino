@@ -1,0 +1,19 @@
+# Asistente: la única capa que habla con el usuario (web hoy, WhatsApp después).
+# El orquestador (Account Manager) queda interno: recibe tareas del asistente y habla con los equipos.
+name: Cortex
+tone: cercano # formal | cercano | técnico
+voseo: true
+emojis: false
+max_reply_chars: 400
+language: es-AR
+# El asistente redacta de forma determinística. Si config/agents.yaml define agents.asistente con un modelo
+# y el server arranca con CORTEX_CLAUDE=1, sólo podría clasificar intent y redactar a partir de datos reales.
+onboarding:
+  - key: tone
+    question: "¿Cómo querés que te hable? (formal, cercano o técnico)"
+    options: [formal, cercano, técnico]
+  - key: risk
+    question: "¿Qué perfil de riesgo tenés? (conservador, moderado o agresivo)"
+    options: [conservador, moderado, agresivo]
+  - key: symbols
+    question: "¿Qué papeles te interesan? (ej. GGAL, YPFD)"

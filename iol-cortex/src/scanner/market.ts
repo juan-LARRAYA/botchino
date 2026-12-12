@@ -1,3 +1,6 @@
+import { feeRate, lowVolatility } from "../costs"
+import { intradayCsv } from "../intraday"
+export { intradayCsv } from "../intraday"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { loadGovernance } from "../learning/governance"
@@ -19,21 +22,6 @@ function series(raw: Raw) {
     ask = raw.quote?.asks?.[0]?.price
   const book: Quote | undefined = bid && ask ? { bid, ask } : undefined
   return { prints: cleanPrints(rows), book }
-}
-
-export function intradayCsv(source: string) {
-  const [header, ...lines] = source.trim().split(/\r?\n/)
-  if (header !== "time,price,volume") throw Error("Cabecera de captura inválida")
-  const rows = lines.map((line) => {
-    const fields = line.split(",")
-    const [time, price, volume] = fields.map(Number)
-    if (fields.length !== 3 || !Number.isSafeInteger(time) || time <= 0 || !Number.isSafeInteger(volume))
-      throw Error("Fila intradiaria inválida")
-    return { time, price, volume }
-  })
-  const prints = cleanPrints(rows)
-  if (prints.length !== rows.length - 1) throw Error("El acumulado intradiario no coincide con el volumen")
-  return prints
 }
 
 export function market(directory = "data/market/2026-12-12", rules = loadGovernance()) {
@@ -66,7 +54,7 @@ export function market(directory = "data/market/2026-12-12", rules = loadGoverna
   for (const [symbol, { prints, book }] of all) {
     if (!scanner.some((s) => s.symbol === symbol)) scanner.push(scan(symbol, prints, book, rules))
   }
-  scanner.sort((a, b) => b.moveVsRequiredPct - a.moveVsRequiredPct)
+  scanner.sort((a, b) => Number(lowVolatility(a.symbol)) - Number(lowVolatility(b.symbol)) || b.moveVsRequiredPct - a.moveVsRequiredPct)
   const lastTrade = 1000 * Math.max(...Array.from(all.values(), (s) => s.prints.at(-1)!.time))
   const capturedAt = new Date(Math.max(lastTrade, snapshot ? Date.parse(snapshot.capturedAt) : 0)).toISOString()
   const spreadPct = scanner.find((s) => s.symbol === "GGAL")!.spreadPct
@@ -76,16 +64,16 @@ export function market(directory = "data/market/2026-12-12", rules = loadGoverna
         snapshot.capturedAt +
         ". " +
         all.size +
-        " series intradiarias sin el acumulado final. Orden por porcentaje del movimiento requerido a " +
+        " series intradiarias sin el acumulado final. Baja volatilidad al final. Orden por porcentaje del movimiento requerido a " +
         rules.horizon_bars +
-        " velas. El 100% cubre el mínimo. Volumen relativo a la mediana del grupo."
+        " velas. Debe superar el 100%. Volumen relativo a la mediana del grupo."
       : loaded
         ? "Scanner con capturas de " + directory + "."
         : "Sin capturas adicionales en " + directory + ". Solo GGAL del repo.") +
-    " Diagnóstico y rondas sobre GGAL de src/rounds, sesión parcial. " +
+    " Diagnóstico y rondas sin filtro de entrada sobre GGAL de src/rounds, sesión parcial. " +
     "Spread de la foto del libro GGAL " +
     spreadPct.toFixed(2).replace(".", ",") +
-    "% constante sobre el medio causal de 60 s, comisión 0,05% por lado. Ambas carteras conservan caja, posiciones y órdenes entre rondas. Valuación al bid estimado, sin liquidación final. Usamos hooks determinísticos y plantillas de hipótesis fijadas a partir del diagnóstico de la sesión completa. Evaluación por ronda causal, sin validación independiente."
+    "% constante sobre el medio causal de 60 s, comisión " + (100 * feeRate).toFixed(2).replace(".", ",") + "% por lado. Ambas carteras conservan caja, posiciones y órdenes entre rondas. Valuación al bid estimado, sin liquidación final. Usamos hooks determinísticos y plantillas de hipótesis fijadas a partir del diagnóstico de la sesión completa. Evaluación por ronda causal, sin validación independiente."
   return {
     spreadPct,
     scanner,

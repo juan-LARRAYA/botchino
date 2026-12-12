@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { expect, test } from "bun:test"
-import { money, portfolio } from "../engine"
+import { aggregateMinutes, money, portfolio } from "../engine"
 import { buildRounds } from "../rounds"
 import capture from "../rounds/ggal.json"
 import { cleanPrints } from "../scanner"
@@ -15,14 +15,17 @@ import { evaluate, walkForward } from "./index"
 import { baseline, causalMid, initialState, simulate } from "./simulation"
 
 const control = buildRounds()
-const windows = control.map((r) => r.snapshot.bars)
 const prints = cleanPrints(capture.intraday.sessions[0].trades)
 const mid = causalMid(prints)
+// Fixture deliberadamente con rebote para probar la promoción de print a mid60s.
+// El replay normal ya entrega el medio y se contrasta por separado abajo.
+const raw = aggregateMinutes(prints)
+const windows = [raw.slice(0, 42), raw.slice(42, 84), raw.slice(84)]
 const { spreadPct } = market()
 const rules = {
   ...loadGovernance(),
   approval: "auto" as const,
-  min_closed_trades: 3,
+  min_closed_trades: 6,
   min_delta_pct: 0.5,
   max_dd_worsening_pp: 0.5,
   probation_rounds: 1,
@@ -54,7 +57,7 @@ test("resumen concilia las dos carteras continuas y el diagnóstico con el mismo
   const replay = simulate(initialState(), baseline, windows.flat(), mid, 0, spreadPct)
   const bid = money(mid.at(-1)!.close * (1 - spreadPct / 200))
   const value = replay.state.accounts.reduce((n, a) => n + a.cash + (a.buy?.qty ?? 0) * bid, 0)
-  expect(report.costs.openSpread).toBe(188.86)
+  expect(report.costs.openSpread).toBe(168.98)
   expect(summary.controlNet).toBe(money(value - initialState().equity))
   expect(summary.controlNet).toBe(replay.result.netPnl)
   expect(summary.controlNet).toBe(money(summary.perRound.reduce((n, r) => n + r.controlNet, 0)))
@@ -132,6 +135,7 @@ test("las mejoras parciales quedan en espera, sin banearlas ni anticipar la prom
 })
 
 test("promoción exige tres cierres, delta estrictamente mayor a 0,5% y caída adicional de hasta 0,5 pp", () => {
+  const rules = { ...loadGovernance(), min_closed_trades: 3 }
   const base = { netPnl: 0, maxDrawdownPct: 1, trades: 3, fees: 0 }
   expect(evaluate(base, { ...base, netPnl: 1500, trades: 2 }, rules).eligible).toBe(false)
   expect(evaluate(base, { ...base, netPnl: 1000 }, rules).eligible).toBe(false)
@@ -141,12 +145,12 @@ test("promoción exige tres cierres, delta estrictamente mayor a 0,5% y caída a
 })
 
 test("prueba con control anterior, confirmación y rollback sin borrar el resultado activo", () => {
-  const probe = { ...rules, min_closed_trades: 2 }
+  const probe = { ...rules, min_closed_trades: 2, max_drawdown_pct: 4 }
   const promoted = walkForward(windows, mid, spreadPct, undefined, probe)
   const r3 = promoted.rounds[2]
   expect(r3.champion.params.signal).toBe("mid60s")
   expect(r3.status).toBe("probation")
-  expect(r3.review).toMatchObject({ previousId: "ggal-v1", delta: 957.95, outcome: "champion" })
+  expect(r3.review).toMatchObject({ previousId: "ggal-v1", delta: 2501.31, outcome: "champion" })
   const rollback = walkForward(windows, mid, spreadPct, undefined, { ...probe, max_drawdown_pct: 0.1 })
   expect(rollback.next.id).toBe("ggal-v1")
   expect(rollback.rounds[2].events.some((e) => e.type === "strategy.rolled_back" && e.detail.includes("caída"))).toBe(
@@ -203,7 +207,7 @@ test("aprobación excepcional de una mejora en espera en modo auto y vuelta al i
   const run = walkForward(windows, mid, spreadPct, undefined, rules, readDecisions(dir))
   expect(run.rounds[2].champion.id).toBe(c.id)
   expect(run.rounds[2].status).toBe("probation")
-  expect(run.summary.delta).toBe(957.95)
+  expect(run.summary.delta).toBe(2501.31)
   write(run)
   expect(recordDecision(dir, { challengerId: c.id, action: "revert" })).toBe(true)
   expect(walkForward(windows, mid, spreadPct, undefined, rules, readDecisions(dir))).toEqual(report)
@@ -229,7 +233,7 @@ test("informe reproducible, con sensibilidad y sin simular evidencia cuando falt
     previous: r2.championResult,
     proposed: c.result,
     delta: c.deltaVsChampion,
-    bootstrap: { resamples: 1000, probabilityBetter: 0.991, deltaInterval95: [520.29, 5039.09] },
+    bootstrap: { resamples: 1000, probabilityBetter: 1, deltaInterval95: [2934.92, 7378.28] },
     verdict: "mejora frágil",
     signChanged: false,
     fragile: true,
@@ -267,11 +271,11 @@ test("el control paralelo sigue tras confirmar y Performance Analyst revierte po
     [trial.id]: { action: "approve", fingerprint: trial.approvalKey! },
   })
   expect(run.rounds[2].review?.outcome).toBe("champion")
-  expect(run.rounds[3].predecessor?.delta).toBe(546.56)
-  expect(run.rounds[4].predecessor?.delta).toBe(-639.3)
+  expect(run.rounds[3].predecessor?.delta).toBe(919.23)
+  expect(run.rounds[4].predecessor?.delta).toBe(-1304.53)
   const event = run.rounds[4].events.find((e) => e.type === "strategy.rolled_back")!
   expect(event.author).toBe("Performance Analyst / Risk")
-  expect(event.reason).toContain("92.74")
+  expect(event.reason).toContain("385.30")
   expect(event.evidence).toContain("R4")
   expect(event.evidence).toContain("R5")
   expect(run.memory.some((l) => l.evidence === event.evidence)).toBe(true)

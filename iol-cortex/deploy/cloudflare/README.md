@@ -1,13 +1,15 @@
-# Cortex en Cloudflare
+# IOL Cortex en Cloudflare (100 % Workers)
 
-El backend de la demo corre con Bun en la máquina local. Este directorio contiene un Worker inicial sin rutas públicas, bindings ni secretos. Sólo GET /health devuelve 200. El resto devuelve 503. Con Wrangler ya instalado, desde este directorio se puede probar con `wrangler dev --local` y `curl http://localhost:8787/health`. No se hizo deploy.
-
-## Pasos pendientes antes de exponer la aplicación
-
-1. Autenticar en el Worker, comprobar origen y permisos por mesa, limitar tamaño, frecuencia y concurrencia. Obtener el identificador de mesa desde la sesión validada. Aplicar cuotas persistentes por usuario y un límite global de gasto.
-2. Crear un Durable Object por mesa con almacenamiento SQLite. Serializar cambios de cursor, estrategias versionadas y hooks. Guardar versión del motor y hash del dataset. Para reconstruir el replay, leer las velas de un bucket R2 privado desde el Worker. Reservar prefijos por mesa, definir retención y probar restauración. El disco del contenedor se considera descartable.
-3. Preparar un proyecto de despliegue separado con el [SDK oficial de Sandboxes](https://developers.cloudflare.com/sandbox/get-started/). Fijar versiones compatibles de Wrangler, SDK e imagen. Configurar en Wrangler la clase de contenedor, su binding de Durable Object y almacenamiento según esa versión. Seguir la plantilla vigente de Sandboxes para el ciclo de vida. Evitar mezclar ejemplos del SDK 0.x con 1.x.
-4. Aislar cada ejecución en un sandbox nuevo con identificador aleatorio del servidor. Incluir únicamente runtime, motor y entrada fija en la imagen, sin checkout, directorios del usuario ni credenciales. Pasar JSON validado por el canal de datos del SDK, nunca concatenar texto en comandos. Deshabilitar egreso, puertos públicos y acceso a otras mesas. Aplicar límites de CPU, memoria, tiempo y salida, destruir en finally y configurar expiración por si el Worker se interrumpe. Verificar con dos mesas concurrentes, cancelaciones y pruebas de red antes de habilitarlo. Una sesión distinta dentro del mismo contenedor no alcanza para aislar clientes.
-5. Para modelos remotos usar el adaptador de `src/agents/server-model.ts` en el Worker con un SDK de servidor que respete AbortSignal, modelo fijo, sin herramientas ni reintentos y con presupuesto previo. Cargar la clave como [Worker Secret](https://developers.cloudflare.com/workers/configuration/secrets/) mediante `wrangler secret put MODEL_API_KEY` sólo cuando se autorice. Nunca enviarla al browser, contenedor, logs ni vars. Las sesiones CLI de la laptop se quedan allí.
-
-Faltan los bindings, imagen, persistencia, autenticación, gateway de modelos, rutas de la app y pruebas con Wrangler y Cloudflare. No hay credenciales ni conexión con operadores reales.
+URL: https://iol-cortex.facundo-prieto321.workers.dev/cortex/ (Worker `iol-cortex`). Páginas: `/cortex/`, `/cortex/live`, `/cortex/asistente`, `/cortex/login`.
+Build + deploy: `./build.sh && npx wrangler@4 deploy` desde este directorio. `build.sh` copia la UI final, reescribe las URLs a `/cortex/...`, empaqueta `data/market`, `out/matrix.json`, `out/desk.json` y precomputa `data/replay.json` (runner causal de src/matrix) y `data/lab.json` (registry + `evaluateStrategy` de src/lab).
+Durable Object `LiveRoom` (SQLite, plan free): reproducción compartida de las velas de 1 min (`src/cloud/replay.ts`), SSE en `/cortex/api/live/stream`, controles en `POST /cortex/api/live/control` (play/pause/speed públicos; gate/reset con admin).
+Agentes: Account Manager, Performance Analyst, Risk, Quant. Disparan cada 30 velas o tras 3 pérdidas. Usan sólo `claude-sonnet-5-5` con max_tokens 500 y timeout 30 s. Cada sesión arranca limpia: organigrama, memoria resumida y evento.
+Herramientas tipadas: get_live_state, list_strategies, evaluate_strategy (precomputado) y propose_strategy_change (queda pendiente y no toca la estrategia activa). Cada sesión admite hasta 3 llamadas. Presupuesto: 6 sesiones por reproducción y 200 por día (contador en el DO).
+Sin ANTHROPIC_API_KEY, con el modelo fallando o con el presupuesto agotado, los agentes responden con reglas y el feed lo indica. Las propuestas se consultan en `GET /cortex/api/live/proposals`.
+Asistente: core determinístico sin fs (`src/cloud/assistant.ts`) en `POST /cortex/api/assistant/message`; conversaciones en `/cortex/api/assistant/conversations`.
+Puente WhatsApp (BotChino MCP, alarm cada 5 s): arranca APAGADO. `POST /cortex/api/assistant/wa/toggle` (admin) lo prende/apaga. No prenderlo si el local en 3422 está escuchando (respondería dos veces).
+Admin: header `x-cortex-token: <CORTEX_ADMIN_TOKEN>` o cookie tras `/cortex/login`. Lectura pública. Ejecución sólo simulada (dry-run), nunca órdenes reales.
+Secretos (`npx wrangler@4 secret put <NOMBRE>`): `ANTHROPIC_API_KEY`, `AGENTE_TOKEN`, `CORTEX_ADMIN_TOKEN`. Var opcional: `BOTCHINO_URL`.
+Tras cargar secretos o redeployar, subí `ROOM` en worker.ts si una instancia vieja del DO sigue viva (SSE abiertos retienen el código/env previo).
+UI de la nube (`cloud.js`, inyectado por build.sh): badge Simulador (paper), tabla por estrategia con/sin gate (`/cortex/api/strategies/summary`), feed de agentes en la pestaña Agentes y pestaña Histórico (`/cortex/lab.json`).
+No disponible en la nube: crear estrategias desde En vivo (501), improve/aprobar, oficina de agentes (3420), órdenes IOL. Sin Containers (no hay Docker): todo corre en el Worker.

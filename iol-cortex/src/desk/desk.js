@@ -35,7 +35,7 @@ function showRules(r, next) {
   if (!r) return;
   const pct = n => number.format(n) + "%";
   $("rules").innerHTML = `<h2>Reglas de la mesa <small>Aprobación ${r.approval === "manual" ? "manual" : "automática"}</small></h2>
-    <div><p><b>Admisión</b> Intradiario con movimiento mediano a ${r.horizon_bars} velas ≥ ${number.format(r.cost_multiple)} × costo de ida y vuelta. Ask top-5 ≥ ${number.format(r.depth_multiple)} × cantidad a comprar.</p>
+    <div><p><b>Admisión</b> Intradiario con movimiento mediano a ${r.horizon_bars} velas &gt; ${number.format(r.cost_multiple)} × costo de ida y vuelta. Ask top-5 ≥ ${number.format(r.depth_multiple)} × cantidad a comprar.</p>
     <p><b>Promoción</b> ≥ ${r.min_closed_trades} cierres, mejora &gt; ${pct(r.min_delta_pct)} de ${money(r.capital)} (${money(r.capital*r.min_delta_pct/100)}) y aumento de caída ≤ ${number.format(r.max_dd_worsening_pp)} pp.</p>
     <p><b>Prueba</b> ${r.probation_rounds} ${r.probation_rounds === 1 ? "ronda" : "rondas"} contra la versión anterior. Revertir si la desventaja supera ${pct(r.rollback_delta_pct)} del capital o la caída supera ${pct(r.max_drawdown_pct)}. Si no gana ni se revierte, sigue en prueba. Performance Analyst y Risk revierten si la anterior gana más en el acumulado de las últimas ${r.rollback_lookback_rounds} rondas.</p></div>
     <small>Próxima ronda · ${esc(next.id)} · ${next.status==="probation" ? "en prueba" : "champion"}</small>

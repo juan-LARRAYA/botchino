@@ -1,7 +1,7 @@
 import { loadGovernance, capital } from "./governance"
 import { readDecisions, readRollbacks } from "./decisions"
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
-import { money, portfolio } from "../engine"
+import { feeRate, money, portfolio } from "../engine"
 import { buildRounds } from "../rounds"
 import capture from "../rounds/ggal.json"
 import { cleanPrints } from "../scanner"
@@ -21,7 +21,7 @@ export function diagnose({ summary, costs }: ReturnType<typeof walkForward>) {
     commissions,
     spreadCost,
     causes: [
-      { cause: "Comisiones", amount: commissions, evidence: fills + " ejecuciones al 0,05% por lado." },
+      { cause: "Comisiones", amount: commissions, evidence: fills + " ejecuciones al " + (100 * feeRate).toFixed(2).replace(".", ",") + "% por lado." },
       {
         cause: "Spread simulado",
         amount: spreadCost,

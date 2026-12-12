@@ -1,3 +1,6 @@
+import { feeRate, spreadPct } from "../costs"
+import { causalMid, cleanPrints } from "../intraday"
+export { aggregateMinutes } from "../intraday"
 import type { Bar, DeskEvent, Fill, Hook, Result, Side, Snapshot, Strategy } from "../contracts"
 import { maxDrawdown, money, portfolio, priorHigh, rollingVwap } from "./indicators"
 import fixture from "./ggal.json"
@@ -11,33 +14,16 @@ export const defaultHooks: Hook[] = [
   { id: "alert", name: "Aviso de ruptura", event: "signal:breakout", action: "notify", channel: "alertas", enabled: true },
   { id: "review", name: "Lectura VWAP", event: "signal:vwap", action: "analyze", channel: "analisis", enabled: true }
 ]
-export const feeRate = 0.0005
-export const halfSpread = 0.0005
+export { feeRate }
+export const halfSpread = spreadPct("GGAL") / 200
 
 function minuteBars(): Bar[] {
-  const trades = fixture.trades.slice(0, -1)
+  const trades = cleanPrints(fixture.trades)
   const volume = trades.reduce((sum, t) => sum + t.volume, 0)
   if (volume !== 113476 || volume !== fixture.trades.at(-1)?.volume) throw Error("Volumen GGAL inconsistente")
-  return aggregateMinutes(trades)
+  return causalMid(trades)
 }
 
-export function aggregateMinutes(trades: readonly { time: number, price: number, volume: number }[]): Bar[] {
-  const bars: Bar[] = []
-  for (const { time, price, volume } of trades) {
-    const minute = Math.floor(time / 60) * 60
-    const b = bars.at(-1)
-    if (!b || minute > b.time) {
-      bars.push({ time: minute, open: price, high: price, low: price, close: price, volume })
-    } else {
-      if (minute < b.time) throw Error("Captura fuera de orden")
-      b.high = Math.max(b.high, price)
-      b.low = Math.min(b.low, price)
-      b.close = price
-      b.volume += volume
-    }
-  }
-  return bars
-}
 const originalSession = minuteBars()
 const fmt = (n: number) => n.toFixed(2).replace(".", ",")
 
@@ -62,7 +48,7 @@ export function runReplay(input: ReplayInput): Snapshot {
   const base = simulate(input, halfSpread, true)
   if (base.cursor !== base.total) return base
 
-  const wideSpread = 0.004
+  const wideSpread = 4 * halfSpread
   const wide = simulate(input, wideSpread / 2, false)
   const time = base.bars.at(-1)!.time
   const baseline = portfolio(base.results)
@@ -73,7 +59,7 @@ export function runReplay(input: ReplayInput): Snapshot {
   }
   base.events.push({
     id: `${time}-${base.events.length}`, time, channel: "board", actor: "Retrospectiva", type: "spread",
-    text: `Escenarios hipotéticos de spread total, con comisión de ${fmt(feeRate * 100)}% por lado. ${scenario(baseline, 2 * halfSpread)}. ${scenario(alternative, wideSpread)}. Diferencia al ampliar el spread: ${pesos(money(alternative.net - baseline.net))}. Las posiciones abiertas se valúan al último precio observado. El 0,40% surge de una foto puntual de GGAL y no representa una serie histórica.`
+    text: `Escenarios hipotéticos de spread total, con comisión de ${fmt(feeRate * 100)}% por lado. ${scenario(baseline, 2 * halfSpread)}. ${scenario(alternative, wideSpread)}. Diferencia al ampliar el spread: ${pesos(money(alternative.net - baseline.net))}. Las posiciones abiertas se valúan al bid estimado. El 0,40% surge de una foto puntual de GGAL y no representa una serie histórica.`
   })
   return base
 }
@@ -119,7 +105,7 @@ function simulate(input: ReplayInput, halfSpread: number, publish: boolean,
           text: `${h.name} · ${s.name} · ${detail}` })
       }
     }
-    if (!i) post("start", "Mesa", `GGAL · Simulación de 1 min. Ejecución en la apertura siguiente, spread total supuesto ${fmt(halfSpread * 200)}% y comisión ${fmt(feeRate * 100)}% por lado.`)
+    if (!i) post("start", "Mesa", `GGAL · Control sin filtro de costo, medio estimado de 1 min. Ejecución en la apertura siguiente, spread total supuesto ${fmt(halfSpread * 200)}% y comisión ${fmt(feeRate * 100)}% por lado.`)
     const selling = accounts.some(a => a.pending === "sell")
     for (const side of ["sell", "buy"] as const) {
       for (const a of accounts) {
@@ -155,11 +141,11 @@ function simulate(input: ReplayInput, halfSpread: number, publish: boolean,
     }
     for (const a of accounts) {
       const { s, r, entry } = a
-      const value = money(r.cash + r.qty * close)
+      const value = money(r.cash + r.qty * money(close * (1 - halfSpread)))
       r.equity.push({ time, value })
       r.net = money(value - money(s.budget))
       // La última vela de la captura es parcial. Sólo permite ejecutar
-      // pendientes de la apertura y valuar al último precio disponible.
+      // pendientes de la apertura y valuar al bid estimado.
       if (!s.enabled || i === session.length - 1) continue
       const change = entry ? 100 * (close / entry - 1) : 0
       const reason = r.qty
@@ -177,7 +163,7 @@ function simulate(input: ReplayInput, halfSpread: number, publish: boolean,
         const fees = fills.filter(f => f.strategyId === s.id).reduce((sum, f) => sum + f.fee, 0)
         post("review", "Retrospectiva", `${s.name} · neto ${pesos(r.net)} · comisiones $${fmt(fees)} · caída máxima ${fmt(maxDrawdown(r.equity, s.budget))}%.`, s)
       }
-      post("summary", "Retrospectiva", `${fills.length} ejecuciones · neto ${pesos(total.net)} · caída máxima ${fmt(total.drawdownPct)}% · ${total.qty} GGAL al último precio observado. La última vela es parcial y no genera señales.`)
+      post("summary", "Retrospectiva", `${fills.length} ejecuciones · neto ${pesos(total.net)} · caída máxima ${fmt(total.drawdownPct)}% · ${total.qty} GGAL al bid estimado. La última vela es parcial y no genera señales.`)
     }
   }
   const results = accounts.map(({ s, r }) => ({ ...r, drawdownPct: maxDrawdown(r.equity, s.budget) }))

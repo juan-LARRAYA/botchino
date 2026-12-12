@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Bar } from "../contracts"
 import capture from "../rounds/ggal.json"
-import { causalMid, cleanPrints } from "../scanner"
+import { causalMid, cleanPrints, intradayCsv } from "../intraday"
 
 export type Timeframe = "1m" | "1d"
 export const root = join(import.meta.dir, "../..")
@@ -53,10 +53,9 @@ function intradayPrints(symbol: string) {
   for (const d of days) {
     const file = join(dir, d, symbol + ".intraday.csv")
     if (!existsSync(file)) continue
-    const [, ...rows] = readFileSync(file, "utf8").trim().split(/\r?\n/)
-    out.push(rows.map((r) => r.split(",").map(Number)).map(([time, price, volume]) => ({ time, price, volume })))
+    out.push(intradayCsv(readFileSync(file, "utf8")))
   }
-  if (symbol === "GGAL" && !out.length) out.push(capture.intraday.sessions[0].trades)
+  if (symbol === "GGAL" && !out.length) out.push(cleanPrints(capture.intraday.sessions[0].trades))
   return out
 }
 
@@ -124,7 +123,7 @@ export function loadSeries(symbol: string, tf: Timeframe, includePartial = false
     const s = cleanDaily(parseDaily(readFileSync(file, "utf8")), symbol, includePartial)
     return s.bars.length ? s : null
   }
-  const bars = intradayPrints(symbol).flatMap((p) => causalMid(cleanPrints(p)))
+  const bars = intradayPrints(symbol).flatMap(causalMid)
   return bars.length ? { bars, notes: empty } : null
 }
 export const loadBars = (symbol: string, tf: Timeframe) => loadSeries(symbol, tf)?.bars ?? null

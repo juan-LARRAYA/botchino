@@ -1,5 +1,5 @@
 import { appendFileSync, mkdirSync } from "node:fs"
-import { feeRate, halfSpread, money } from "../engine"
+import { feeRate, money } from "../engine"
 import snapshot from "../../data/market/2026-12-12/quotes.json"
 import { loadConfig, missing, positive, today, validate, type Config, type Env } from "./config"
 import { paper, type Transport } from "./paper"
@@ -59,7 +59,7 @@ export function createExecutionAdapter(options: Options = {}): ExecutionAdapter 
 
   function localRisk(symbol: string) {
     let equity = cash
-    for (const [s, qty] of holdings) equity += localQuote(s).last * qty
+    for (const [s, qty] of holdings) equity += localQuote(s).bid.price * qty
     const qty = holdings.get(symbol) ?? 0
     return { opening, equity, available: cash, qty, sellable: qty }
   }
@@ -82,7 +82,7 @@ export function createExecutionAdapter(options: Options = {}): ExecutionAdapter 
     const buying = o.side === "buy"
     const level = buying ? q.ask : q.bid
     if (o.type === "market" && o.quantity > level.size) throw Error("Profundidad insuficiente")
-    const price = client ? level.price : money(q.last * (1 + (buying ? halfSpread : -halfSpread)))
+    const price = level.price
     const reference = o.type === "limit" ? o.price : price
     const amount = money(o.quantity * reference)
     const assumedFees = money(amount * feeRate)
@@ -114,7 +114,7 @@ export function createExecutionAdapter(options: Options = {}): ExecutionAdapter 
     if (client) return { cost, receipt: await client.place(request) }
     const id = request.headers["X-Idempotency-Key"]
     if (mode === "dry-run") return { cost, receipt: { id, status: "dry-run", request } }
-    // Same execution price, commission and cash rounding as src/engine, on a single snapshot.
+    // Cruce de la punta observable de la foto local, sin sumar otro spread.
     const fill = o.type === "market" || (buying ? price <= o.price : price >= o.price)
     if (fill) {
       const gross = price * o.quantity

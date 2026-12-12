@@ -171,12 +171,12 @@ export function riskReport(desk: Desk): Draft {
 const pct2 = (n: number) => n.toFixed(2).replace(".", ",") + "%"
 const VERDICT: Record<string, string> = { candidate: "Candidato", watch: "Observar", avoid: "Evitar" }
 
-// Gate de gobernanza que usa la mesa: movimiento mediano del medio a 20 velas vs costo × múltiplo.
+// Gate de gobernanza que usa la mesa: movimiento mediano del medio al horizonte configurado vs costo × múltiplo.
 export function moveGate(row: ScanRow) {
   const gate = row.gates?.find(g => /Movimiento mediano a \d+ velas/.test(g))
   const m = gate?.match(/a (\d+) velas ([\d.]+)% ([<≥>]=?) ([\d.]+)%/)
   if (!gate || !m) return { gate, move: undefined, required: undefined, bars: undefined, passed: undefined }
-  return { gate, bars: Number(m[1]), move: Number(m[2]), required: Number(m[4]), passed: m[3] !== "<" }
+  return { gate, bars: Number(m[1]), move: Number(m[2]), required: Number(m[4]), passed: m[3].startsWith(">") || m[3] === "≥" }
 }
 
 export function quantReport(desk: Desk): Draft {

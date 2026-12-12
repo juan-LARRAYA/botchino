@@ -1,5 +1,6 @@
 import type { Snapshot, Strategy } from "../contracts"
-import { aggregateMinutes, defaultHooks, defaultStrategies, maxDrawdown, money, portfolio, replayCapture } from "../engine"
+import { defaultHooks, defaultStrategies, feeRate, halfSpread, maxDrawdown, money, portfolio, replayCapture } from "../engine"
+import { causalMid, cleanPrints } from "../intraday"
 import capture from "./ggal.json"
 
 export type Round = {
@@ -15,12 +16,12 @@ const fmt = (n: number) => n.toFixed(2)
 
 function readBars() {
   const rows = capture.intraday.sessions[0]!.trades
-  const trades = rows.slice(0, -1)
+  const trades = cleanPrints(rows)
   const volume = trades.reduce((sum, row) => sum + row.volume, 0)
   if (trades.length !== 608 || volume !== 151435 || rows.at(-1)?.volume !== volume ||
       trades.some((t, i) => !Number.isInteger(t.time) || t.time < (trades[i - 1]?.time ?? 0) ||
         !(t.price > 0 && t.volume > 0))) throw Error("Captura GGAL inconsistente")
-  return aggregateMinutes(trades)
+  return causalMid(trades)
 }
 
 // El motor reconstruye el prefijo completo. Sólo se recortan las series para mostrar
@@ -96,7 +97,7 @@ export function buildRounds(): Round[] {
       decision = `Ascenso v${id} rechazado. Δ $${fmt(delta)}. ${verdict} Falta otra sesión independiente. Sigue v1.`
     }
     note("Riesgo", "Acumulado v1 desde $200000",
-      `Neto $${fmt(cumulative.net)} · caída ${fmt(cumulative.drawdownPct)}% · ${cumulative.qty} abiertas a mercado. Spread 0.10%, comisión 0.05% por lado.`)
+      `Neto $${fmt(cumulative.net)} · caída ${fmt(cumulative.drawdownPct)}% · ${cumulative.qty} abiertas a mercado. Spread ${fmt(200 * halfSpread)}%, comisión ${fmt(100 * feeRate)}% por lado.`)
     note("Comité", decision, "n cuenta ventas, incluidas posiciones heredadas. Muestra de una sesión parcial.")
     const audit = (type: string, time: number, text: string) => ({
       id: `round-${id}-${type}`, time, type, text, channel: "board", actor: "Comité · reglas"

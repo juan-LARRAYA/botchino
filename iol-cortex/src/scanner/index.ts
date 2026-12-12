@@ -1,8 +1,9 @@
+import { entryThreshold, spreadPct } from "../costs"
+import { aggregateMinutes, causalMid, hasBook, mid, type Print, type Quote } from "../intraday"
+export { cleanPrints, causalMid, type Print, type Quote } from "../intraday"
 import { loadGovernance, type Governance } from "../learning/governance"
-import { aggregateMinutes, defaultStrategies, feeRate, halfSpread, money } from "../engine"
+import { defaultStrategies, feeRate, money } from "../engine"
 
-export type Quote = { bid: number; ask: number }
-export type Print = { time: number; price: number; volume: number } & Partial<Quote>
 export type Scan = {
   symbol: string
   score: number
@@ -23,47 +24,16 @@ export function median(xs: number[]) {
   const sorted = [...xs].sort((a, b) => a - b)
   return (sorted[Math.floor(xs.length / 2)] + sorted[Math.floor((xs.length - 1) / 2)]) / 2
 }
-const hasBook = (p: Partial<Quote>): p is Quote => !!p.bid && p.bid > 0 && !!p.ask && p.ask >= p.bid
-const mid = (q: Quote) => (q.bid + q.ask) / 2
 const spread = (q: Quote) => (100 * (q.ask - q.bid)) / mid(q)
-
-// El último registro del simulador puede ser el total acumulado de la sesión.
-export function cleanPrints(rows: Print[]) {
-  const prior = rows.slice(0, -1)
-  const prints = rows.length > 2 && rows.at(-1)!.volume === prior.reduce((n, p) => n + p.volume, 0) ? prior : rows
-  if (
-    !prints.length ||
-    prints.some(
-      (p, i) =>
-        !Number.isFinite(p.time) ||
-        p.time < (prints[i - 1]?.time ?? 0) ||
-        !(p.price > 0 && p.volume > 0 && Number.isFinite(p.price * p.volume)),
-    )
-  )
-    throw Error("Serie intradiaria inválida")
-  return prints
-}
-
-// Proxy retrospectivo del diagnóstico, limitado a los últimos 60 segundos
-// disponibles en cada print. La foto posterior sólo calibra el costo constante.
-export function causalMid(prints: Print[]) {
-  let first = 0
-  return aggregateMinutes(
-    prints.map((p, i) => {
-      while (prints[first].time < p.time - 60) first++
-      const recent = prints.slice(first, i + 1).map((q) => q.price)
-      return { ...p, price: hasBook(p) ? mid(p) : (Math.max(...recent) + Math.min(...recent)) / 2 }
-    }),
-  )
-}
 
 export function admission(prints: Print[], book: Quote | undefined, asks: Snapshot["asks"], rules: Governance) {
   const bars = causalMid(prints)
   const h = rules.horizon_bars
   const motion = median(bars.slice(h).map((b, i) => 100 * Math.abs(b.close / bars[i].close - 1)))
   const depth = asks.slice(0, 5).reduce((sum, [, qty]) => sum + qty, 0)
-  const width = book && hasBook(book) ? money(spread(book)) : null
-  const cost = width === null ? 0 : money(width + 200 * feeRate)
+  const width = book && hasBook(book) ? spread(book) : null
+  const threshold = entryThreshold((width ?? 0) / 100, rules.cost_multiple)
+  const cost = threshold.cost * 100
   // Orden conjunta máxima de las estrategias activas con sus cupos iniciales.
   const qty =
     book && width !== null
@@ -71,9 +41,9 @@ export function admission(prints: Print[], book: Quote | undefined, asks: Snapsh
           .filter((s) => s.enabled)
           .reduce((n, s) => n + Math.floor(s.budget / (book.ask * (1 + feeRate))), 0)
       : 0
-  const required = cost * rules.cost_multiple
+  const required = threshold.required * 100
   const history = bars.length > h
-  const movementOK = history && width !== null && motion >= required
+  const movementOK = history && width !== null && threshold.passes(motion / 100)
   const depthOK = qty > 0 && depth >= rules.depth_multiple * qty && asks.length > 0
   const gates = [
     !bars.length
@@ -88,7 +58,7 @@ export function admission(prints: Print[], book: Quote | undefined, asks: Snapsh
           " velas " +
           motion.toFixed(2) +
           "% " +
-          (movementOK ? "≥" : "<") +
+          (movementOK ? ">" : "<=") +
           " " +
           required.toFixed(2) +
           "% (" +
@@ -110,7 +80,7 @@ export function admission(prints: Print[], book: Quote | undefined, asks: Snapsh
         qty +
         " nominales)",
   ]
-  // 100% equivale al mínimo de movimiento. La profundidad se evalúa aparte.
+  // La admisión exige superar el 100% del umbral. La profundidad se evalúa aparte.
   const moveVsRequiredPct = !history || width === null ? 0 : required === 0 ? 100 : money((100 * motion) / required)
   return {
     gates,
@@ -136,7 +106,7 @@ export function scan(symbol: string, prints: Print[], snapshot?: Quote, rules = 
   if (!bars.length) throw Error("Sin precios de " + symbol)
   const books = prints.filter((p): p is Print & Quote => hasBook(p))
   const photo = snapshot && hasBook(snapshot)
-  const width = books.length ? median(books.map(spread)) : photo ? spread(snapshot) : 200 * halfSpread
+  const width = books.length ? median(books.map(spread)) : photo ? spread(snapshot) : spreadPct(symbol)
   const moves = bars.slice(1).map((b, i) => 100 * (b.close / bars[i].close - 1))
   const avg = mean(moves)
   const vol = Math.sqrt(mean(moves.map((x) => (x - avg) ** 2)))

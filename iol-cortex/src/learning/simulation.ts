@@ -1,7 +1,7 @@
 import type { Bar, Side } from "../contracts"
 import {
   defaultStrategies,
-  feeRate,
+  feeRate as defaultFeeRate,
   halfSpread as engineHalfSpread,
   maxDrawdown,
   money,
@@ -77,10 +77,11 @@ function entry(bars: Bar[], i: number, strategy: (typeof defaultStrategies)[numb
 
 // Adaptador para los parámetros que replayCapture no expone. Cada rama hereda
 // caja, lotes y pendientes idénticos. Sólo el control continúa a la próxima ronda.
-export function simulate(start: State, params: Params, bars: Bar[], smooth: Bar[], from: number, spreadPct?: number) {
+export function simulate(start: State, params: Params, bars: Bar[], smooth: Bar[], from: number, spreadPct?: number, feeRate = defaultFeeRate, blocked: boolean[] = []) {
   // Sin parámetro se reproduce el motor original para la prueba de paridad.
   const halfSpread = spreadPct === undefined ? engineHalfSpread : spreadPct / 200
   const execution = spreadPct === undefined ? bars : smooth
+  let costGateBlocked = 0
   let spreadCost = 0
   const state = structuredClone(start)
   const trades: Trade[] = [],
@@ -130,7 +131,7 @@ export function simulate(start: State, params: Params, bars: Bar[], smooth: Bar[
       }
     }
     // Valor de venta al bid estimado. No se inventa una ejecución ni una comisión.
-    const mark = spreadPct === undefined ? close : money(close * (1 - halfSpread))
+    const mark = money(close * (1 - halfSpread))
     state.equity = money(state.accounts.reduce((n, a) => n + a.cash + (a.buy?.qty ?? 0) * mark, 0))
     equity.push({ time, value: state.equity })
     const nearClose = params.exitMinuteART > 0 && (time / 60 - 180) % 1440 >= params.exitMinuteART
@@ -144,8 +145,10 @@ export function simulate(start: State, params: Params, bars: Bar[], smooth: Bar[
         !nearClose &&
         (!params.cooldownBars || i - state.lastLoss >= params.cooldownBars) &&
         entry(signals, i, s, params)
-      )
-        a.pending = "buy"
+      ) {
+        if (blocked[i]) costGateBlocked++
+        else a.pending = "buy"
+      }
     }
   }
   const result: Metrics = {
@@ -154,5 +157,5 @@ export function simulate(start: State, params: Params, bars: Bar[], smooth: Bar[
     trades: closed.length,
     fees: money(trades.reduce((n, t) => n + t.fee, 0)),
   }
-  return { state, result, trades, closed, spreadCost: money(spreadCost) }
+  return { state, result, trades, closed, costGateBlocked, spreadCost: money(spreadCost) }
 }

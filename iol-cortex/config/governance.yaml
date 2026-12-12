@@ -1,7 +1,7 @@
 # Porcentajes en puntos porcentuales. Los deltas usan el capital inicial total.
 approval: auto # auto | manual
-horizon_bars: 20
-cost_multiple: 2
+horizon_bars: 60
+cost_multiple: 2 # k + margen de 1 k
 depth_multiple: 5
 min_closed_trades: 3
 min_delta_pct: 0.5
