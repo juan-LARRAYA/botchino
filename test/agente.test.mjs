@@ -49,7 +49,7 @@ test("Bot y agente con Neon y Meta simulada", { skip: process.env.TEST_NEON !== 
   });
   try {
     await entrada("hola");
-    assert.match(enviados[0], /botchino/i);
+    assert.match(enviados[0], /bochino/i);
     assert.equal((await call("leer_whatsapp")).content[0].text, "[]");
     const id = randomUUID();
     await entrada("hola agente", id);

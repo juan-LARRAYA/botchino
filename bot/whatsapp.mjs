@@ -72,7 +72,7 @@ export async function enviarImagen(a, {png,caption,respaldo}) {
   const w = WA();
   const body = new FormData();
   body.set("messaging_product","whatsapp");
-  body.set("file", new Blob([png], {type:"image/png"}), "botchino.png");
+  body.set("file", new Blob([png], {type:"image/png"}), "bochino.png");
   try {
     const r = await fetch(`https://graph.facebook.com/${w.version}/${w.phoneId}/media`,{
       method:"POST", headers:{Authorization:"Bearer "+w.token}, body
@@ -130,7 +130,7 @@ export async function procesar(cuerpo, anotar = () => {}) {
             const aviso="Demo · Simulador compartido de IOL\n\n";
             if(resp.png)resp.caption=aviso+resp.caption;
             else resp=aviso+resp;
-          }else resp="Este número no está habilitado para operar con botchino. Pedile acceso al dueño de la cuenta.";
+          }else resp="Este número no está habilitado para operar con Bochino. Pedile acceso al dueño de la cuenta.";
         }
         else if (/^c[oó]digo[.!]?$/i.test(texto.trim())) {
           const tel = canon(de).replace(/^54/, "549");

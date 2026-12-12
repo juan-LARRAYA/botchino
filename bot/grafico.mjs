@@ -17,7 +17,7 @@ function imagen(titulo, subtitulo, cuerpo, alto, caption) {
   } catch {}
   const svg = `<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="${alto}" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans">
     <rect width="100%" height="100%" fill="#0b1012"/>
-    ${texto(56,74,"botchino",36,verde,true)}${texto(1024,74,"IOL   /   SIMULADOR",24,gris,false,"end")}
+    ${texto(56,74,"Bochino",36,verde,true)}${texto(1024,74,"IOL   /   SIMULADOR",24,gris,false,"end")}
     <path d="M56 110H1024" stroke="#344044" stroke-width="2"/>
     ${texto(56,190,titulo,54,"white",true)}${texto(56,246,subtitulo,31,gris)}
     ${mascota}${cuerpo}

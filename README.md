@@ -1,10 +1,10 @@
-# BotChino
+# Bochino
 
-Equipo BotChino · HackaIOL (12/12/2026). Todo el código de este repo se escribe hoy, durante el hackathon.
+Equipo Bochino · HackaIOL (12/12/2026). Todo el código de este repo se escribe hoy, durante el hackathon.
 
 Operamos contra el **simulador de IOL** del hackathon, solo por el MCP y la API de IOL (operar en la web de IOL es dinero real).
 
-## Dónde corre Botchino
+## Dónde corre Bochino
 
 El bot funciona en [Vercel](https://bochino.vercel.app). Podés apagar la computadora del equipo y seguir usando WhatsApp. La web pública incluye el [simulador](https://bochino.vercel.app/mercado) y el [dashboard de Facu](https://bochino.vercel.app/dashboard).
 
@@ -14,9 +14,9 @@ flowchart TB
   WEB["Navegador"] -->|Abrir la web| BOT
   CLAUDE["Claude o tu agente"] <-->|Conector MCP| BOT
 
-  BOT["BOTCHINO EN VERCEL<br/>Web, panel y dashboard<br/>Bot de WhatsApp y gráficos<br/>Conector MCP y control de órdenes"]
+  BOT["BOCHINO EN VERCEL<br/>Web, panel y dashboard<br/>Bot de WhatsApp y gráficos<br/>Conector MCP y control de órdenes"]
 
-  BOT <-->|Consultas en lenguaje natural| IA["Sol · OpenAI<br/>Respaldo en AI Gateway"]
+  BOT <-->|Consultas en lenguaje natural| IA["OpenAI<br/>Respaldo en AI Gateway"]
   BOT <-->|Precios, cartera y órdenes| IOL["Simulador IOL"]
   BOT <-->|Perfiles y propuestas| DB[("Neon · Postgres")]
   DESK["IOL Cortex · local"] -->|Resultados guardados| BOT
@@ -24,7 +24,7 @@ flowchart TB
   style BOT fill:#102e20,stroke:#25d366,stroke-width:2px,color:#fff
 ```
 
-**Quién responde.** Botchino resuelve los comandos directos. Sol interpreta preguntas en lenguaje natural y explica conceptos. Usa GPT-6.2 Sol con la API de OpenAI si se configura `OPENAI_API_KEY`. Si falta o falla, usa GPT-4.1 mini por Vercel AI Gateway. Para entender referencias, puede usar las tres últimas consultas de ese número en los últimos 15 minutos. Las cifras provienen del simulador de IOL. Claude se conecta por separado para revisar tu estrategia y proponer operaciones.
+**Quién responde.** Bochino resuelve los comandos directos. OpenAI interpreta preguntas en lenguaje natural y explica conceptos. Usa GPT-6.2 Sol con la API de OpenAI si se configura `OPENAI_API_KEY`. Si falta o falla, usa GPT-4.1 mini por Vercel AI Gateway. Para entender referencias, puede usar las tres últimas consultas de ese número en los últimos 15 minutos. Las cifras provienen del simulador de IOL. Claude se conecta por separado para revisar tu estrategia y proponer operaciones.
 
 **Quién decide.** El bot muestra la propuesta con precio, comisión y total. Solo un mensaje de confirmación **SI** dentro de los dos minutos puede enviar la orden al simulador. **NO** cancela la propuesta.
 
@@ -36,11 +36,11 @@ El [dashboard de IOL Cortex](https://bochino.vercel.app/dashboard) permite explo
 
 ## Recorrido para la demo
 
-1. Desde un número habilitado en BotChino y en la lista de prueba de Meta, [abrí el chat](https://wa.me/15551815844). Con el agente externo desconectado, escribí `hola`, después `cartera` y `puntas GGAL`.
+1. Desde un número habilitado en Bochino y en la lista de prueba de Meta, [abrí el chat](https://wa.me/15551815844). Con el agente externo desconectado, escribí `hola`, después `cartera` y `puntas GGAL`.
 2. Para mostrar una propuesta, escribí `comprar 1 GGAL`. Si hay oferta, revisá el precio, la comisión y el total. Respondé **NO** para cancelar la demo. **SI** dentro de dos minutos puede enviar la orden al simulador si la ejecución está habilitada.
 3. En [Empezar](https://bochino.vercel.app/empezar), ingresá tu número y tocá **Mandarme el código**. Si es tu primera conversación, enviá **código** desde WhatsApp y volvé con los seis dígitos. Conectá Claude, IOL y completá tus preferencias. Agregá el conector `https://bochino.vercel.app/api/mcp` y el de IOL en Claude. Revisá los permisos en el [panel](https://bochino.vercel.app/panel).
 
-Con `analizá mi cartera`, Sol consulta el simulador y resume la concentración de las posiciones según tu perfil. Para ese análisis, la API directa recibe la pregunta, el perfil orientativo y hasta 15 símbolos con moneda, peso y variación frente al costo. El servidor omite cantidades y saldos.
+Con `analizá mi cartera`, Bochino consulta el simulador y resume la concentración de las posiciones según tu perfil. Para ese análisis, la API directa recibe la pregunta, el perfil orientativo y hasta 15 símbolos con moneda, peso y variación frente al costo. El servidor omite cantidades y saldos.
 
 En WhatsApp también podés escribir `cómo comprar`, `perfil`, `gráfico GGAL`, `gráfico cartera` o `gráfico cartera USD`. La herramienta MCP `enviar_grafico` recibe un símbolo o CARTERA. Las imágenes se generan en el servidor con datos de IOL y se suben a Meta. Si la API rechaza la carga, el bot intenta enviar el resumen en texto.
 
@@ -48,7 +48,7 @@ En WhatsApp también podés escribir `cómo comprar`, `perfil`, `gráfico GGAL`,
 
 Si Meta devuelve 131047, iniciá el chat enviando **código** desde el teléfono. El bot responde a la solicitud en esa conversación. El número de prueba admite únicamente destinatarios autorizados en Meta.
 
-En Meta, verificá que la app esté suscripta a `messages` y que el callback sea **`https://bochino.vercel.app/api/whatsapp`**. El dominio del proyecto de la hackatón se escribe **bochino**, sin la primera «t». Mandá un mensaje nuevo y buscá el POST en los registros de Vercel. Si Meta rechaza al destinatario con el código `131030`, verificá ese número en la lista de prueba de Meta. Habilitarlo en el panel de BotChino por sí solo no alcanza.
+En Meta, verificá que la app esté suscripta a `messages` y que el callback sea **`https://bochino.vercel.app/api/whatsapp`**. El dominio del proyecto de la hackatón se escribe **bochino**, sin la primera «t». Mandá un mensaje nuevo y buscá el POST en los registros de Vercel. Si Meta rechaza al destinatario con el código `131030`, verificá ese número en la lista de prueba de Meta. Habilitarlo en el panel de Bochino por sí solo no alcanza.
 
 ### Probar el bot localmente
 

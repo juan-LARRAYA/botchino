@@ -232,7 +232,7 @@ $("strategy").onchange = () => {
   $("updated").hidden = selected;
   if (selected && !$("botchino").firstElementChild) {
     const panel = document.createElement("iframe");
-    panel.title = "BotChino VCA";
+    panel.title = "Bochino VCA";
     panel.src = "/botchino";
     $("botchino").append(panel);
   }
