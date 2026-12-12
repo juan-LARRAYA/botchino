@@ -40,6 +40,8 @@ El [dashboard de IOL Cortex](https://bochino.vercel.app/dashboard) permite explo
 2. Para mostrar una propuesta, escribí `comprar 1 GGAL`. Si hay oferta, revisá el precio, la comisión y el total. Respondé **NO** para cancelar la demo. **SI** dentro de dos minutos puede enviar la orden al simulador si la ejecución está habilitada.
 3. En [Empezar](https://bochino.vercel.app/empezar), tocá **Pedir código por WhatsApp**. Enviá la palabra **código** desde tu propio número y volvé con los seis dígitos. Conectá Claude, IOL y completá tus preferencias. Agregá el conector `https://bochino.vercel.app/api/mcp` y el de IOL en Claude. Revisá los permisos en el [panel](https://bochino.vercel.app/panel).
 
+Con `analizá mi cartera`, Sol consulta el simulador y resume la concentración de las posiciones según tu perfil. Para ese análisis, la API directa recibe la pregunta, el perfil orientativo y hasta 15 símbolos con moneda, peso y variación frente al costo. El servidor omite cantidades y saldos.
+
 En WhatsApp también podés escribir `cómo comprar`, `perfil`, `gráfico GGAL`, `gráfico cartera` o `gráfico cartera USD`. La herramienta MCP `enviar_grafico` recibe un símbolo o CARTERA. Las imágenes se generan en el servidor con datos de IOL y se suben a Meta. Si la API rechaza la carga, el bot intenta enviar el resumen en texto.
 
 ### Si WhatsApp no responde
