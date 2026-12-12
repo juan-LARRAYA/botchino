@@ -1,7 +1,7 @@
 // El cerebro del asistente: entiende mensajes en castellano y contesta con datos de IOL.
 // Nada se compra ni se vende sin un SI explícito del usuario, y la propuesta vence a los 2 minutos.
-import { iol, hoy, universo as universoIol, resumenCuenta } from "./iol.mjs";
-import { interpretar } from "./ia.mjs";
+import { iol, hoy, universo as universoIol, resumenCuenta, carteraResumida } from "./iol.mjs";
+import { interpretar, explicarCartera } from "./ia.mjs";
 import { resumenPerfil } from "../comun/estrategia.js";
 import { sql, preparar, permitido, evento } from "./db.mjs";
 
@@ -61,7 +61,7 @@ async function buscarSimbolo(palabras) {
 // ---------- respuestas ----------
 const AYUDA = `¡Hola! Soy *Sol*, la asistente de Botchino. Podés preguntarme con tus palabras por el simulador de IOL o probar estos ejemplos:
 
-• *perfil* — tu objetivo, plazo y riesgo
+• *analizá mi cartera* — composición y riesgo\n• *perfil* — tu objetivo, plazo y riesgo
 • *cómo comprar* — los pasos para probar sin operar
 • *saldo* — cuánta plata tenés
 • *cartera* — qué tenés y cómo te va
@@ -196,7 +196,7 @@ export async function consultarSol(tel, texto) {
   const lectura = await interpretar(texto);
   if (!lectura) throw Error("Sol no pudo consultar el modelo");
   if (lectura.respuesta) return lectura.respuesta;
-  const resultado = await resolverComando(tel, lectura.comando);
+  const resultado = await resolverComando(tel, lectura.comando, texto);
   return resultado.caption ?? resultado;
 }
 
@@ -206,6 +206,7 @@ export async function responder(tel, texto, derivarAlAgente) {
     try { return await confirmar(tel); }
     catch { return "No pude verificar el resultado. Revisá tus operaciones en el simulador antes de volver a intentarlo."; }
   }
+  const original = texto;
   texto = texto.replace(/^(?:hola[,! ]+)?sol\b[,:! ]*/i, "").trim() || "hola";
   const consulta = normalizar(texto);
   if (/^si[.!]*$/.test(consulta)) return "Para confirmar, enviá solamente *SI*.";
@@ -215,22 +216,25 @@ export async function responder(tel, texto, derivarAlAgente) {
     if (derivarAlAgente && await derivarAlAgente()) return null;
     if (/^(hola|buenas)[! .]*$/.test(consulta)) return AYUDA;
     if (/^¿?como (?:esta|va) mi cartera/.test(consulta)) return resolverComando(tel,"gráfico cartera");
-    const anteriores = await contexto(tel,texto).catch(()=>[]);
+    const anteriores = await contexto(tel,original).catch(()=>[]);
     const lectura = await interpretar(texto, anteriores);
     if (lectura?.respuesta) return lectura.respuesta;
     if (lectura?.comando) texto = lectura.comando;
   }
-  return resolverComando(tel, texto);
+  return resolverComando(tel, texto, original);
 }
 
-async function resolverComando(tel, texto) {
+async function resolverComando(tel, texto, pregunta = texto) {
   const t = normalizar(texto);
   const palabras = texto.trim().split(/\s+/);
   try {
     if (/^(no|cancelar?|cancela)[.!]*$/.test(t)) return (await tomarPropuesta(tel)) ? "Cancelado. No se operó nada." : "Nada que cancelar.";
-    if (/^(mi )?perfil[.!?]*$/.test(t)) {
+    const analisis = /^analiz(?:a|ame|ar) (?:mi |la )?cartera/.test(t);
+    if (analisis || /^(mi )?perfil[.!?]*$/.test(t)) {
+      if (analisis && !await permitido("ver_cartera")) return "Activá el permiso de cartera en el panel.";
       const [fila] = await preparar() ? await sql`select preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by preferencias is not null desc limit 1` : [];
       const perfil = resumenPerfil(fila?.preferencias ?? {});
+      if (analisis) return await explicarCartera(pregunta,perfil,carteraResumida(await resumenCuenta()));
       return (perfil ? "*Tu perfil orientativo de Botchino*\n" + perfil.split(" · ").join("\n") : "Todavía no completaste tu perfil.") + "\nhttps://bochino.vercel.app/panel";
     }
     if (/^¿?como (compro|comprar)\b/.test(t)) return "1. Mandá *GGAL* para ver el precio.\n2. Con *comprar 1 GGAL* pedís una propuesta. Revisá cantidad, precio, comisión y total.\n3. *NO* cancela. Solo *SI* envía la orden al simulador dentro de los 2 minutos.";
