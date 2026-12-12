@@ -16,9 +16,20 @@ main.ancho:has([data-p="1"].on) { max-width:474px; padding-top:clamp(50px,15vh,1
 [data-p="1"] .ayuda { font-size:14px; }
 [data-p="1"] .btn { margin-top:20px; }
 </style>
+<style>
+header nav { display:flex; gap:clamp(14px,2.5vw,26px); align-items:center; }
+header nav [hidden] { display:none!important; }
+header nav [data-privado],header nav [data-publico] { display:inline-flex; align-items:center; justify-content:center; padding:0; min-height:44px; color:#ddd; background:none; font:500 15px Geist,system-ui,sans-serif; border:0; cursor:pointer; }
+header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87; }
+@media(max-width:420px){header nav{gap:12px}header nav [data-privado]{font-size:14px}}
+</style>
+<script src="/comun/sesion.js" defer></script>
 </head>
 <body>
-<header class="ancho"><a href="/"><b>botchino</b></a><nav><a class="d" href="/dashboard">Dashboard</a><a class="d" href="/panel">Panel</a></nav></header>
+<header class="ancho"><a href="/"><b>botchino</b></a><nav aria-label="Principal"><a data-publico href="/empezar?entrar=1">Entrar</a>
+<a data-privado hidden href="/panel">Dashboard</a>
+<a data-privado hidden href="/panel#permisos" title="Permisos" aria-label="Permisos"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2 3.5-2 1.9v4.6l2 1.9-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.6-2-.9-2.5 1.2-2-3.5 2-1.9V9.7l-2-1.9 2-3.5 2.5 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+<button data-privado hidden data-salir type="button" aria-label="Cerrar sesión">Salir</button></nav></header>
 
 <main class="ancho">
   <div class="config">
@@ -31,10 +42,11 @@ main.ancho:has([data-p="1"].on) { max-width:474px; padding-top:clamp(50px,15vh,1
     <p class="baj" id="indica">Te mandamos un código de 6 dígitos.</p>
     <form id="fTel">
       <label for="tel">Tu número de WhatsApp</label>
-      <div class="fila"><span class="pre">+54</span><input id="tel" inputmode="tel" autocomplete="tel-national" placeholder="9 11 2345 6789" required /></div>
+      <div class="fila"><span class="pre">+54</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9 11 2345 6789" required /></div>
       <p class="ayuda">Incluí el 9 y el código de área, sin el 0 ni el 15.</p>
       <p class="msg" role="status" id="mTel"></p>
       <button class="btn wa" id="bTel">Mandarme el código</button>
+      <button type="button" class="link" id="yaTengo">Ya tengo un código</button>
     </form>
     <form id="fCod" hidden>
       <label for="cod">Código de verificación</label>
@@ -116,6 +128,11 @@ main.ancho:has([data-p="1"].on) { max-width:474px; padding-top:clamp(50px,15vh,1
 <script type="module">
 import { armarEstrategia, pedidoClaude } from "/comun/estrategia.js";
 const $ = (id) => document.getElementById(id);
+const soloEntrar = new URLSearchParams(location.search).has("entrar");
+if (soloEntrar) {
+  document.querySelector(".progreso").hidden=true;
+  document.querySelector(".paso .n").hidden=true;
+}
 const URL_MCP = location.origin + "/api/mcp";
 $("url").textContent = URL_MCP;
 let leerEst = armarEstrategia($("est"));
@@ -186,6 +203,13 @@ $("fTel").onsubmit = async e => {
   } catch (err) { $("mTel").textContent = err.message; }
   finally { $("bTel").disabled = false; }
 };
+$("yaTengo").onclick = () => {
+  if (!$("tel").reportValidity()) return;
+  $("fTel").hidden=true; $("fCod").hidden=false;
+  $("pedir").className="link";
+  $("indica").textContent="Ingresá el código que recibiste por WhatsApp.";
+  $("cod").focus();
+};
 $("otro").onclick = () => {
   $("otro").before($("pedir"));
   $("fTel").hidden = false; $("fCod").hidden = true;
@@ -194,7 +218,7 @@ $("otro").onclick = () => {
 };
 $("fCod").onsubmit = async (e) => {
   e.preventDefault(); $("bCod").disabled = true; $("mCod").textContent = "";
-  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); $("otro").before($("pedir")); leerEst = armarEstrategia($("est"), y.usuario.preferencias); ir(2); }
+  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); if(soloEntrar) return location.replace("/panel"); window.mostrarSesion?.(true); $("otro").before($("pedir")); leerEst = armarEstrategia($("est"), y.usuario.preferencias); ir(2); }
   catch (x) { $("mCod").textContent = x.message; }
   $("bCod").disabled = false;
 };
@@ -208,7 +232,7 @@ $("fEst").onsubmit = async (e) => {
 // si ya hay sesión, arranca en el paso 2 (o en el que diga el #)
 (async () => {
   const paso = Number(location.hash.slice(1)) || 0;
-  try { const y = await api("yo"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(paso === 5 && !$("pedido").textContent ? 4 : Number.isInteger(paso) && paso >= 1 && paso <= 5 ? paso : 2); }
+  try { const y = await api("yo"); if(soloEntrar) return location.replace("/panel"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(paso === 5 && !$("pedido").textContent ? 4 : Number.isInteger(paso) && paso >= 1 && paso <= 5 ? paso : 2); }
   catch { ir(1); }
 })();
 </script>

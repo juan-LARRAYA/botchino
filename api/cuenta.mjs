@@ -13,9 +13,11 @@ import { enviar } from "../bot/whatsapp.mjs";
 
 const normal = (t) => {
   let d = String(t ?? "").replace(/\D/g, "");
-  if (!d.startsWith("54")) d = "54" + d.replace(/^0/, "");
-  if (!d.startsWith("549")) d = "549" + d.slice(2);
-  return d.length >= 12 && d.length <= 13 ? d : null;
+  if (d.length>=12 && d.startsWith("54")) d=d.slice(2);
+  d=d.replace(/^0/,"");
+  if (d.length===11 && d.startsWith("9")) d=d.slice(1);
+  if (d.length===12) d=d.replace(/^(\d{2,4})15(?=\d{6,8}$)/,"$1");
+  return d.length===10 ? "549"+d : null;
 };
 const mascara = (d) => `+${d.slice(0, 2)} ${d.slice(2, 3)} ··· ${d.slice(-4)}`;
 
@@ -34,15 +36,17 @@ async function yo(tel) {
 }
 
 export async function GET(request) {
-  await preparar();
   const tel = sesion(request);
   if (!tel) return json({ error: "sin sesión" }, 401);
+  if (new URL(request.url).searchParams.get("accion") === "sesion") return json({ok:true});
+  await preparar();
   return json(await yo(tel));
 }
 
 export async function POST(request) {
-  if (!(await preparar())) return json({ error: "falta la base de datos" }, 500);
   const accion = new URL(request.url).searchParams.get("accion");
+  if (accion === "salir") return json({ ok:true },200,{ "Set-Cookie":"bc=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" });
+  if (!(await preparar())) return json({ error: "falta la base de datos" }, 500);
   const b = await request.json().catch(() => ({}));
 
   if (accion === "codigo") {
@@ -75,7 +79,7 @@ export async function POST(request) {
     return json(await yo(tel), 200, { "Set-Cookie": cookie(tel) });
   }
 
-  if (accion === "salir") return json({ ok: true }, 200, { "Set-Cookie": "bc=; Path=/; Max-Age=0" });
+
 
   const tel = sesion(request);
   if (!tel) return json({ error: "sin sesión" }, 401);

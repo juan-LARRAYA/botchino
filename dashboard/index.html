@@ -65,11 +65,23 @@ footer{font-size:14px;padding:24px 0}
 @media(max-width:900px){.board{grid-template-columns:1fr}article{padding-right:0}aside{padding:22px 0;border-left:0;border-top:1px solid var(--line)}#assets{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:14px}.asset:first-child{margin:0}.columns{grid-template-columns:1fr;gap:0}}
 @media(max-width:650px){main{padding-top:28px}nav{gap:14px;font-size:15px}nav a:last-child{padding:0 12px}.row{flex-wrap:wrap;gap:6px}.buttons button{padding:0 9px}.price{gap:8px}.price strong{font-size:27px}canvas{height:215px}#assets{display:block}.metrics{grid-template-columns:1fr;gap:0;margin-top:10px}.metrics>div{display:flex;justify-content:space-between;align-items:center;padding:6px 0}.metrics b{font-size:18px}.board{margin-top:22px}h2{font-size:19px}}
 </style>
+<style>
+header nav { display:flex; gap:clamp(14px,2.5vw,26px); align-items:center; }
+header nav [hidden] { display:none!important; }
+header nav [data-privado],header nav [data-publico] { display:inline-flex; align-items:center; justify-content:center; padding:0; min-height:44px; color:#ddd; background:none; font:500 15px Geist,system-ui,sans-serif; border:0; cursor:pointer; }
+header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87; }
+@media(max-width:420px){header nav{gap:12px}header nav [data-privado]{font-size:14px}}
+</style>
+<script src="/comun/sesion.js" defer></script>
 </head>
 <body>
-<header><a href="/">botchino</a><nav><a href="/panel">Permisos</a><a href="/empezar">Empezar</a></nav></header>
+<header class="ancho"><a href="/"><b>botchino</b></a><nav aria-label="Principal"><a data-publico href="/empezar?entrar=1">Entrar</a>
+<a data-privado hidden href="/panel">Dashboard</a>
+<a data-privado hidden href="/panel#permisos" title="Permisos" aria-label="Permisos"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2 3.5-2 1.9v4.6l2 1.9-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.6-2-.9-2.5 1.2-2-3.5 2-1.9V9.7l-2-1.9 2-3.5 2.5 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+<button data-privado hidden data-salir type="button" aria-label="Cerrar sesión">Salir</button></nav></header>
 <main>
 <h1>Mesa de inversión</h1>
+<a data-privado hidden href="/panel#conversacion" style="color:#64e398">Mi conversación con Sol ↗</a>
 <p id="status" role="status">Cargando el informe de IOL Cortex…</p>
 <div id="report" hidden>
   <div class="board">

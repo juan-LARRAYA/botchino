@@ -158,9 +158,20 @@
   footer .marca { color:var(--mut); }
   @media (min-width:640px) { footer .ancho > div { flex-direction:row; justify-content:space-between; } }
 </style>
+<style>
+header nav { display:flex; gap:clamp(14px,2.5vw,26px); align-items:center; }
+header nav [hidden] { display:none!important; }
+header nav [data-privado],header nav [data-publico] { display:inline-flex; align-items:center; justify-content:center; padding:0; min-height:44px; color:#ddd; background:none; font:500 15px Geist,system-ui,sans-serif; border:0; cursor:pointer; }
+header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87; }
+@media(max-width:420px){header nav{gap:12px}header nav [data-privado]{font-size:14px}}
+</style>
+<script src="/comun/sesion.js" defer></script>
 </head>
 <body>
-<header class="ancho"><b>botchino</b><nav aria-label="Principal"><a href="#como">Cómo funciona</a><a href="/dashboard">Dashboard</a><a href="/panel">Entrar</a></nav></header>
+<header class="ancho"><a href="/"><b>botchino</b></a><nav aria-label="Principal"><a href="#como">Cómo funciona</a><a data-publico href="/empezar?entrar=1">Entrar</a>
+<a data-privado hidden href="/panel">Dashboard</a>
+<a data-privado hidden href="/panel#permisos" title="Permisos" aria-label="Permisos"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2 3.5-2 1.9v4.6l2 1.9-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.6-2-.9-2.5 1.2-2-3.5 2-1.9V9.7l-2-1.9 2-3.5 2.5 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+<button data-privado hidden data-salir type="button" aria-label="Cerrar sesión">Salir</button></nav></header>
 <div class="cinta num" id="cinta" role="region" aria-label="Acciones, CEDEARs y bonos en pesos del simulador IOL">
   <div class="ventana"><div class="pista" id="pista"></div></div>
   <button type="button" id="pausa" aria-label="Pausar cotizaciones" title="Pausar cotizaciones"></button>

@@ -1,48 +1,54 @@
-// Sección "Tu cartera" del panel: gráfico chico de qué tenés, cuándo lo compraste y por qué.
-// Punto de extensión para el equipo: ver docs/CARTERA.md. Todo lo de esta sección vive en este archivo,
-// en api/cartera.mjs y en el bloque <section id="cartera"> de panel/index.html.
-(function () {
-  const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const sig = (m) => (m === "USD" ? "US$" : "$");
-  const dia = (f) => (f ? String(f).slice(8, 10) + "/" + String(f).slice(5, 7) + " " + String(f).slice(11, 16) : "");
-  const css = `
-    .cart-g { display:grid; gap:2px; margin:4px 0 20px; }
-    .cart-b { display:grid; grid-template-columns:72px 1fr 52px; gap:12px; align-items:center; font-size:13px; padding:5px 0; }
-    .cart-b .n { color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .cart-b .p { height:6px; background:var(--hair); border-radius:3px; overflow:hidden; }
-    .cart-b .p i { display:block; height:100%; background:#5c5c5c; border-radius:3px; }
-    .cart-b:first-child .p i { background:var(--wa); }
-    .cart-b .v { text-align:right; font-family:"Geist Mono", monospace; color:#fff; }
-    .cart-l .fila { align-items:start; }
-    .cart-l .q { font-family:"Geist Mono", monospace; font-size:13px; color:#fff; text-align:right; white-space:nowrap; }
-    .cart-l .q small { display:block; color:var(--dim); font-size:12px; }
-    .cart-l .porque { margin-top:6px; font-size:13px; color:var(--mut); border-left:1px solid var(--line); padding-left:10px; white-space:pre-line; }
-    .cart-i { margin-top:20px; }
-  `;
-
-  // Los compañeros pueden reemplazar esta función (window.BotchinoCartera.insights = (cont, datos) => {...})
-  // para dibujar su análisis. Recibe el contenedor vacío y la respuesta de /api/cartera.
-  function insightsPorDefecto(cont, datos) {
-    if (!datos.insights?.length) { cont.innerHTML = ""; return; }
-    cont.innerHTML = datos.insights.map((i) => `<div class="fila"><div><b>${i.titulo ?? ""}</b><p>${i.texto ?? ""}</p></div></div>`).join("");
-  }
-
-  async function pintar(cont) {
-    if (!document.getElementById("css-cart")) { const s = document.createElement("style"); s.id = "css-cart"; s.textContent = css; document.head.appendChild(s); }
-    const r = await fetch("/api/cartera");
-    if (!r.ok) { cont.innerHTML = r.status === 401 ? "" : `<p class="sub">No pude leer tu cartera ahora.</p>`; return; }
-    const d = await r.json();
-    if (!d.papeles.length) { cont.innerHTML = `<p class="sub">Todavía no tenés papeles. Cuando Botchino te proponga una compra y respondas SI, aparece acá.</p>`; return; }
-    const grafico = d.papeles.slice(0, 6).map((x) => `<div class="cart-b"><span class="n">${x.simbolo}</span><span class="p"><i style="width:${Math.max(2, x.peso).toFixed(1)}%"></i></span><span class="v">${fmt(x.peso, 0)}%</span></div>`).join("");
-    const lista = d.papeles.map((x) => {
-      const ult = x.compras[0];
-      return `<div class="fila"><div><b>${x.simbolo}</b><p>${ult ? `Comprado el ${dia(ult.fecha)} · ${fmt(ult.cantidad, 0)} a ${sig(x.moneda)} ${fmt(ult.precio)}` : "Sin compras en los últimos 30 días"}</p>${x.porque ? `<div class="porque">${x.porque}</div>` : ""}</div>
-        <span class="q">${sig(x.moneda)} ${fmt(x.valor, x.moneda === "USD" ? 2 : 0)}<small>${x.ganancia >= 0 ? "+" : ""}${fmt(x.ganancia)}%</small></span></div>`;
+(() => {
+  const fmt = (n,d=2) => Number(n).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+  const esc = s => String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  const fecha = t => new Date(t).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Argentina/Buenos_Aires"});
+  let moneda="ARS";
+  function dibujar(cont,d) {
+    const pesos=moneda==="ARS";
+    const dinero = n => (pesos?"$ ":"US$ ")+fmt(n,pesos?0:2);
+    const total=d.resumen[moneda];
+    const lista=d.papeles.filter(x=>x.moneda===moneda);
+    const filas=lista.map(x=>{
+      const ult=x.compras?.[0];
+      const unidades=x.cantidad==null?"":Number(x.cantidad).toLocaleString("es-AR")+" unidades";
+      return `<details class="activo"><summary class="posicion">
+        <span><b>${esc(x.simbolo)} ⌄</b><small>${esc(x.nombre||unidades)}</small></span>
+        <span class="peso"><i><em style="width:${Math.min(100,Math.max(0,x.peso))}%"></em></i>${fmt(x.peso,1)}%</span>
+        <span class="valor"><b>${dinero(x.valor)}</b><small class="${x.ganancia>0?"positivo":x.ganancia<0?"negativo":""}">${x.ganancia>0?"+":""}${fmt(x.ganancia)}%</small></span>
+      </summary><div class="compra">${unidades} · ${ult?"Última compra el "+fecha(ult.fecha)+" a "+dinero(ult.precio):"Sin compras registradas en los últimos 30 días"}${x.porque?"<br>"+esc(x.porque):""}</div></details>`;
     }).join("");
-    cont.innerHTML = `<div class="cart-g">${grafico}</div><div class="cart-l">${lista}</div><div class="cart-i" id="cartera-insights"></div>`;
-    (window.BotchinoCartera.insights || insightsPorDefecto)(document.getElementById("cartera-insights"), d);
+    cont.innerHTML=`<div class="cab-pos"><h2>Tu cartera</h2><div class="monedas">${["ARS","USD"].map(m=>`<button aria-pressed="${moneda===m}">${m}</button>`).join("")}</div></div>
+      <div class="capital"><div>Total de la cuenta<b>${dinero(total.total)}</b></div><div>Invertido<b>${dinero(total.papeles)}</b></div><div>Disponible<b>${dinero(total.caja)}</b></div></div>
+      <h2>Tenencias · ${lista.length}</h2><p class="sub">Peso sobre lo invertido en ${moneda} y resultado desde la compra. Tocá un activo para ver el detalle.</p>
+      ${filas||'<p class="sub">No hay inversiones en esta moneda.</p>'}<div id="cartera-insights"></div>`;
+    cont.querySelectorAll(".monedas button").forEach(b=>b.onclick=()=>{moneda=b.textContent;dibujar(cont,d)});
+    window.BotchinoCartera.insights?.(document.getElementById("cartera-insights"),d);
   }
-
-  window.BotchinoCartera = window.BotchinoCartera || {};
-  window.BotchinoCartera.pintar = pintar;
+  async function cargar(ruta){
+    const r=await fetch(ruta,{cache:"no-store"});
+    if(r.status===401)location.replace("/empezar?entrar=1");
+    if(!r.ok) throw Error();
+    return r.json();
+  }
+  async function pintar(cont){
+    try { dibujar(cont,await cargar("/api/cartera")); }
+    catch { cont.textContent="No pudimos leer IOL. Tocá Actualizar para volver a intentar."; }
+  }
+  const hilo=document.getElementById("hilo"),mensajes=document.getElementById("mensajes");
+  hilo.ontoggle=async()=>{
+    if (!hilo.open) return;
+    mensajes.textContent="Cargando conversación…";
+    try {
+      const lista=await cargar("/api/cartera?historial=1");
+      mensajes.replaceChildren();
+      for(const e of lista) {
+        const p=document.createElement("p"),hora=document.createElement("small");
+        p.className=e.tipo==="entra"?"yo":"sol";
+        p.textContent=e.texto;hora.textContent=fecha(e.creado);p.append(hora);mensajes.append(p);
+      }
+      if(!lista.length) mensajes.textContent="Todavía no hay mensajes con este número.";
+      mensajes.scrollTop=mensajes.scrollHeight;
+    } catch { mensajes.textContent="No se pudo leer el historial."; }
+  };
+  window.BotchinoCartera={...window.BotchinoCartera,pintar};
 })();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>botchino · Permisos</title>
+<title>botchino · Mi cartera</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='black'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='18' fill='white' text-anchor='middle'>b</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -80,32 +80,43 @@
   }
   @media (prefers-reduced-motion:reduce) { .sw::before,.sw::after { transition:none; } }
 </style>
+<style>
+header nav { display:flex; gap:clamp(14px,2.5vw,26px); align-items:center; }
+header nav [hidden] { display:none!important; }
+header nav [data-privado],header nav [data-publico] { display:inline-flex; align-items:center; justify-content:center; padding:0; min-height:44px; color:#ddd; background:none; font:500 15px Geist,system-ui,sans-serif; border:0; cursor:pointer; }
+header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87; }
+@media(max-width:420px){header nav{gap:12px}header nav [data-privado]{font-size:14px}}
+</style>
+<script src="/comun/sesion.js" defer></script>
+<link href="/panel/cartera.css" rel="stylesheet">
 </head>
 <body>
-<header class="ancho"><a href="/"><b>botchino</b></a><a href="/dashboard">Dashboard</a><button id="salir" hidden>Salir</button></header>
+<header class="ancho"><a href="/"><b>botchino</b></a><nav aria-label="Principal"><a data-publico href="/empezar?entrar=1">Entrar</a>
+<a data-privado hidden href="/panel">Dashboard</a>
+<a data-privado hidden href="/panel#permisos" title="Permisos" aria-label="Permisos"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2 3.5-2 1.9v4.6l2 1.9-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.6-2-.9-2.5 1.2-2-3.5 2-1.9V9.7l-2-1.9 2-3.5 2.5 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+<button data-privado hidden data-salir type="button" aria-label="Cerrar sesión">Salir</button></nav></header>
 
 <main class="ancho">
   <div id="fuera" class="centro" hidden>
-    <h1>Entrá para ver tus permisos</h1>
+    <h1>Entrá para ver tus inversiones</h1>
     <p class="baj">Con tu WhatsApp y un código de 6 dígitos.</p>
-    <a class="btn claro" href="/empezar">Entrar</a>
+    <a class="btn claro" href="/empezar?entrar=1">Entrar</a>
   </div>
 
   <div id="dentro" hidden>
+    <div id="inversiones">
+      <div class="titulo-panel"><div><small>SIMULADOR IOL</small><h1>Mis inversiones</h1></div><button id="actualizar">↻ Actualizar</button></div>
+      <div id="cartera" aria-live="polite">Consultando IOL…</div>
+      <div class="cortex"><div><h2>Mesa de inversión</h2><p class="sub">Explorá precios, estrategias y resultados de IOL Cortex.</p></div><a class="btn" href="/dashboard">Abrir mesa ↗</a></div>
+      <details id="hilo"><summary>Mi conversación con Sol</summary><div id="mensajes"></div><a class="btn" href="https://wa.me/15551815844?text=Hola%20Sol" rel="noopener" target="_blank">Abrir WhatsApp ↗</a></details>
+    </div>
+    <div id="ajustes" hidden>
     <h1>Permisos</h1>
-    <p class="baj">Qué puede hacer tu Claude con el conector de Botchino, y quién puede hablar con tu cuenta.</p>
-
-    <!-- Tu cartera: qué tenés, cuándo y por qué. Espacio del equipo para insights: ver docs/CARTERA.md -->
-    <section id="cartera-seccion">
-      <h2>Tu cartera</h2>
-      <p class="sub">Qué tenés, cuándo lo compraste y por qué.</p>
-      <div id="cartera"></div>
-    </section>
-
+    <p class="baj">Elegí qué puede consultar Claude y quién puede operar.</p>
     <section>
       <div class="intro"><h2>Conector de Claude</h2>
       <p class="sub">Si apagás algo, Claude recibe un aviso y no lo hace.</p></div>
-      <div id="permisos"></div>
+      <div id="lista-permisos"></div>
     </section>
 
     <section>
@@ -126,6 +137,7 @@
       <p class="sub">La que pegaste en Claude. <a href="/empezar#2">Ver cómo conectarlo</a></p></div>
       <div class="copia"><code id="url"></code><button id="copiar">Copiar</button></div>
     </section>
+    </div>
   </div>
 </main>
 
@@ -143,16 +155,40 @@ async function api(accion, cuerpo) {
   if (!r.ok) throw new Error(j.error || "Algo falló");
   return j;
 }
-function mostrar(dentro) { $("dentro").hidden = !dentro; $("fuera").hidden = dentro; $("salir").hidden = !dentro; }
+function mostrar(dentro) {
+  $("dentro").hidden = !dentro;
+  $("fuera").hidden = true;
+  window.mostrarSesion(dentro);
+  if (!dentro) location.replace("/empezar?entrar=1");
+}
+function activar() {
+  const ajustes = location.hash === "#permisos";
+  $("ajustes").hidden = !ajustes;
+  $("inversiones").hidden = ajustes;
+  document.title = ajustes ? "botchino · Permisos" : "botchino · Mis inversiones";
+  for (const a of document.querySelectorAll("header nav a[data-privado]")) {
+    if (a.hash === (ajustes ? "#permisos" : "")) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  }
+  if (location.hash === "#conversacion") { $("hilo").open=true; $("hilo").scrollIntoView(); }
+  else window.scrollTo(0,0);
+}
+addEventListener("hashchange",activar);
+activar();
+$("actualizar").onclick = async () => {
+  $("actualizar").disabled=true;
+  try { await window.BotchinoCartera.pintar($("cartera")); }
+  finally { $("actualizar").disabled=false; }
+};
 
 function sw(on, attrs) { return `<button class="sw" role="switch" aria-checked="${on}" ${attrs}></button>`; }
 
 let carteraPintada = false;
 function pintar(y) {
   mostrar(true);
-  if (!carteraPintada) { carteraPintada = true; window.BotchinoCartera?.pintar($("cartera")).catch(() => {}); }
-  $("permisos").innerHTML = y.permisos.map((p) => `<div class="fila"><div><b>${p.nombre}</b><p>${p.texto}</p></div>${sw(p.activo, `data-permiso="${p.clave}" aria-label="${p.nombre}"`)}</div>`).join("");
-  $("numeros").innerHTML = y.numeros.map((n) => `<div class="fila"><div><b class="num">${n.telefono}${n.vos ? '<span class="vos">vos</span>' : ""}</b><p>${n.nombre ?? (n.habilitado ? "Puede consultar y operar" : "Deshabilitado")}</p></div>${sw(n.habilitado, `data-numero="${n.id}" ${n.vos ? "disabled" : ""} aria-label="habilitar"`)}</div>`).join("");
+  if (!carteraPintada) { carteraPintada = true; $("actualizar").click(); }
+  $("lista-permisos").innerHTML = y.permisos.map((p) => `<div class="fila"><div><b>${p.nombre}</b><p>${p.texto}</p></div>${sw(p.activo, `data-permiso="${p.clave}" aria-label="${p.nombre}"`)}</div>`).join("");
+  $("numeros").innerHTML = y.numeros.map((n) => `<div class="fila"><div><b class="num">${n.telefono}${n.vos ? '<span class="vos">vos</span>' : ""}</b><p>${n.nombre ? String(n.nombre).replaceAll("&","&amp;").replaceAll("<","&lt;") : (n.habilitado ? "Puede consultar y operar" : "Deshabilitado")}</p></div>${sw(n.habilitado, `data-numero="${n.id}" ${n.vos ? "disabled" : ""} aria-label="habilitar"`)}</div>`).join("");
   if (!leerEst) leerEst = armarEstrategia($("est"), y.usuario.preferencias);
   document.querySelectorAll("[data-permiso]").forEach((b) => (b.onclick = async () => {
     const activo = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", activo);
@@ -165,8 +201,8 @@ function pintar(y) {
 }
 let leerEst = null;
 $("gEst").onclick = async () => { try { pintar(await api("estrategia", leerEst())); $("okEst").textContent = "Guardado"; setTimeout(() => ($("okEst").textContent = ""), 1600); } catch (e) { $("okEst").textContent = e.message; } };
-$("salir").onclick = async () => { await api("salir", {}).catch(() => {}); mostrar(false); };
-api("yo").then(pintar).catch(() => mostrar(false));
+
+api("yo").then(pintar).catch(() => { $("fuera").hidden=false; });
 </script>
 </body>
 </html>
