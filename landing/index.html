@@ -43,35 +43,42 @@
   .btn.borde { border:1px solid var(--line); color:var(--fg); } .btn.borde:hover { opacity:1; border-color:var(--fg); }
   @media (min-width:640px) { .hero { padding-top:96px; } h1 { font-size:3rem; } }
 
-  /* chat */
-  .chat { margin:0 0 80px; border:1px solid var(--line); border-radius:12px; }
-  .chat .cab { display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding:14px 20px; }
-  .av { width:28px; height:28px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-size:13px; font-weight:600; color:#fff; }
-  .chat .cab span { display:flex; flex-direction:column; line-height:1.25; }
-  .chat .cab b { font-size:14px; font-weight:500; color:#fff; }
-  .chat .cab small { font-size:12px; color:var(--dim); }
-  .chat .cab .vivo { margin-left:auto; font-size:11px; color:var(--dim); }
-  .msgs { display:flex; flex-direction:column; gap:8px; padding:24px 20px; min-height:300px; }
-  .m { display:flex; align-items:flex-end; gap:12px; max-width:85%; padding:8px 14px; font-size:14px; line-height:1.45; border-radius:12px; white-space:pre-line; opacity:0; transform:translateY(4px); animation:llega 220ms cubic-bezier(.2,.8,.2,1) forwards; }
-  .m.bot { align-self:flex-start; border:1px solid var(--line); border-top-left-radius:6px; color:var(--fg); }
-  .m.yo { align-self:flex-end; background:var(--fg); color:#000; border-top-right-radius:6px; margin:8px 0; }
-  .m .h { flex-shrink:0; font:11px "Geist Mono", monospace; color:var(--dim); }
-  .m.yo .h { color:rgba(0,0,0,.5); }
-  @keyframes llega { to { opacity:1; transform:none; } }
-  @media (prefers-reduced-motion: reduce) { .m { animation:none; opacity:1; transform:none; } .pista { animation:none; } }
+  /* Ejemplo de conversación en el tema oscuro de WhatsApp */
+  .chat { margin:0 0 80px; background:#0b1012; border:1px solid #303638; border-radius:22px; overflow:hidden; font-family:system-ui,sans-serif; }
+  .chat .cab { display:flex; align-items:center; gap:10px; background:#181d20; padding:12px 16px; }
+  .chat .av { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:#0b604b; font:600 24px Geist, sans-serif; color:#baffd8; }
+  .chat .cab b { display:block; font-size:15px; font-weight:600; color:#fff; }
+  .chat small { display:block; font-size:12px; color:#b5bfc2; }
+  .chat button { margin-left:auto; cursor:pointer; display:grid; place-items:center; width:38px; height:38px; background:#ffffff09; border:1px solid #ffffff21; color:white; border-radius:50%; }
+  .chat button:hover { background:#ffffff20; }
+  .msgs { display:flex; flex-direction:column; gap:9px; padding:14px clamp(12px, 3vw, 22px) 20px; height:clamp(355px, 50vh, 430px); overflow:auto; scrollbar-width:thin; scrollbar-color:#495558 transparent; }
+  .msgs::before { content:"Hoy"; font-size:12px; color:#c9d1d6; align-self:center; padding:3px 12px; border-radius:10px; background:#222b30; }
+  .m { flex:none; max-width:88%; padding:7px 12px 8px; font-size:15px; line-height:1.35; border-radius:18px; color:#f9fbfb; white-space:pre-line; background:#22292d; align-self:flex-start; transform-origin:left bottom; animation:llega 260ms cubic-bezier(.2,.8,.2,1); }
+  .m.yo { align-self:flex-end; background:#005c4b; transform-origin:right bottom; }
+  .m .h { float:right; display:flex; align-items:center; gap:3px; margin:7px 0 -3px 10px; font-size:11px; color:#b4c0c3; }
+  .m.yo .h { color:#bed3cb; }
+  .m b { font-weight:600; }
+  .escribiendo { display:flex; gap:4px; padding:14px 16px; }
+  .escribiendo i { width:6px; height:6px; border-radius:50%; background:#b4c0c3; animation:tecla .9s ease-in-out infinite; }
+  .escribiendo i:nth-child(2) { animation-delay:.12s }
+  .escribiendo i:nth-child(3) { animation-delay:.24s }
+  @keyframes tecla { 35% { transform:translateY(-4px); } 70% { transform:none; } }
+  @keyframes llega { from { opacity:0; transform:translateY(7px) scale(.95); } }
+  @media (prefers-reduced-motion: reduce) { .m, .pista, .escribiendo i { animation:none; } }
+  .chat .abrir { display:flex; align-items:center; justify-content:space-between; margin:0 10px 10px; padding:8px 8px 8px 16px; font-size:14px; background:#1c2326; border-radius:28px; color:#d0d8db; }
+  .chat .abrir svg { background:var(--wa); border-radius:50%; padding:8px; }
+  .chat .abrir:hover { color:#fff; background:#283236; }
 
   /* gráfico que manda el bot */
-  .m.graf { display:block; width:100%; max-width:440px; padding:12px 12px 8px; white-space:normal; }
+  .m.graf { display:block; width:90%; max-width:360px; padding:12px 12px 8px; white-space:normal; }
   .graf .tit { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:0 4px 12px; }
   .graf .tit b { font-size:13px; font-weight:500; color:#fff; }
-  .graf .tit span { font-size:11px; color:var(--dim); }
-  .barra { display:grid; grid-template-columns:76px 1fr 54px; gap:10px; align-items:center; font-size:12px; padding:6px 4px; }
-  .barra .n { color:var(--mut); text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .barra { display:grid; grid-template-columns:60px 1fr 54px; gap:10px; align-items:center; font-size:12px; padding:6px 4px; }
+  .barra .n { color:#c6d0d4; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .barra .pista2 { height:6px; background:var(--hair); border-radius:3px; overflow:hidden; }
   .barra .pista2 i { display:block; height:100%; background:#5c5c5c; border-radius:3px; }
   .barra .pista2 i.g { background:var(--wa); }
   .barra .v { text-align:right; color:#fff; font-family:"Geist Mono", monospace; }
-  .graf .pie { text-align:right; font:11px "Geist Mono", monospace; color:var(--dim); padding-top:4px; }
 
   section.bloque { border-top:1px solid var(--line); padding:64px 0; }
   h2 { font-size:24px; font-weight:600; letter-spacing:-.035em; color:#fff; margin:0; }
@@ -117,7 +124,7 @@
 </style>
 </head>
 <body>
-<header class="ancho"><b>botchino</b><a id="lnkEntrar" href="#">Entrar</a></header>
+<header class="ancho"><b>botchino</b><a href="/panel">Entrar</a></header>
 <div class="cinta num" aria-hidden="true"><div class="pista" id="pista"></div></div>
 
 <main class="ancho">
@@ -130,9 +137,19 @@
     </div>
   </section>
 
-  <figure class="chat" aria-label="Conversación de WhatsApp con datos reales de la cuenta del equipo" style="margin-left:0;margin-right:0">
-    <figcaption class="cab"><span class="av">b</span><span><b>Botchino</b><small>WhatsApp</small></span><em class="vivo" id="vivo" style="font-style:normal">precios de ahora</em></figcaption>
-    <div class="msgs" id="msgs"></div>
+  <figure class="chat" aria-label="Ejemplo de conversación de WhatsApp con datos del simulador de IOL">
+    <figcaption class="cab">
+      <span class="av" aria-hidden="true">b</span>
+      <span><b>Botchino</b><small id="vivo">Ejemplo de WhatsApp</small></span>
+      <button id="repetir" type="button" aria-label="Repetir conversación" title="Repetir conversación">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+      </button>
+    </figcaption>
+    <div class="msgs" id="msgs" tabindex="0" role="log" aria-label="Mensajes de ejemplo"></div>
+    <a class="abrir" href="https://wa.me/15551815844?text=Hola" target="_blank" rel="noopener">
+      Escribir por WhatsApp
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="#081a10" aria-hidden="true"><path d="M2 3 23 12 2 21 4 13 15 12 4 11z"/></svg>
+    </a>
   </figure>
 
   <section class="bloque" aria-labelledby="como">
@@ -178,86 +195,93 @@
 
 <script>
 // Precios y cuenta salen de la API de IOL a través de /api/datos (función de Vercel).
-// El visor del mercado corre en la compu del equipo.
-const SERVIDOR = "https://catalina0605.halosaur-salmon.ts.net";
-const DATOS = location.hostname.endsWith("vercel.app") || location.hostname === "localhost" && location.port === "3000" ? "/api/datos" : null;
 const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (n) => (n > 0 ? "+" : "") + fmt(n) + "%";
-const hora = (() => { let t = new Date(); return () => { t = new Date(t.getTime() + 20000); return t.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }); }; })();
-$("lnkEntrar").href = "/panel";
-$("lnkActivos").href = SERVIDOR + "/?vista=activos";
+const simbolo = s => String(s).replace(/[^A-Za-z0-9.-]/g, "");
+const tildes = '<svg width="17" height="12" viewBox="0 0 18 12" fill="none" stroke="#53bdeb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 6 4 4 8-9 M7 7l3 3 7-8"/></svg>';
+const chat = $("msgs");
+const reducir = matchMedia("(prefers-reduced-motion: reduce)");
+const datos = fetch("/api/datos", { signal:AbortSignal.timeout(8500) })
+  .then(r => r.ok ? r.json() : null)
+  .then(d => {
+    const op = d?.operados || [];
+    const cinta = op.map(i => `<span class="t"><span class="s">${simbolo(i.s)}</span><span class="p">${fmt(i.last)}</span><span class="v">${pct(i.chg)}</span></span>`).join("");
+    $("pista").innerHTML = cinta + cinta;
+    return d;
+  }).catch(() => null);
 
-function graf(html, demora) {
-  setTimeout(() => {
-    const d = document.createElement("div");
-    d.className = "m bot graf";
-    d.innerHTML = html + `<div class="pie">${hora()}</div>`;
-    $("msgs").appendChild(d);
-  }, demora * 0.45);
-}
-function msg(texto, yo, demora) {
-  setTimeout(() => {
-    const d = document.createElement("div");
-    d.className = "m " + (yo ? "yo" : "bot");
-    d.innerHTML = `<span>${texto}</span><span class="h">${hora()}</span>`;
-    $("msgs").appendChild(d);
-  }, demora * 0.45);
+function agregar(html, clase) {
+  const m = document.createElement("div");
+  m.className = "m " + clase;
+  m.innerHTML = html;
+  chat.appendChild(m);
+  chat.scrollTo({ top:chat.scrollHeight, behavior:reducir.matches ? "instant" : "smooth" });
+  return m;
 }
 
-(async () => {
-  let uni = [], cta = null;
-  try {
-    if (DATOS) {
-      const d = await fetch(DATOS).then((r) => r.json());
-      // mismo formato que el visor
-      uni = [...d.operados, d.ggal].filter(Boolean).map((i) => ({ ...i, ult: { last: i.last, chg: i.chg, vol: i.vol, asks: [{ p: i.ask }] } }));
-      cta = { resumen: d.cuenta.resumen, posiciones: { positions: { length: d.cuenta.papeles } }, cartera: d.cartera };
-    } else {
-      [uni, cta] = await Promise.all([fetch(SERVIDOR + "/api/universo").then((r) => r.json()), fetch(SERVIDOR + "/api/cuenta").then((r) => r.json())]);
-    }
-  } catch {}
-  // cinta: los papeles más operados, con su variación del día
-  const op = uni.filter((i) => i.ult?.last && i.ult?.vol).sort((a, b) => b.ult.vol - a.ult.vol).slice(0, 18);
-  if (op.length) {
-    const html = op.map((i) => `<span class="t"><span class="s">${i.s}</span><span class="p">${fmt(i.ult.last)}</span><span class="v">${pct(i.ult.chg)}</span></span>`).join("");
-    $("pista").innerHTML = html + html;
+let vuelta = 0;
+async function reproducir() {
+  const actual = ++vuelta;
+  const esperar = ms => new Promise(res => setTimeout(res, reducir.matches ? 0 : ms));
+  chat.replaceChildren();
+  const mostrar = (html, yo = false, graf = false) => {
+    const hora = new Date().toLocaleTimeString("es-AR", {hour:"2-digit", minute:"2-digit"});
+    agregar(html + `<span class="h">${hora}${yo ? tildes : ""}</span>`, yo ? "yo" : graf ? "bot graf" : "bot");
+  };
+  async function responder(contenido, graf = false) {
+    $("vivo").textContent = "escribiendo…";
+    const puntos = agregar("<i></i><i></i><i></i>", "escribiendo");
+    const [html] = await Promise.all([contenido, esperar(1050)]);
+    if (vuelta !== actual) return;
+    puntos.remove();
+    $("vivo").textContent = "Ejemplo de WhatsApp";
+    mostrar(html, false, graf);
   }
-  if (cta && !cta.cartera && cta.posiciones?.positions?.map) {
-    const f = cta.posiciones.positions.map((p) => {
-      const q = Number(p.quantity), pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
-      const valor = q * Number(p.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1);
-      return { s: p.instrument?.symbol, moneda: String(p.instrument?.currency).toUpperCase(), valor, ganancia: costo ? (valor / costo - 1) * 100 : 0 };
-    });
-    const tot = {}; for (const x of f) tot[x.moneda] = (tot[x.moneda] ?? 0) + x.valor;
-    cta.cartera = f.map((x) => ({ ...x, peso: (x.valor / tot[x.moneda]) * 100 })).sort((a, b) => b.valor - a.valor);
+
+  mostrar("¿Cuánta plata tengo?", true);
+  await responder(datos.then(d => {
+    const r = d?.cuenta?.resumen;
+    if (!r?.ARS || !r?.USD) return "No pude consultar IOL. Escribime <b>saldo</b> para volver a intentar.";
+    return `<b>Tu plata</b>\nPesos $ ${fmt(r.ARS.total, 0)}\nDólares US$ ${fmt(r.USD.total)}`;
+  }));
+  const d = await datos;
+  if (vuelta !== actual) return;
+  const cartera = d?.cartera?.filter(x => x.moneda === "ARS").slice(0,4);
+  if (cartera?.length) {
+    await esperar(1600);
+    if (vuelta !== actual) return;
+    mostrar("¿Cómo está mi cartera?", true);
+    const barras = cartera.map((x,n) => `<div class="barra"><span class="n">${simbolo(x.s)}</span><span class="pista2"><i class="${n === 0 ? "g" : ""}" style="width:${Math.max(3,x.peso).toFixed(1)}%"></i></span><span class="v">${fmt(x.peso,1)}%</span></div>`).join("");
+    await responder('<div class="tit"><b>Tu cartera en pesos</b></div>' + barras, true);
   }
-  // conversación de ejemplo armada con los datos reales de este momento
-  const g = uni.find((i) => i.s === "GGAL");
-  if (!cta?.resumen || !g?.ult) {
-    $("vivo").textContent = "";
-    msg("Hola, soy botchino. Escribime <b>saldo</b>, <b>cartera</b>, <b>GGAL</b> o <b>comprar 10 GGAL</b>.", false, 200);
+  if (vuelta !== actual) return;
+  await esperar(1900);
+  if (vuelta !== actual) return;
+  const g = d?.ggal;
+  if (!g?.last) {
+    mostrar("Ayuda", true);
+    await responder("Podés pedirme tu <b>cartera</b>, consultar el precio de <b>GGAL</b> o preparar una orden. Siempre espero tu <b>SI</b> antes de operar.");
     return;
   }
-  const ask = g.ult.asks?.[0]?.p ?? g.ult.last;
-  const imp = ask * 10, com = imp * 0.005;
-  msg("¿cuánta plata tengo?", true, 300);
-  msg(`<b>Tu plata</b>\nPesos: $ ${fmt(cta.resumen.ARS.total, 0)}\nDólares: US$ ${fmt(cta.resumen.USD.total)}`, false, 1100);
-  let t = 2100;
-  if (cta.cartera?.length) {
-    const barras = cta.cartera.filter((x) => x.moneda === "ARS").slice(0, 4).map((x, n) => `<div class="barra"><span class="n">${x.s}</span><span class="pista2"><i class="${n === 0 ? "g" : ""}" style="width:${Math.max(3, x.peso).toFixed(1)}%"></i></span><span class="v">${fmt(x.peso, 1)}%</span></div>`).join("");
-    msg("cartera", true, t);
-    graf(`<div class="tit"><b>Tu cartera en pesos</b><span>peso de cada papel</span></div>${barras}`, t + 800);
-    t += 2000;
-  }
-  const d0 = t - 2100;
-  msg("¿a cuánto está galicia?", true, 2100 + d0);
-  msg(`<b>GGAL</b> · Grupo Financiero Galicia\n$ ${fmt(g.ult.last)} (${pct(g.ult.chg)} hoy)`, false, 2900 + d0);
-  msg("comprá 10 GGAL", true, 3900 + d0);
-  msg(`<b>Comprar 10 GGAL</b>\nPrecio: $ ${fmt(ask)}\nComisión: $ ${fmt(com)}\n<b>Total: $ ${fmt(imp + com)}</b>\n\nRespondé SI para confirmar.`, false, 4700 + d0);
-  msg("SI", true, 5700 + d0);
-  msg("✅ Listo. Mandé la orden a IOL.", false, 6400 + d0);
-})();
+  mostrar("¿A cuánto está Galicia?", true);
+  await responder(`<b>GGAL</b> · Grupo Financiero Galicia\n$ ${fmt(g.last)} (${pct(g.chg)} hoy)`);
+  if (!g.ask || vuelta !== actual) return;
+  await esperar(1550);
+  if (vuelta !== actual) return;
+  mostrar("Comprá 10 GGAL", true);
+  await responder(`<b>Comprar 10 GGAL</b>\nPrecio $ ${fmt(g.ask)}\nImporte sin comisión $ ${fmt(g.ask*10)}\n\nRespondé <b>SI</b> para confirmar o <b>NO</b> para cancelar.`);
+}
+let observador;
+$("repetir").onclick = () => { observador?.disconnect(); reproducir(); };
+if ("IntersectionObserver" in window) {
+  observador = new IntersectionObserver(([entrada]) => {
+    if (!entrada.isIntersecting) return;
+    observador.disconnect();
+    reproducir();
+  }, {threshold:0.2});
+  observador.observe(chat);
+} else reproducir();
 </script>
 </body>
 </html>
