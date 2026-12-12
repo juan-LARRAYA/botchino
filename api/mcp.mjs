@@ -2,16 +2,18 @@
 // https://<dominio>/api/mcp. Cada herramienta respeta los permisos que el dueño prende y apaga en /panel.
 import { iol, resumenCuenta } from "../bot/iol.mjs";
 import { buscarSimbolo, armarPropuesta } from "../bot/cerebro.mjs";
-import { enviar, canon } from "../bot/whatsapp.mjs";
+import { enviar, enviarImagen, canon } from "../bot/whatsapp.mjs";
 import { sql, preparar, permitido, evento } from "../bot/db.mjs";
 import { carteraResumida } from "./datos.mjs";
 
+import { resumenPerfil } from "../comun/estrategia.js";
 import { autorizado, conversar, privadas } from "../bot/agente.mjs";
 
 const dueno = () => process.env.WA_TO;
 const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 const HERRAMIENTAS = [
+  { name:"enviar_grafico", permiso:"mandar_whatsapp", description:"Envía por WhatsApp el gráfico del rango de precios de un símbolo o la distribución de la cartera en ARS o USD.", inputSchema:{type:"object",properties:{simbolo:{type:"string",description:"GGAL u otro símbolo, o CARTERA"},moneda:{type:"string",enum:["ARS","USD"]}},required:["simbolo"]} },
   { name: "ver_cartera", permiso: "ver_cartera", description: "Saldo disponible, valor total y cada papel de la cuenta de IOL del usuario, con su peso y su resultado.", inputSchema: { type: "object", properties: {} } },
   { name: "ver_precio", permiso: "ver_mercado", description: "Precio actual, variación del día y las 5 mejores puntas de compra y venta de un papel (acción, CEDEAR o bono).", inputSchema: { type: "object", properties: { simbolo: { type: "string", description: "Símbolo, por ejemplo GGAL o MELI" } }, required: ["simbolo"] } },
   { name: "ver_estrategia", permiso: "ver_cartera", description: "La estrategia que el usuario escribió en Botchino: riesgo, plazo y qué le gustaría tener. Usala para decidir qué proponer.", inputSchema: { type: "object", properties: {} } },
@@ -19,7 +21,7 @@ const HERRAMIENTAS = [
   { name: "proponer_orden", permiso: "proponer_ordenes", description: "Le propone al usuario por WhatsApp una compra o venta con su porqué. No ejecuta nada: la orden sale solo si el usuario responde SI en WhatsApp dentro de 2 minutos.", inputSchema: { type: "object", properties: { simbolo: { type: "string" }, lado: { type: "string", enum: ["comprar", "vender"] }, cantidad: { type: "number", description: "Cantidad de papeles (o usá monto)" }, monto: { type: "number", description: "Monto en la moneda del papel (o usá cantidad)" }, porque: { type: "string", description: "Una o dos frases con el motivo, en relación con la estrategia del usuario" } }, required: ["simbolo", "lado", "porque"] } },
 ];
 
-async function llamar(nombre, args = {}) {
+async function llamar(nombre, args = {}, privado = false) {
   const h = HERRAMIENTAS.find((x) => x.name === nombre);
   if (!h) throw new Error(`No existe la herramienta ${nombre}`);
   if (!(await permitido(h.permiso))) return `Permiso apagado: el usuario desactivó "${h.permiso}" en su panel de Botchino. No lo intentes de nuevo; contale que lo puede prender en el panel.`;
@@ -35,8 +37,18 @@ async function llamar(nombre, args = {}) {
   }
   if (nombre === "ver_estrategia") {
     if (!(await preparar())) return "Sin estrategia guardada.";
-    const f = await sql`select estrategia from usuarios where estrategia is not null order by habilitado desc, creado limit 1`;
-    return f[0]?.estrategia || "El usuario todavía no escribió su estrategia.";
+    const tel = canon(dueno() || "");
+    const [fila] = await sql`select estrategia, preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by estrategia is not null desc limit 1`;
+    const perfil = privado ? resumenPerfil(fila?.preferencias ?? {}) : "";
+    return [perfil, fila?.estrategia].filter(Boolean).join("\n") || "El usuario todavía no escribió su estrategia.";
+  }
+  if (nombre === "enviar_grafico") {
+    const s = String(args.simbolo || "").trim().toUpperCase();
+    if (!await permitido(s === "CARTERA" ? "ver_cartera" : "ver_mercado")) return "Permiso desactivado.";
+    const { carteraGrafica, cotizacionGrafica } = await import("../bot/grafico.mjs");
+    const imagen = s === "CARTERA" ? await carteraGrafica(args.moneda === "USD" ? "USD" : "ARS") : await cotizacionGrafica(s);
+    if (!imagen) return "Sin tenencias en esa moneda.";
+    return await enviarImagen(dueno(),imagen) ? "Meta aceptó el envío del gráfico o su resumen." : "Meta rechazó el envío.";
   }
   if (nombre === "mandar_whatsapp") {
     const ok = await enviar(dueno(), String(args.texto).slice(0, 3500));
@@ -72,7 +84,7 @@ async function atender(m, privado) {
       const { name, arguments: args } = m.params || {};
       const texto = privado && privadas.some(h => h.name === name)
         ? JSON.stringify(await conversar(name, args, canon(dueno() || ""), texto => enviar(dueno(), texto)))
-        : await llamar(name, args);
+        : await llamar(name, args, privado);
       return res({ content: [{ type: "text", text: texto }] });
     } catch (e) {
       return res({ content: [{ type: "text", text: `Error: ${e.message}` }], isError: true });

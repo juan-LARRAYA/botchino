@@ -1,3 +1,4 @@
+import { generarCodigo } from "../bot/codigo.mjs";
 // Cuenta de Botchino: entrar con un código por WhatsApp, guardar la estrategia y administrar los permisos del conector.
 //   POST /api/cuenta?accion=codigo     {telefono}          -> manda un código de 6 dígitos por WhatsApp
 //   POST /api/cuenta?accion=verificar  {telefono, codigo}  -> abre la sesión (cookie) y habilita el número
@@ -7,6 +8,7 @@
 //   POST /api/cuenta?accion=numero     {telefono, habilitado}
 //   POST /api/cuenta?accion=salir
 import crypto from "node:crypto";
+import { PERFIL, resumenPerfil } from "../comun/estrategia.js";
 import { sql, preparar, PERMISOS, permisos, PREGUNTAS, estrategiaEnTexto } from "../bot/db.mjs";
 import { enviar, canon } from "../bot/whatsapp.mjs";
 
@@ -61,14 +63,9 @@ export async function POST(request) {
   if (accion === "codigo") {
     const tel = normal(b.telefono);
     if (!tel) return json({ error: "Revisá el número: con la característica y sin el 15." }, 400);
-    const ult = (await sql`select creado from eventos where telefono = ${tel} and tipo = 'codigo' order by creado desc limit 1`)[0];
-    if (ult && Date.now() - new Date(ult.creado).getTime() < 30_000) return json({ error: "Esperá unos segundos antes de pedir otro código." }, 429);
-    const codigo = String(crypto.randomInt(0, 1e6)).padStart(6, "0");
-    await sql`create table if not exists codigos (telefono text primary key, hash text not null, vence timestamptz not null, intentos int not null default 0)`;
-    await sql`insert into codigos (telefono, hash, vence) values (${tel}, ${hash(codigo)}, now() + interval '10 minutes')
-      on conflict (telefono) do update set hash = excluded.hash, vence = excluded.vence, intentos = 0`;
-    await sql`insert into eventos (telefono, tipo) values (${tel}, 'codigo')`;
-    const ok = await enviar(tel, `Tu código de Botchino es *${codigo}*. Vence en 10 minutos. Si no lo pediste, ignoralo.`);
+    const mensaje = await generarCodigo(tel);
+    if (!mensaje) return json({ error: "Esperá 30 segundos antes de pedir otro código." }, 429);
+    const ok = await enviar(tel, mensaje);
     if (!ok) return json({ error: "No pudimos mandarte el código por WhatsApp. ¿Tu número está autorizado en el número de prueba de Meta?" }, 502);
     return json({ ok: true, telefono: mascara(tel) });
   }
@@ -96,8 +93,9 @@ export async function POST(request) {
 
   if (accion === "estrategia") {
     const p = b.preferencias ?? {};
-    for (const k of Object.keys(PREGUNTAS)) if (!PREGUNTAS[k][p[k]]) return json({ error: "Respondé las cuatro preguntas." }, 400);
-    const pref = { metodo: p.metodo, ia: p.ia, arg: p.arg, frecuencia: p.frecuencia, notas: String(b.notas ?? "").slice(0, 600) };
+    for (const k of Object.keys(PREGUNTAS)) if (!Object.hasOwn(PREGUNTAS[k],p[k])) return json({ error: "Completá las preferencias de inversión." }, 400);
+    if (!resumenPerfil(p)) return json({ error: "Completá las cinco preguntas de tu perfil." }, 400);
+    const pref = { ...Object.fromEntries(PERFIL.map(([k]) => [k,p[k]])), metodo: p.metodo, ia: p.ia, arg: p.arg, frecuencia: p.frecuencia, notas: String(b.notas ?? "").slice(0, 600) };
     await sql`update usuarios set preferencias = ${JSON.stringify(pref)}, estrategia = ${estrategiaEnTexto(pref, pref.notas)} where telefono = ${tel}`;
     return json(await yo(tel));
   }

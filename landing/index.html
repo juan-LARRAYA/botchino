@@ -4,14 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>botchino · Invertí desde WhatsApp</title>
-<meta name="description" content="Comprá y vendé acciones de tu cuenta de IOL escribiendo por WhatsApp. Hecho en la HackaIOL, 12 de diciembre de 2026." />
+<meta name="description" content="Probá gratis el chat de Botchino con el simulador de IOL. Consultá tu saldo, tu cartera y los precios sin registrarte. WhatsApp disponible para números habilitados." />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='black'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='18' fill='white' text-anchor='middle'>b</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   /* Negro puro, blanco y grises, líneas de 1px. Un solo acento (verde WhatsApp) y solo en la acción principal. */
-  :root { --fg:#ededed; --mut:#8f8f8f; --dim:#666; --line:#333; --hair:#1f1f1f; --wa:#25d366; }
+  :root { --fg:#ededed; --mut:#b0b0b0; --dim:#939393; --line:#333; --hair:#1f1f1f; --wa:#25d366; }
   * { box-sizing:border-box; }
   html { color-scheme:dark; background:#000; }
   body { margin:0; background:#000; color:var(--fg); font:16px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
@@ -22,29 +22,55 @@
   .ancho { max-width:640px; margin:0 auto; padding:0 24px; }
 
   header { height:64px; display:flex; align-items:center; justify-content:space-between; }
-  header b { font-weight:600; letter-spacing:-.02em; color:#fff; }
-  header a { font-size:14px; color:var(--mut); transition:color .15s; } header a:hover { color:#fff; }
+  header b { font-size:21px; font-weight:600; letter-spacing:-.045em; color:#fff; }
+  header a { display:inline-flex; align-items:center; min-height:44px; font-size:14px; color:var(--mut); transition:color .15s; } header a:hover { color:#fff; }
+  header nav { display:flex; gap:clamp(14px,3vw,30px); }
+  header nav a:last-child { color:var(--fg); font-weight:500; }
 
-  .cinta { border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); padding:10px 0; font-size:12px; overflow:hidden; mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .cinta { border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); padding:10px 0; min-height:40px; font-size:12px; overflow:hidden; mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
   .pista { display:flex; width:max-content; animation:cinta 35s linear infinite; }
   .pista span.t { display:flex; gap:8px; white-space:nowrap; padding:0 24px; }
-  .pista .s { color:var(--mut); } .pista .p { color:var(--dim); } .pista .v { color:#4d4d4d; }
+  .pista .s { color:var(--fg); } .pista .p { color:var(--mut); } .pista .v { color:var(--dim); }
   @keyframes cinta { to { transform:translateX(-50%); } }
 
-  .hero { padding:80px 0; }
-  h1 { max-width:16ch; font-size:2.375rem; line-height:1.08; letter-spacing:-.045em; font-weight:600; color:#fff; margin:0; }
-  .lead { max-width:44ch; margin:24px 0 0; font-size:18px; line-height:1.625; color:var(--mut); }
-  .cta { margin-top:40px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; }
-  .cta .nota { font-size:14px; color:var(--dim); }
-  .btn { display:inline-flex; height:40px; align-items:center; justify-content:center; border-radius:6px; padding:0 20px; font-size:14px; font-weight:500; transition:opacity .15s, border-color .15s; }
-  .btn:hover { opacity:.85; }
+  .hero { display:grid; align-items:center; gap:36px; padding:48px 0 56px; }
+  .hero > * { min-width:0; }
+  h1 { font-size:clamp(2.25rem, 7vw, 3rem); line-height:1.055; letter-spacing:-.055em; font-weight:600; color:#fff; margin:0; text-wrap:balance; }
+  .lead { max-width:42ch; margin:20px 0 0; font-size:clamp(1rem,1.6vw,1.16rem); line-height:1.55; color:var(--mut); text-wrap:pretty; }
+  .cta { margin-top:28px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .cta .nota { font-size:14px; color:var(--mut); }
+  .btn { display:inline-flex; min-height:46px; gap:13px; align-items:center; justify-content:center; border-radius:9px; padding:0 20px; font-size:15px; font-weight:600; transition:background .15s, border-color .15s; }
   .btn.wa { background:var(--wa); color:#000; }
+  .btn.wa:hover { background:#54e78a; }
   .btn.claro { background:var(--fg); color:#000; }
-  .btn.borde { border:1px solid var(--line); color:var(--fg); } .btn.borde:hover { opacity:1; border-color:var(--fg); }
-  @media (min-width:640px) { .hero { padding-top:96px; } h1 { font-size:3rem; } }
+  .btn.claro:hover { background:#fff; }
+  @media (min-width:940px) {
+    .ancho { max-width:1160px; padding:0 44px; }
+    .hero { grid-template-columns:1.12fr 1fr; gap:clamp(44px,6vw,88px); padding:clamp(48px,8vh,94px) 0; }
+    h1 { font-size:clamp(3.3rem,5.4vw,4.5rem); }
+    .lead { margin-top:26px; }
+    .cta { margin-top:36px; }
+    .bloque { display:grid; grid-template-columns:1fr 2fr; align-items:start; gap:44px; }
+    .bloque h2 { font-size:32px; }
+    .bloque ol.pasos, .bloque .planes { margin-top:0; }
+    .bloque.seg { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:560px) { header nav a[href="#como"] { display:none; } }
+  @media (max-width:480px) {
+    .ancho { padding-inline:18px; }
+    .hero { padding:36px 0 44px; gap:30px; }
+    .hero .btn { width:100%; }
+    .hero .cta { justify-content:center; gap:10px; margin-top:23px; }
+    .hero .lead { margin-top:16px; }
+    section.bloque { padding:44px 0; }
+    .bloque ol.pasos li { column-gap:14px; padding-bottom:28px; }
+    .bloque .pasos .t b { font-size:17px; }
+    .hero .chat .cab { padding-inline:12px; }
+    .chat .barra { grid-template-columns:52px 1fr 48px; gap:6px; }
+  }
 
   /* Ejemplo de conversación en el tema oscuro de WhatsApp */
-  .chat { margin:0 0 80px; background:#0b1012; border:1px solid #303638; border-radius:22px; overflow:hidden; font-family:system-ui,sans-serif; }
+  .chat { margin:0; background:#0b1012; border:1px solid #303638; border-radius:22px; overflow:hidden; font-family:system-ui,sans-serif; }
   .chat .cab { display:flex; align-items:center; gap:10px; background:#181d20; padding:12px 16px; }
   .chat .av { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:#0b604b; font:600 24px Geist, sans-serif; color:#baffd8; }
   .chat .cab b { display:block; font-size:15px; font-weight:600; color:#fff; }
@@ -66,7 +92,7 @@
   @keyframes llega { from { opacity:0; transform:translateY(7px) scale(.95); } }
   @media (prefers-reduced-motion: reduce) { .m, .pista, .escribiendo i { animation:none; } }
   .chat .abrir { display:flex; align-items:center; justify-content:space-between; margin:0 10px 10px; padding:8px 8px 8px 16px; font-size:14px; background:#1c2326; border-radius:28px; color:#d0d8db; }
-  .chat .abrir svg { background:var(--wa); border-radius:50%; padding:8px; }
+  .chat .abrir svg { flex:none; background:var(--wa); border-radius:50%; padding:8px; }
   .chat .abrir:hover { color:#fff; background:#283236; }
 
   /* gráfico que manda el bot */
@@ -92,6 +118,7 @@
   ol.pasos .t b { display:block; font-size:18px; font-weight:500; letter-spacing:-.02em; color:#fff; }
   ol.pasos .t p { margin:6px 0 0; font-size:15px; line-height:1.625; color:var(--mut); }
 
+  .detalle { color:var(--mut); font-size:15px; line-height:1.6; margin:12px 0 0; }
   .planes { margin-top:40px; display:grid; gap:16px; }
   @media (min-width:640px) { .planes { grid-template-columns:1fr 1fr; } }
   .plan { display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; padding:24px; }
@@ -105,18 +132,11 @@
   .plan li { display:flex; gap:10px; font-size:14px; color:var(--fg); }
   .plan li::before { content:"✓"; color:var(--mut); font-size:12px; line-height:21px; }
   .plan.pro li::before { color:var(--wa); }
-  .plan .btn { width:100%; }
+  .plan .btn { width:100%; padding:0 10px; font-size:14px; }
 
   .seg .g { font-size:24px; font-weight:600; line-height:1.375; letter-spacing:-.035em; color:#fff; margin:0; }
   .seg p.d { max-width:52ch; margin:8px 0 0; font-size:15px; line-height:1.625; color:var(--mut); }
-  .seg .g + p.d + .g { margin-top:48px; }
-
-  .cuenta { margin-top:32px; display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); }
-  .cuenta div { padding:16px 0 0; }
-  .cuenta small { display:block; font-size:12px; color:var(--dim); }
-  .cuenta b { font:500 18px "Geist Mono", monospace; color:#fff; }
-  .links { display:flex; gap:12px; flex-wrap:wrap; margin-top:32px; }
-  .seg p.d.cta2 { margin-top:8px; }
+  @media (max-width:939px) { .seg > div + div { margin-top:32px; } }
 
   footer .ancho > div { display:flex; flex-direction:column; gap:4px; border-top:1px solid var(--line); padding:32px 0; font-size:13px; color:var(--dim); }
   footer .marca { color:var(--mut); }
@@ -124,18 +144,21 @@
 </style>
 </head>
 <body>
-<header class="ancho"><b>botchino</b><a href="/panel">Entrar</a></header>
+<header class="ancho"><b>botchino</b><nav aria-label="Principal"><a href="#como">Cómo funciona</a><a href="/dashboard">Dashboard</a><a href="/panel">Entrar</a></nav></header>
 <div class="cinta num" aria-hidden="true"><div class="pista" id="pista"></div></div>
 
 <main class="ancho">
-  <section class="hero">
-    <h1>Invertí tu dinero de la mano de la IA</h1>
-    <p class="lead">Conectá tu cuenta de IOL y generamos asesoría financiera especializada en tus necesidades.</p>
-    <div class="cta">
-      <a class="btn wa" href="/empezar">Empezar</a>
-      <span class="nota">Gratis. Te avisa por WhatsApp y vos decidís con un SI.</span>
+  <section class="hero" aria-labelledby="titular">
+    <div>
+      <h1 id="titular">Tu cartera de IOL, por WhatsApp.</h1>
+      <p class="lead">Preguntale a Botchino cuánto tenés, consultá precios y revisá propuestas de inversión. Vos decidís qué hacer.</p>
+      <div class="cta">
+        <a class="btn wa" href="/empezar">Probar en la web
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <span class="nota">Demo gratis y sin registro</span>
+      </div>
     </div>
-  </section>
 
   <figure class="chat" aria-label="Ejemplo de conversación de WhatsApp con datos del simulador de IOL">
     <figcaption class="cab">
@@ -147,10 +170,11 @@
     </figcaption>
     <div class="msgs" id="msgs" tabindex="0" role="log" aria-label="Mensajes de ejemplo"></div>
     <a class="abrir" href="https://wa.me/15551815844?text=Hola" target="_blank" rel="noopener">
-      Escribir por WhatsApp
+      <span>Abrir WhatsApp<small>Piloto para números habilitados</small></span>
       <svg width="34" height="34" viewBox="0 0 24 24" fill="#081a10" aria-hidden="true"><path d="M2 3 23 12 2 21 4 13 15 12 4 11z"/></svg>
     </a>
   </figure>
+  </section>
 
   <section class="bloque" aria-labelledby="como">
     <h2 id="como">Cómo funciona</h2>
@@ -163,30 +187,30 @@
   </section>
 
   <section class="bloque" aria-labelledby="planes">
-    <h2 id="planes">Planes</h2>
+    <div><h2 id="planes">Planes</h2><p class="detalle">WhatsApp está en piloto para números habilitados. La demo web está abierta a todos.</p></div>
     <div class="planes">
       <div class="plan">
         <span class="nom">Gratis</span>
         <div class="precio"><b>US$ 0</b><span>para siempre</span></div>
         <p class="baj">Usa tu propio Claude.</p>
         <ul><li>Alertas por WhatsApp</li><li>Confirmás con SI o NO</li><li>Tu tesis y tu historial en la web</li><li>Se ejecuta en la próxima ronda de tu Claude</li></ul>
-        <a class="btn claro" href="/empezar">Empezar gratis</a>
+        <a class="btn claro" href="/empezar">Probar en la web</a>
       </div>
       <div class="plan pro">
         <span class="nom">Pro</span>
         <div class="precio"><b>US$ 5</b><span>por mes</span></div>
         <p class="baj">O el 5% de la ganancia: si no ganás, no nos llevamos nada. Como Buffett en sus primeros fondos.</p>
         <ul><li>Chat por WhatsApp a toda hora</li><li>Respuesta al instante</li><li>Ejecución apenas confirmás</li><li>Sin comisión por operación</li></ul>
-        <a class="btn wa" href="https://wa.me/15551815844?text=quiero%20pro" target="_blank" rel="noopener">Quiero Pro</a>
+        <a class="btn wa" href="https://wa.me/15551815844?text=quiero%20pro" target="_blank" rel="noopener">Consultar por WhatsApp</a>
       </div>
     </div>
   </section>
 
   <section class="bloque seg" aria-label="Seguridad">
-    <p class="g">Nunca te pedimos la contraseña de IOL.</p>
-    <p class="d">Tu cartera la lee tu Claude con el conector oficial de IOL. Nosotros solo guardamos tu WhatsApp y tu estrategia.</p>
-    <p class="g">Nada se ejecuta sin tu SI.</p>
-    <p class="d">Cada compra o venta llega como propuesta, con su porqué. Si no contestás, no pasa nada.</p>
+    <div><p class="g">Nunca te pedimos la contraseña de IOL.</p>
+    <p class="d">Tu cartera la lee tu Claude con el conector oficial de IOL. Vos elegís los permisos del conector desde el panel.</p></div>
+    <div><p class="g">Nada se ejecuta sin tu SI.</p>
+    <p class="d">Cada compra o venta llega como propuesta, con su porqué. Si no contestás, la propuesta vence.</p></div>
   </section>
 
 </main>
