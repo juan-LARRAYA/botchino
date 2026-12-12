@@ -55,6 +55,31 @@
   .m.yo .h { color:#555; }
   .m pre { font:12px/1.5 "Geist Mono", monospace; margin:6px 0 0; }
   .up { color:var(--wa); } .down { color:var(--rojo); }
+  /* gráfico de la cartera dentro del chat */
+  .graf { max-width:92%; width:430px; }
+  .graf .tit { display:flex; justify-content:space-between; font-weight:600; font-size:13px; margin-bottom:10px; }
+  .graf .tit span { color:var(--dim); font-weight:400; font-size:11px; }
+  .barra { display:grid; grid-template-columns:54px 1fr 92px; gap:10px; align-items:center; font-size:12px; margin:7px 0; }
+  .barra .n { color:var(--mut); text-align:right; font-family:"Geist Mono", monospace; }
+  .barra .pista2 { height:6px; background:var(--hair); border-radius:3px; overflow:hidden; }
+  .barra .pista2 i { display:block; height:100%; background:#8f8f8f; border-radius:3px; }
+  .barra .pista2 i.g { background:var(--wa); } .barra .pista2 i.p { background:var(--rojo); }
+  .barra .v { font-family:"Geist Mono", monospace; text-align:right; font-size:11px; }
+
+  /* planes */
+  .planes { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .plan { border:1px solid var(--line); border-radius:10px; padding:24px; display:flex; flex-direction:column; }
+  .plan.pro { border-color:var(--wa); }
+  .plan h3 { font-size:15px; }
+  .plan .precio { font:600 28px "Geist", sans-serif; letter-spacing:-.02em; margin:14px 0 4px; color:var(--fg); }
+  .plan .precio small { font-size:13px; color:var(--dim); font-weight:400; margin-left:6px; }
+  .plan > p { font-size:13px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+  .plan ul { list-style:none; padding:0; margin:18px 0 24px; flex:1; }
+  .plan li { font-size:14px; padding:5px 0 5px 24px; position:relative; }
+  .plan li::before { content:"✓"; position:absolute; left:0; color:var(--wa); font-size:13px; }
+  .plan .btn { text-align:center; margin:0; }
+  .plan .btn.claro { background:#ededed; color:#000; border-color:#ededed; }
+  @media (max-width:560px) { .planes { grid-template-columns:1fr; } }
   @keyframes llega { to { opacity:1; transform:none; } }
   @media (prefers-reduced-motion: reduce) { .m { animation:none; opacity:1; transform:none; } }
 
@@ -90,7 +115,7 @@
 </style>
 </head>
 <body>
-<div class="col"><nav><b>botchino</b><span><a href="#como">Cómo funciona</a><a id="lnkMercado" href="#">Mercado en vivo</a></span></nav></div>
+<div class="col"><nav><b>botchino</b><span><a href="#como">Cómo funciona</a><a href="#planes">Planes</a><a id="lnkMercado" href="#">Mercado en vivo</a></span></nav></div>
 <div class="cinta"><div class="pista num" id="pista"></div></div>
 
 <header class="hero col">
@@ -129,6 +154,26 @@
   </div>
 </div></section>
 
+<section id="planes"><div class="col">
+  <h2>Planes</h2>
+  <div class="planes">
+    <div class="plan">
+      <h3>Gratis</h3>
+      <div class="precio">US$ 0<small>para siempre</small></div>
+      <p>Para empezar a invertir desde el chat.</p>
+      <ul><li>Saldo, cartera y precios por WhatsApp</li><li>Caja de puntas de cualquier papel</li><li>Compras y ventas con tu SI</li><li>Tu cartera en la web</li></ul>
+      <a class="btn claro" href="https://wa.me/15551815844?text=hola" target="_blank" rel="noopener">Empezar gratis</a>
+    </div>
+    <div class="plan pro">
+      <h3>Pro</h3>
+      <div class="precio">US$ 5<small>por mes</small></div>
+      <p>O el 5% de la ganancia, como prefieras.</p>
+      <ul><li>Aviso por WhatsApp cuando algo cae fuerte</li><li>Estrategia automática por bloques de media hora</li><li>Resumen diario de tu cartera</li><li>Varios números por cuenta</li></ul>
+      <a class="btn wa" href="https://wa.me/15551815844?text=quiero%20pro" target="_blank" rel="noopener">Quiero Pro</a>
+    </div>
+  </div>
+</div></section>
+
 <section><div class="col">
   <h2>La cuenta del equipo, ahora</h2>
   <p>Esta es la cuenta de BotChino en el simulador de IOL de la HackaIOL. Los números se leen en vivo.</p>
@@ -161,6 +206,15 @@ const hora = (() => { let t = new Date(); return () => { t = new Date(t.getTime(
 $("lnkMercado").href = $("lnkVisor").href = SERVIDOR + "/";
 $("lnkActivos").href = SERVIDOR + "/?vista=activos";
 
+function graf(html, demora) {
+  setTimeout(() => {
+    const d = document.createElement("div");
+    d.className = "m graf";
+    d.innerHTML = html + `<div style="text-align:right"><span class="h">${hora()}</span></div>`;
+    d.style.whiteSpace = "normal";
+    $("msgs").appendChild(d);
+  }, demora);
+}
 function msg(texto, yo, demora) {
   setTimeout(() => {
     const d = document.createElement("div");
@@ -177,7 +231,7 @@ function msg(texto, yo, demora) {
       const d = await fetch(DATOS).then((r) => r.json());
       // mismo formato que el visor
       uni = [...d.operados, d.ggal].filter(Boolean).map((i) => ({ ...i, ult: { last: i.last, chg: i.chg, vol: i.vol, asks: [{ p: i.ask }] } }));
-      cta = { resumen: d.cuenta.resumen, posiciones: { positions: { length: d.cuenta.papeles } } };
+      cta = { resumen: d.cuenta.resumen, posiciones: { positions: { length: d.cuenta.papeles } }, cartera: d.cartera };
     } else {
       [uni, cta] = await Promise.all([fetch(SERVIDOR + "/api/universo").then((r) => r.json()), fetch(SERVIDOR + "/api/cuenta").then((r) => r.json())]);
     }
@@ -193,6 +247,15 @@ function msg(texto, yo, demora) {
     $("cUsd").textContent = "US$ " + fmt(cta.resumen.USD.total);
     $("cPos").textContent = String(cta.posiciones?.positions?.length ?? 0);
   }
+  if (cta && !cta.cartera && cta.posiciones?.positions?.map) {
+    const f = cta.posiciones.positions.map((p) => {
+      const q = Number(p.quantity), pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
+      const valor = q * Number(p.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1);
+      return { s: p.instrument?.symbol, moneda: String(p.instrument?.currency).toUpperCase(), valor, ganancia: costo ? (valor / costo - 1) * 100 : 0 };
+    });
+    const tot = {}; for (const x of f) tot[x.moneda] = (tot[x.moneda] ?? 0) + x.valor;
+    cta.cartera = f.map((x) => ({ ...x, peso: (x.valor / tot[x.moneda]) * 100 })).sort((a, b) => b.valor - a.valor);
+  }
   // conversación de ejemplo armada con los datos reales de este momento
   const g = uni.find((i) => i.s === "GGAL");
   if (!cta?.resumen || !g?.ult) {
@@ -204,12 +267,20 @@ function msg(texto, yo, demora) {
   const imp = ask * 10, com = imp * 0.005;
   msg("¿cuánta plata tengo?", true, 300);
   msg(`<b>Tu plata</b>\nPesos: $ ${fmt(cta.resumen.ARS.total, 0)}\nDólares: US$ ${fmt(cta.resumen.USD.total)}`, false, 1100);
-  msg("¿a cuánto está galicia?", true, 2100);
-  msg(`<b>GGAL</b> · Grupo Financiero Galicia\n$ ${fmt(g.ult.last)} <span class="${g.ult.chg >= 0 ? "up" : "down"}">(${pct(g.ult.chg)} hoy)</span>`, false, 2900);
-  msg("comprá 10 GGAL", true, 3900);
-  msg(`<b>Comprar 10 GGAL</b>\nPrecio: $ ${fmt(ask)}\nComisión: $ ${fmt(com)}\n<b>Total: $ ${fmt(imp + com)}</b>\n\nRespondé SI para confirmar.`, false, 4700);
-  msg("SI", true, 5700);
-  msg("✅ Listo. Mandé la orden a IOL.", false, 6400);
+  let t = 2100;
+  if (cta.cartera?.length) {
+    const barras = cta.cartera.slice(0, 5).map((x) => `<div class="barra"><span class="n">${x.s}</span><span class="pista2"><i class="${x.ganancia >= 0 ? "g" : "p"}" style="width:${Math.max(3, x.peso).toFixed(1)}%"></i></span><span class="v">${fmt(x.peso, 1)}% · <span class="${x.ganancia >= 0 ? "up" : "down"}">${pct(x.ganancia)}</span></span></div>`).join("");
+    msg("cartera", true, t);
+    graf(`<div class="tit">Tu cartera<span>peso en su moneda · ganancia</span></div>${barras}`, t + 800);
+    t += 2000;
+  }
+  const d0 = t - 2100;
+  msg("¿a cuánto está galicia?", true, 2100 + d0);
+  msg(`<b>GGAL</b> · Grupo Financiero Galicia\n$ ${fmt(g.ult.last)} <span class="${g.ult.chg >= 0 ? "up" : "down"}">(${pct(g.ult.chg)} hoy)</span>`, false, 2900 + d0);
+  msg("comprá 10 GGAL", true, 3900 + d0);
+  msg(`<b>Comprar 10 GGAL</b>\nPrecio: $ ${fmt(ask)}\nComisión: $ ${fmt(com)}\n<b>Total: $ ${fmt(imp + com)}</b>\n\nRespondé SI para confirmar.`, false, 4700 + d0);
+  msg("SI", true, 5700 + d0);
+  msg("✅ Listo. Mandé la orden a IOL.", false, 6400 + d0);
 })();
 </script>
 </body>
