@@ -1,0 +1,28 @@
+{
+  "nota": "Presupuesto por bloque indicado por el usuario: arranque 13:30 con $1.500.000 / US$ 1.500 (3 bloques perdidos desde las 12:00) y +$500.000 / +US$ 500 por cada bloque siguiente. El MCP de IOL tiene un tope de US$ 1.000 por orden.",
+  "TF": "16:55",
+  "ARS": {
+    "V0": 10000000,
+    "T0": "2026-12-12T13:42:00-03:00",
+    "O": 100000000,
+    "objetivo_vigente": 100000000,
+    "presupuesto_acumulado": 2000000,
+    "invertido": 1996313.11
+  },
+  "USD": {
+    "V0": 10000,
+    "T0": "2026-12-12T13:42:00-03:00",
+    "O": 100000,
+    "objetivo_vigente": 100000,
+    "presupuesto_acumulado": 2000,
+    "invertido": 987.71
+  },
+  "bloque": 2,
+  "ordenes": [
+    { "bloque": 1, "id": 24518, "moneda": "ARS", "papel": "MELI", "monto": 1500000, "precio": 21138.08, "estado": "cancelada (sin ejecutar)" },
+    { "bloque": 1, "id": 24519, "moneda": "USD", "papel": "DIAC", "monto": 1000, "precio": 23.44, "estado": "terminada", "cantidad": 42, "precio_ejecucion": 23.4, "importe": 982.8, "comision": 4.91 },
+    { "bloque": 1, "id": 24520, "moneda": "ARS", "papel": "MELI", "monto": 1500000, "precio": 21237.18, "estado": "terminada", "cantidad": 70, "precio_ejecucion": 21220.17, "importe": 1485411.9, "comision": 7427.06 },
+    { "bloque": 2, "id": 24544, "moneda": "ARS", "papel": "GOOGL", "monto": 507000, "precio": 8086.5, "estado": "terminada", "cantidad": 62, "precio_ejecucion": 8080.15, "importe": 500969.3, "comision": 2504.85 },
+    { "bloque": 2, "id": 24545, "moneda": "USD", "papel": "EEMC", "monto": 1000, "precio": 11.13, "estado": "iniciada (no se pudo cancelar: MCP en read_only)" }
+  ]
+}
