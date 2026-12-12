@@ -1,0 +1,172 @@
+// El cerebro del asistente: entiende mensajes en castellano y contesta con datos de IOL.
+// Nada se compra ni se vende sin un SI explícito del usuario, y la propuesta vence a los 2 minutos.
+import { iol, hoy } from "./iol.mjs";
+
+const VISOR = process.env.VISOR_URL || "http://127.0.0.1:4600";
+const VENCE_MS = 2 * 60 * 1000;
+const pendientes = new Map(); // telefono -> { orden, resumen, t }
+
+// ---------- formato ----------
+const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const signo = (moneda) => (String(moneda).toUpperCase() === "USD" ? "US$" : "$");
+const pct = (n) => (n > 0 ? "+" : "") + fmt(n) + "%";
+const normalizar = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+// ---------- universo (símbolo -> nombre, moneda, mercado), lo lee del visor ----------
+let universo = { t: 0, mapa: new Map() };
+async function leerUniverso() {
+  if (universo.mapa.size && Date.now() - universo.t < 60_000) return universo.mapa;
+  try {
+    const lista = await fetch(`${VISOR}/api/universo`).then((r) => r.json());
+    universo = { t: Date.now(), mapa: new Map(lista.map((i) => [i.s.toUpperCase(), i])) };
+  } catch {}
+  return universo.mapa;
+}
+async function buscarSimbolo(palabras) {
+  const mapa = await leerUniverso();
+  for (const p of palabras) {
+    const s = p.toUpperCase().replace(/[^A-Z0-9.]/g, "");
+    if (s && mapa.has(s)) return mapa.get(s);
+  }
+  // por nombre: "galicia", "mercado libre"
+  const texto = palabras.join(" ").toLowerCase();
+  if (texto.length >= 4) {
+    for (const i of mapa.values()) {
+      const n = normalizar(i.nombre ?? "");
+      for (const p of palabras) if (p.length >= 5 && n.includes(normalizar(p))) return i;
+    }
+  }
+  return null;
+}
+
+// ---------- respuestas ----------
+const AYUDA = `Hola, soy *botchino*. Te ayudo a invertir con tu cuenta de IOL. Probá escribirme:
+
+• *saldo* — cuánta plata tenés
+• *cartera* — qué tenés y cómo te va
+• *GGAL* — el precio de un papel
+• *puntas GGAL* — la caja de puntas
+• *caídas* — lo que más bajó en la última media hora
+• *comprar 10 GGAL* o *comprar $100.000 de MELI*
+• *vender 5 GGAL*
+
+Antes de operar te muestro el costo y espero tu *SI*.`;
+
+async function saldo() {
+  const s = await iol.saldos();
+  const disp = (m) => Number(m?.available?.t0 ?? 0) + Number(m?.available?.t1 ?? 0);
+  const comp = (m) => Number(m?.committed?.t0 ?? 0) + Number(m?.committed?.t1 ?? 0);
+  let txt = `*Tu plata*\nPesos disponibles: $ ${fmt(disp(s.ars), 0)}\nDólares disponibles: US$ ${fmt(disp(s.usd))}`;
+  if (comp(s.ars) || comp(s.usd)) txt += `\n_Comprometido en operaciones: $ ${fmt(comp(s.ars), 0)} · US$ ${fmt(comp(s.usd))}_`;
+  const c = await fetch(`${VISOR}/api/cuenta`).then((r) => r.json()).catch(() => null);
+  if (c?.resumen) txt += `\n\n*Total con lo invertido*\n$ ${fmt(c.resumen.ARS.total, 0)} · US$ ${fmt(c.resumen.USD.total)}`;
+  return txt;
+}
+
+async function cartera() {
+  const p = await iol.posiciones();
+  const pos = p.positions ?? [];
+  if (!pos.length) return "Todavía no tenés papeles. Escribí *caídas* para ver oportunidades.";
+  const lineas = pos.map((x) => {
+    const q = Number(x.quantity), pc = Number(x.cost_basis?.average_entry_price), costo = Number(x.cost_basis?.total_cost);
+    const valor = q * Number(x.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1);
+    const g = costo ? (valor / costo - 1) * 100 : 0;
+    const m = signo(x.instrument?.currency);
+    return `${g >= 0 ? "🟢" : "🔴"} *${x.instrument?.symbol}* × ${fmt(q, 0)} — ${m} ${fmt(valor, m === "$" ? 0 : 2)} (${pct(g)})`;
+  });
+  return `*Tu cartera*\n${lineas.join("\n")}`;
+}
+
+async function precio(i) {
+  const q = await iol.cotizacion(i.s, i.mercado || "BCBA");
+  const m = signo(q.currency);
+  return `*${i.s}* · ${i.nombre ?? ""}\n${m} ${fmt(q.prices?.current)} (${pct(Number(q.change?.percent ?? 0))} hoy)\nMáx ${fmt(q.prices?.high)} · Mín ${fmt(q.prices?.low)}\n\nEscribí *comprar 10 ${i.s}* o *puntas ${i.s}*.`;
+}
+
+async function puntas(i) {
+  const d = await iol.puntas(i.s, i.mercado || "BCBA");
+  const m = signo(i.moneda);
+  const asks = (d.asks ?? []).slice(0, 5).reverse().map((a) => `   ${fmt(a.price)}  ×${fmt(a.size, 0)}`);
+  const bids = (d.bids ?? []).slice(0, 5).map((b) => `   ${fmt(b.price)}  ×${fmt(b.size, 0)}`);
+  const sp = d.asks?.[0] && d.bids?.[0] ? ((d.asks[0].price - d.bids[0].price) / d.asks[0].price) * 100 : null;
+  return `*Caja de puntas ${i.s}* (${m})\n_Venden_\n\`\`\`\n${asks.join("\n")}\n\`\`\`\n_Compran_\n\`\`\`\n${bids.join("\n")}\n\`\`\`${sp != null ? `\nSpread ${fmt(sp)}%` : ""}`;
+}
+
+async function caidas() {
+  const r = await fetch(`${VISOR}/api/ranking?minutos=30&moneda=ARS&top=5&orden=caida&spreadMax=1`).then((x) => x.json());
+  const lista = Array.isArray(r) ? r : r.ranking ?? r.items ?? [];
+  if (!lista.length) return "Por ahora no veo caídas claras en la última media hora.";
+  const l = lista.slice(0, 5).map((x, n) => `${n + 1}. *${x.s ?? x.simbolo}* ${pct(Number(x.variacionVentanaPct))} → ${fmt(x.ask)}`);
+  return `*Lo que más cayó en 30 min* (pesos)\n${l.join("\n")}\n\nSi querés aprovechar, escribí *comprar $100.000 de ${lista[0].s ?? lista[0].simbolo}*.`;
+}
+
+// "comprar 10 GGAL", "comprá $100.000 de MELI", "vender 5 ggal", "compra 2 millones de ypfd"
+function leerCantidad(texto) {
+  const t = normalizar(texto).replace(/(\d)\.(\d{3})/g, "$1$2").replace(/(\d),(\d+)/g, "$1.$2");
+  const mill = /(\d+(?:\.\d+)?)\s*(millones|millon|palos|palo|m\b)/.exec(t);
+  if (mill) return { monto: Number(mill[1]) * 1e6 };
+  const mil = /(\d+(?:\.\d+)?)\s*(mil|k\b|lucas)/.exec(t);
+  if (mil) return { monto: Number(mil[1]) * 1e3 };
+  const plata = /(?:\$|us\$|u\$s|usd|dolares|pesos)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:pesos|dolares|usd)/.exec(t);
+  if (plata) return { monto: Number(plata[1] ?? plata[2]) };
+  const n = /(\d+(?:\.\d+)?)/.exec(t);
+  if (n) return { cantidad: Math.floor(Number(n[1])) };
+  return null;
+}
+
+async function proponer(tel, lado, texto, palabras) {
+  const i = await buscarSimbolo(palabras.filter((p) => !/^(comprar?|compra|compra|vender?|vende|vend|de|del|acciones?|por|\$.*|\d.*|mil|millones?|pesos|dolares|usd)$/.test(normalizar(p))));
+  if (!i) return `¿Qué papel querés ${lado === "buy" ? "comprar" : "vender"}? Escribí el símbolo, por ejemplo *${lado === "buy" ? "comprar" : "vender"} 10 GGAL*.`;
+  const c = leerCantidad(texto);
+  if (!c) return `¿Cuánto? Por ejemplo *${lado === "buy" ? "comprar" : "vender"} 10 ${i.s}* o *${lado === "buy" ? "comprar" : "vender"} $100.000 de ${i.s}*.`;
+  const d = await iol.puntas(i.s, i.mercado || "BCBA");
+  const mejor = lado === "buy" ? d.asks?.[0] : d.bids?.[0];
+  if (!mejor) return `Ahora no hay nadie ${lado === "buy" ? "vendiendo" : "comprando"} ${i.s}. Probá en un rato.`;
+  const precio = Number(mejor.price);
+  const lote = Number(d.lot_size ?? 1);
+  // bonos cotizan cada 100 nominales
+  const factor = i.tipo === "Bonos" ? 0.01 : 1;
+  let cantidad = c.cantidad ?? Math.floor(c.monto / (precio * factor) / lote) * lote;
+  if (!cantidad || cantidad < 1) return `Con ese monto no alcanza para 1 ${i.s} (cuesta ${signo(i.moneda)} ${fmt(precio * factor)}).`;
+  const orden = { symbol: i.s, market_id: i.mercado || "BCBA", side: lado, order_type: "limit", quantity: cantidad, limit_price: precio, due_date: hoy(), settlement_term: "T1" };
+  const est = await iol.estimar(orden);
+  const m = signo(est.amount?.currency ?? i.moneda);
+  const importe = Number(est.amount?.value), com = Number(est.commission?.value ?? 0);
+  pendientes.set(tel, { orden, t: Date.now(), resumen: `${lado === "buy" ? "Compra" : "Venta"} de ${fmt(cantidad, 0)} ${i.s} a ${m} ${fmt(precio)}` });
+  return `*${lado === "buy" ? "Comprar" : "Vender"} ${fmt(cantidad, 0)} ${i.s}*\nPrecio: ${m} ${fmt(precio)} (la mejor punta ahora)\nImporte: ${m} ${fmt(importe)}\nComisión: ${m} ${fmt(com)}\n*Total: ${m} ${fmt(lado === "buy" ? importe + com : importe - com)}*\n\nRespondé *SI* para confirmar o *NO* para cancelar. La propuesta vence en 2 minutos.`;
+}
+
+async function confirmar(tel) {
+  const p = pendientes.get(tel);
+  if (!p) return "No tengo ninguna operación esperando tu SI. Escribí *ayuda* para ver qué puedo hacer.";
+  pendientes.delete(tel);
+  if (Date.now() - p.t > VENCE_MS) return "La propuesta venció (pasaron más de 2 minutos y el precio pudo cambiar). Pedímela de nuevo.";
+  const r = await iol.ordenar(p.orden);
+  const id = r?.order_id ?? r?.id ?? r?.order?.id ?? "";
+  return `✅ Listo. Mandé la orden: ${p.resumen}.${id ? `\nNúmero de orden: ${id}` : ""}\n\nEscribí *cartera* para verla.`;
+}
+
+export async function responder(tel, texto) {
+  const t = normalizar(texto);
+  const palabras = texto.trim().split(/\s+/);
+  try {
+    if (/^(si|sí|dale|confirmo|ok|de una)\b/.test(t)) return await confirmar(tel);
+    if (/^(no|cancelar?|cancela)\b/.test(t)) return pendientes.delete(tel) ? "Cancelado. No se operó nada." : "Nada que cancelar.";
+    if (/^(hola|buenas|ayuda|menu|que podes hacer|\?)/.test(t) || !t) return AYUDA;
+    if (/(saldo|plata|cuanto tengo|cuanta plata|dinero)/.test(t)) return await saldo();
+    if (/(cartera|activos|tenencias|posiciones|que tengo)/.test(t)) return await cartera();
+    if (/(caida|caidas|cayo|bajo|barato|oportunidad)/.test(t)) return await caidas();
+    if (/^(compr|quiero comprar)/.test(t)) return await proponer(tel, "buy", texto, palabras);
+    if (/^(vend|quiero vender)/.test(t)) return await proponer(tel, "sell", texto, palabras);
+    if (/^(puntas|caja|libro|book)/.test(t)) {
+      const i = await buscarSimbolo(palabras.slice(1));
+      return i ? await puntas(i) : "¿De qué papel? Por ejemplo *puntas GGAL*.";
+    }
+    const i = await buscarSimbolo(palabras.filter((p) => !/^(precio|cotizacion|cuanto|esta|vale|de|el|la)$/.test(normalizar(p))));
+    if (i) return await precio(i);
+    return `No te entendí. ${AYUDA.split("\n").slice(2).join("\n")}`;
+  } catch (e) {
+    console.error("bot:", e.message, e.detalle ?? "");
+    return `No pude hacerlo: ${e.message}. Probá de nuevo en un momento.`;
+  }
+}
