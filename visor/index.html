@@ -5,33 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BotChino · Visor del simulador</title>
 <link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-  :root { --bg:#0b0e13; --panel:#11151c; --line:#1e2530; --txt:#d6dde8; --dim:#7a8597; --up:#26a69a; --down:#ef5350; --acc:#00f5b0; }
+  :root { --bg:#000; --panel:#000; --mut:#666; --line:#333; --txt:#ededed; --dim:#8f8f8f; --up:#25d366; --down:#ff4d4f; --acc:#25d366; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--txt); font:13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; height:100vh; display:grid; grid-template-rows:auto 1fr; overflow:hidden; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:13px/1.45 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; height:100vh; display:grid; grid-template-rows:auto 1fr; overflow:hidden; }
   header { display:flex; align-items:center; gap:18px; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
-  header .sym { font-size:18px; font-weight:700; }
+  header .sym { font-size:18px; font-weight:600; letter-spacing:-.01em; }
   header { flex-wrap:wrap; row-gap:6px; }
   #hNom { max-width:240px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   header .px { font-size:18px; }
   .up { color:var(--up); } .down { color:var(--down); } .dim { color:var(--dim); }
-  .badge { padding:2px 8px; border-radius:10px; font-size:11px; border:1px solid var(--line); }
-  .badge.iol { color:var(--acc); border-color:#00f5b055; }
-  .tfs button, .chips button { background:none; border:1px solid var(--line); color:var(--dim); padding:3px 9px; cursor:pointer; font:inherit; border-radius:4px; }
-  .tfs button.on, .chips button.on { color:var(--txt); border-color:var(--acc); }
+  .badge { padding:2px 8px; border-radius:6px; font-size:11px; border:1px solid var(--line); }
+  ::selection { background:#ededed; color:#000; }
+  .px, #book, #tape, .wl, .vrow, .ranking, table.act td, .kpi b, .num { font-family:"Geist Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums; }
+  .badge.iol { color:var(--dim); }
+  .marca { font-weight:600; letter-spacing:-.01em; color:#ededed; text-decoration:none; padding-right:14px; border-right:1px solid var(--line); }
+  .tfs button, .chips button { background:none; border:1px solid var(--line); color:var(--dim); padding:3px 10px; cursor:pointer; font:inherit; border-radius:6px; }
+  .tfs button.on, .chips button.on { color:#000; background:#ededed; border-color:#ededed; }
+  .tfs button:hover, .chips button:hover, .vista button:hover { color:var(--txt); }
   main { display:grid; grid-template-columns:260px 1fr 270px; min-height:0; }
   aside { border-right:1px solid var(--line); display:grid; grid-template-rows:auto 1fr; min-height:0; }
   .filtros { padding:8px; border-bottom:1px solid var(--line); display:grid; gap:6px; }
   .filtros input { width:100%; background:var(--bg); border:1px solid var(--line); color:var(--txt); padding:6px 8px; font:inherit; border-radius:4px; outline:none; }
-  .filtros input:focus { border-color:var(--acc); }
+  .filtros input:focus { border-color:#ededed; }
   .chips { display:flex; flex-wrap:wrap; gap:4px; }
   .chips button { padding:2px 7px; font-size:11px; border-radius:10px; }
   .cuenta { font-size:11px; color:var(--dim); }
   .wl { overflow:auto; min-height:0; }
   .wl div { display:grid; grid-template-columns:1fr auto; padding:6px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
-  .wl div:hover { background:#141a23; }
-  .wl div.on { background:#18202b; box-shadow:inset 3px 0 var(--acc); }
+  .wl div:hover { background:#111; }
+  .wl div.on { background:#1f1f1f; box-shadow:inset 2px 0 #ededed; }
   .wl small { font-size:11px; }
   #centro { display:grid; grid-template:1fr / 1fr; min-height:0; min-width:0; }
   #chart, #var, #activos { grid-area:1 / 1; min-height:0; min-width:0; }
@@ -50,8 +57,8 @@
   table.act { width:100%; border-collapse:collapse; margin:0 0 10px; }
   table.act th { color:var(--dim); font-weight:400; font-size:11px; text-align:right; padding:4px 8px; border-bottom:1px solid var(--line); }
   table.act th:first-child, table.act td:first-child { text-align:left; }
-  table.act td { padding:5px 8px; border-bottom:1px solid #151a22; text-align:right; }
-  table.act tr.click { cursor:pointer; } table.act tr.click:hover { background:#141a23; }
+  table.act td { padding:5px 8px; border-bottom:1px solid #1f1f1f; text-align:right; }
+  table.act tr.click { cursor:pointer; } table.act tr.click:hover { background:#111; }
   .mon h3 { border:none; padding:10px 0 4px; }
   .vacio { color:var(--dim); padding:6px 0 10px; }
   .graf2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:0 0 18px; }
@@ -60,18 +67,16 @@
   .gbox { height:210px; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
   #var .cab { display:flex; justify-content:space-between; color:var(--dim); font-size:11px; margin:0 0 10px; }
   .vrow { display:grid; grid-template-columns:90px 1fr 1fr 80px; align-items:center; height:22px; cursor:pointer; }
-  .vrow:hover { background:#141a23; }
-  .vrow.on { background:#18202b; }
+  .vrow:hover { background:#111; }
+  .vrow.on { background:#1f1f1f; }
   .vrow .vs { font-weight:700; }
   .vrow .neg { display:flex; justify-content:flex-end; border-right:1px solid var(--line); height:100%; align-items:center; }
   .vrow .pos { display:flex; height:100%; align-items:center; }
   .vrow .b { height:14px; border-radius:2px; }
   .vrow .neg .b { background:var(--down); } .vrow .pos .b { background:var(--up); }
   .vrow .vv { text-align:right; }
-  .vista button { background:none; border:1px solid var(--line); color:var(--dim); padding:3px 9px; cursor:pointer; font:inherit; border-radius:4px; }
-  .vista button.on { color:var(--txt); border-color:var(--acc); }
-  .vista button[data-v="var"] { color:var(--acc); border-color:#00f5b066; font-weight:700; }
-  .vista button[data-v="var"].on { background:var(--acc); color:var(--bg); }
+  .vista button { background:none; border:1px solid var(--line); color:var(--dim); padding:3px 10px; cursor:pointer; font:inherit; border-radius:6px; }
+  .vista button.on { color:#000; background:#ededed; border-color:#ededed; }
   #var .chips.per { margin:0 0 10px; align-items:center; }
   #var .periodo { margin:0 0 6px; font-size:14px; color:var(--txt); }
   section.der { border-left:1px solid var(--line); display:grid; grid-template-rows:auto auto 1fr; min-height:0; }
@@ -93,13 +98,14 @@
 </head>
 <body>
 <header>
+  <a class="marca" href="/empezar">botchino</a>
   <span class="sym" id="hSym">—</span>
   <span class="dim" id="hNom"></span>
   <span class="px" id="hPx">—</span>
   <span id="hChg">—</span>
   <span class="dim">spread <b id="hSpr">—</b></span>
   <span class="dim">vol <b id="hVol">—</b></span>
-  <span class="vista" id="vista"><button data-v="chart" class="on">Gráfico</button> <button data-v="var">▲▼ Suben y bajan</button> <button data-v="activos">Mis activos</button> <a href="/empezar" style="color:var(--dim);font-size:12px;margin-left:6px">¿Cómo empiezo?</a></span>
+  <span class="vista" id="vista"><button data-v="chart" class="on">Gráfico</button> <button data-v="var">Suben y bajan</button> <button data-v="activos">Mis activos</button> <a href="/empezar" style="color:var(--dim);font-size:12px;margin-left:6px">¿Cómo empiezo?</a></span>
   <span class="tfs" id="tfs"></span>
   <span class="tfs" id="estilo"><button data-e="velas">Velas</button><button data-e="linea">Línea</button></span>
   <span style="flex:1"></span>
@@ -147,19 +153,19 @@ const $ = (id) => document.getElementById(id);
 const monto = (u) => (u.ult?.vol ?? 0) * (u.ult?.last ?? 0);
 
 const chart = LightweightCharts.createChart($("chart"), {
-  layout: { background: { color: "#0b0e13" }, textColor: "#7a8597" },
-  grid: { vertLines: { color: "#151a22" }, horzLines: { color: "#151a22" } },
-  timeScale: { timeVisible: true, secondsVisible: true, borderColor: "#1e2530" },
-  rightPriceScale: { borderColor: "#1e2530" },
+  layout: { background: { color: "#000" }, textColor: "#8f8f8f" },
+  grid: { vertLines: { color: "#1f1f1f" }, horzLines: { color: "#1f1f1f" } },
+  timeScale: { timeVisible: true, secondsVisible: true, borderColor: "#333" },
+  rightPriceScale: { borderColor: "#333" },
   crosshair: { mode: 0 },
   autoSize: true,
 });
-const velas = chart.addCandlestickSeries({ upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350" });
+const velas = chart.addCandlestickSeries({ upColor: "#25d366", downColor: "#ff4d4f", borderVisible: false, wickUpColor: "#25d366", wickDownColor: "#ff4d4f" });
 const volumen = chart.addHistogramSeries({ priceScaleId: "", priceFormat: { type: "volume" } });
 volumen.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-const linea = chart.addLineSeries({ color: "#00f5b0", lineWidth: 2, priceLineVisible: true, lastValueVisible: true, visible: false });
-const lBid = chart.addLineSeries({ color: "#26a69a88", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "bid" });
-const lAsk = chart.addLineSeries({ color: "#ef535088", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "ask" });
+const linea = chart.addLineSeries({ color: "#25d366", lineWidth: 2, priceLineVisible: true, lastValueVisible: true, visible: false });
+const lBid = chart.addLineSeries({ color: "#25d36688", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "bid" });
+const lAsk = chart.addLineSeries({ color: "#ff4d4f88", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "ask" });
 
 // ---- agregación (sólo del símbolo elegido) ----
 function procesar(t) {
@@ -189,7 +195,7 @@ function barras(arr, tf) {
     if (aa) { if (ask.at(-1)?.time === b) ask.at(-1).value = aa; else ask.push({ time: b, value: aa }); }
   }
   if (cur) out.push(cur);
-  for (const c of out) vol.push({ time: c.time, value: c.v, color: c.close >= c.open ? "#26a69a66" : "#ef535066" });
+  for (const c of out) vol.push({ time: c.time, value: c.v, color: c.close >= c.open ? "#25d36666" : "#ff4d4f66" });
   return { out, vol, bid, ask };
 }
 
@@ -388,13 +394,13 @@ const graf = {};
 function grafico(cod) {
   if (graf[cod]) return graf[cod];
   const ch = LightweightCharts.createChart($("g" + cod), {
-    layout: { background: { color: "#0b0e13" }, textColor: "#7a8597" },
-    grid: { vertLines: { color: "#151a22" }, horzLines: { color: "#151a22" } },
-    timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#1e2530" },
-    rightPriceScale: { borderColor: "#1e2530" }, autoSize: true, handleScroll: false, handleScale: false,
+    layout: { background: { color: "#000" }, textColor: "#8f8f8f" },
+    grid: { vertLines: { color: "#1f1f1f" }, horzLines: { color: "#1f1f1f" } },
+    timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#333" },
+    rightPriceScale: { borderColor: "#333" }, autoSize: true, handleScroll: false, handleScale: false,
   });
-  const camino = ch.addLineSeries({ color: "#ffb547", lineWidth: 2, lineStyle: 2, title: "camino", priceLineVisible: false });
-  const real = ch.addLineSeries({ color: "#00f5b0", lineWidth: 2, title: "real", priceLineVisible: false });
+  const camino = ch.addLineSeries({ color: "#ededed", lineWidth: 2, lineStyle: 2, title: "camino", priceLineVisible: false });
+  const real = ch.addLineSeries({ color: "#25d366", lineWidth: 2, title: "real", priceLineVisible: false });
   return (graf[cod] = { ch, camino, real });
 }
 async function dibujarCaminos(op) {
