@@ -12,6 +12,8 @@
   body { margin:0; background:var(--bg); color:var(--txt); font:13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; height:100vh; display:grid; grid-template-rows:auto 1fr; overflow:hidden; }
   header { display:flex; align-items:center; gap:18px; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
   header .sym { font-size:18px; font-weight:700; }
+  header { flex-wrap:wrap; row-gap:6px; }
+  #hNom { max-width:240px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   header .px { font-size:18px; }
   .up { color:var(--up); } .down { color:var(--down); } .dim { color:var(--dim); }
   .badge { padding:2px 8px; border-radius:10px; font-size:11px; border:1px solid var(--line); }
@@ -52,7 +54,14 @@
   .vista button[data-v="var"].on { background:var(--acc); color:var(--bg); }
   #var .chips.per { margin:0 0 10px; align-items:center; }
   #var .periodo { margin:0 0 6px; font-size:14px; color:var(--txt); }
-  section.der { border-left:1px solid var(--line); display:grid; grid-template-rows:auto 1fr; min-height:0; }
+  section.der { border-left:1px solid var(--line); display:grid; grid-template-rows:auto auto 1fr; min-height:0; }
+  .cuenta-box { padding:8px 12px 10px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:1fr auto; row-gap:3px; }
+  .cuenta-box .k { color:var(--dim); }
+  .cuenta-box .v { text-align:right; font-weight:700; }
+  .cuenta-box .tot { font-size:16px; color:var(--acc); }
+  .cuenta-box .pos { grid-column:1/-1; margin-top:6px; max-height:110px; overflow:auto; }
+  .cuenta-box .pos td { padding:1px 0; }
+  .cuenta-box .pos td:first-child { text-align:left; }
   h3 { margin:0; padding:8px 12px; font-size:11px; letter-spacing:.08em; color:var(--dim); text-transform:uppercase; border-bottom:1px solid var(--line); }
   table { width:100%; border-collapse:collapse; }
   td { padding:2px 10px; text-align:right; position:relative; }
@@ -72,6 +81,7 @@
   <span class="dim">vol <b id="hVol">—</b></span>
   <span class="vista" id="vista"><button data-v="chart" class="on">Gráfico</button> <button data-v="var">▲▼ Suben y bajan</button></span>
   <span class="tfs" id="tfs"></span>
+  <span class="tfs" id="estilo"><button data-e="velas">Velas</button><button data-e="linea">Línea</button></span>
   <span style="flex:1"></span>
   <span id="err"></span>
   <span class="badge" id="modo">…</span>
@@ -88,6 +98,10 @@
   </aside>
   <div id="centro"><div id="chart"></div><div id="var"></div></div>
   <section class="der">
+    <div>
+      <h3>Nuestra cuenta <span id="cuentaHora" style="float:right;letter-spacing:0"></span></h3>
+      <div class="cuenta-box" id="cuentaBox"><span class="k">Cargando…</span></div>
+    </div>
     <div>
       <h3>Caja de puntas</h3>
       <table id="book"></table>
@@ -117,6 +131,7 @@ const chart = LightweightCharts.createChart($("chart"), {
 const velas = chart.addCandlestickSeries({ upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350" });
 const volumen = chart.addHistogramSeries({ priceScaleId: "", priceFormat: { type: "volume" } });
 volumen.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+const linea = chart.addLineSeries({ color: "#00f5b0", lineWidth: 2, priceLineVisible: true, lastValueVisible: true, visible: false });
 const lBid = chart.addLineSeries({ color: "#26a69a88", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "bid" });
 const lAsk = chart.addLineSeries({ color: "#ef535088", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "ask" });
 
@@ -155,7 +170,7 @@ function barras(arr, tf) {
 // ---- render ----
 function dibujarChart() {
   const { out, vol, bid, ask } = barras(st.ticks, st.tf);
-  velas.setData(out); volumen.setData(vol); lBid.setData(bid); lAsk.setData(ask);
+  velas.setData(out); linea.setData(out.map((c) => ({ time: c.time, value: c.close }))); volumen.setData(vol); lBid.setData(bid); lAsk.setData(ask);
 }
 function actualizarChart(t) {
   const b = balde(t, st.tf);
@@ -163,7 +178,7 @@ function actualizarChart(t) {
   while (i > 0 && balde(st.ticks[i - 1], st.tf) === b) i--;
   const { out, vol } = barras(st.ticks.slice(Math.max(0, i - 1)), st.tf);
   const c = out.at(-1); if (!c) return;
-  velas.update(c); volumen.update(vol.at(-1));
+  velas.update(c); linea.update({ time: c.time, value: c.close }); volumen.update(vol.at(-1));
   if (t.bids[0]) lBid.update({ time: b, value: t.bids[0].p });
   if (t.asks[0]) lAsk.update({ time: b, value: t.asks[0].p });
 }
@@ -192,7 +207,7 @@ function dibujarLibro() {
     bids.map((x) => fila(x, "up", "var(--up)")).join("");
 }
 function dibujarTape() {
-  $("tapeT").innerHTML = st.trades.slice(0, 120).map((x) => `<tr><td class="dim" style="text-align:left">${new Date(x.t).toLocaleTimeString("es-AR")}</td><td class="${x.lado === "c" ? "up" : x.lado === "v" ? "down" : ""}">${fmt(x.px)}</td><td>${fmt(x.q, 0)}</td></tr>`).join("");
+  $("tapeT").innerHTML = st.trades.slice(0, 120).map((x) => `<tr><td class="dim" style="text-align:left">${new Date(x.t).toLocaleTimeString("es-AR", { hour12: false })}</td><td class="${x.lado === "c" ? "up" : x.lado === "v" ? "down" : ""}">${fmt(x.px)}</td><td>${fmt(x.q, 0)}</td></tr>`).join("");
 }
 
 // ---- lista con filtro ----
@@ -277,10 +292,23 @@ function verVista(v) {
   st.vista = v;
   $("centro").classList.toggle("var", v === "var");
   [...$("vista").children].forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-  $("tfs").style.visibility = v === "var" ? "hidden" : "visible";
+  $("tfs").style.visibility = $("estilo").style.visibility = v === "var" ? "hidden" : "visible";
   dibujarWl();
 }
 $("vista").onclick = (e) => { const v = e.target.dataset.v; if (v) verVista(v); };
+
+// Velas o solo la línea de tendencia (precio de cierre de cada período), recordado entre visitas.
+function estilo(e) {
+  st.estilo = e; localStorage.setItem("estilo", e);
+  const enLinea = e === "linea";
+  velas.applyOptions({ visible: !enLinea });
+  linea.applyOptions({ visible: enLinea });
+  lBid.applyOptions({ visible: !enLinea });
+  lAsk.applyOptions({ visible: !enLinea });
+  [...$("estilo").children].forEach((b) => b.classList.toggle("on", b.dataset.e === e));
+}
+$("estilo").onclick = (e) => { const v = e.target.dataset.e; if (v) estilo(v); };
+estilo(localStorage.getItem("estilo") || "velas");
 
 async function elegir(s) {
   st.sel = s; location.hash = s;
@@ -292,6 +320,33 @@ async function elegir(s) {
   for (const t of arr) procesar(t);
   dibujarHeader(); dibujarLibro(); dibujarTape(); dibujarChart(); chart.timeScale().scrollToRealTime();
 }
+
+// ---- nuestra cuenta: plata disponible, dólares y tenencias ----
+async function dibujarCuenta() {
+  const r = await fetch("/api/cuenta").then((x) => x.json()).catch((e) => ({ error: String(e) }));
+  if (r.error) { $("cuentaBox").innerHTML = `<span class="k down" style="grid-column:1/-1">No pude leer la cuenta: ${r.error.slice(0, 120)}</span>`; return; }
+  const ars = r.saldos?.ars, usd = r.saldos?.usd, pos = r.posiciones?.positions ?? [];
+  const tenencias = Number(r.posiciones?.total_market_value ?? 0);
+  const pesos = Number(ars?.totals?.t0 ?? 0) + Number(ars?.totals?.t1 ?? 0) + Number(ars?.totals?.t2 ?? 0);
+  const comp = Number(ars?.committed?.t0 ?? 0) + Number(ars?.committed?.t1 ?? 0);
+  const fila = (k, v, cls = "") => `<span class="k">${k}</span><span class="v ${cls}">${v}</span>`;
+  $("cuentaBox").innerHTML =
+    fila("Pesos", "$ " + fmt(pesos, 0)) +
+    (comp ? fila("…comprometidos en órdenes", "$ " + fmt(comp, 0), "dim") : "") +
+    fila("Dólares", "US$ " + fmt(Number(usd?.totals?.t0 ?? 0) + Number(usd?.totals?.t1 ?? 0), 2)) +
+    fila(`Tenencias (${pos.length})`, "$ " + fmt(tenencias, 0)) +
+    fila("Total en pesos", "$ " + fmt(pesos + tenencias, 0), "tot") +
+    (pos.length ? `<div class="pos"><table>${pos.map((p) => {
+      const s = p.symbol ?? p.instrument?.symbol ?? p.asset?.symbol ?? "?";
+      const q = p.quantity ?? p.qty ?? "";
+      const val = p.market_value ?? p.valuation ?? p.value;
+      const g = p.gain_percent ?? p.gain_pct ?? p.profit_percent;
+      return `<tr><td><b>${s}</b> × ${fmt(Number(q), 0)}</td><td>$ ${fmt(Number(val), 0)}</td><td class="${g > 0 ? "up" : g < 0 ? "down" : "dim"}">${g != null ? (g > 0 ? "+" : "") + fmt(Number(g)) + "%" : ""}</td></tr>`;
+    }).join("")}</table></div>` : "");
+  $("cuentaHora").textContent = new Date(r.t).toLocaleTimeString("es-AR", { hour12: false });
+}
+dibujarCuenta();
+setInterval(dibujarCuenta, 15000);
 
 // ---- arranque ----
 async function cargarUniverso() {

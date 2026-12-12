@@ -39,6 +39,7 @@ const ticks = new Map(); // simbolo -> tick[]
 const info = new Map(); // simbolo -> { s, nombre, tipo, moneda }
 const foco = new Map(); // simbolo -> último pedido de un cliente (ms)
 const clientes = new Set();
+let cuenta = { t: 0, dato: null };
 if (!CFG.user || !CFG.pass) {
   console.error("Faltan IOL_USER e IOL_PASS (en el .env de la raíz o en la terminal). Son el usuario y la clave de la cuenta de IOL del equipo.");
   process.exit(1);
@@ -197,6 +198,14 @@ http
     if (url.pathname === "/api/universo") {
       // info + último tick de cada símbolo, para la lista con filtro
       return json(res, [...info.values()].map((i) => ({ ...i, ult: ticks.get(i.s)?.at(-1) ?? null })));
+    }
+    if (url.pathname === "/api/cuenta") {
+      // saldo y tenencias de la cuenta del equipo (cacheado 10 s para no castigar la API)
+      if (cuenta.dato && Date.now() - cuenta.t < 10_000) return json(res, cuenta.dato);
+      Promise.all([get(`/broker/accounts/AR/balances`), get(`/broker/accounts/AR/positions`).catch(() => null)])
+        .then(([saldos, posiciones]) => { cuenta = { t: Date.now(), dato: { saldos, posiciones, t: Date.now() } }; json(res, cuenta.dato); })
+        .catch((e) => { res.writeHead(502, { "Content-Type": "application/json" }); res.end(JSON.stringify({ error: String(e.message ?? e) })); });
+      return;
     }
     if (url.pathname === "/api/cambios") {
       // por símbolo: cómo se movió desde que el visor empezó a grabar (y desde el máximo de ese rato)
