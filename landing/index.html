@@ -26,7 +26,7 @@
   header a { font-size:14px; color:var(--mut); transition:color .15s; } header a:hover { color:#fff; }
 
   .cinta { border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); padding:10px 0; font-size:12px; overflow:hidden; mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .pista { display:flex; width:max-content; animation:cinta 60s linear infinite; }
+  .pista { display:flex; width:max-content; animation:cinta 35s linear infinite; }
   .pista span.t { display:flex; gap:8px; white-space:nowrap; padding:0 24px; }
   .pista .s { color:var(--mut); } .pista .p { color:var(--dim); } .pista .v { color:#4d4d4d; }
   @keyframes cinta { to { transform:translateX(-50%); } }
@@ -52,7 +52,7 @@
   .chat .cab small { font-size:12px; color:var(--dim); }
   .chat .cab .vivo { margin-left:auto; font-size:11px; color:var(--dim); }
   .msgs { display:flex; flex-direction:column; gap:8px; padding:24px 20px; min-height:300px; }
-  .m { display:flex; align-items:flex-end; gap:12px; max-width:85%; padding:8px 14px; font-size:14px; line-height:1.45; border-radius:12px; white-space:pre-line; opacity:0; transform:translateY(4px); animation:llega 360ms cubic-bezier(.2,.8,.2,1) forwards; }
+  .m { display:flex; align-items:flex-end; gap:12px; max-width:85%; padding:8px 14px; font-size:14px; line-height:1.45; border-radius:12px; white-space:pre-line; opacity:0; transform:translateY(4px); animation:llega 220ms cubic-bezier(.2,.8,.2,1) forwards; }
   .m.bot { align-self:flex-start; border:1px solid var(--line); border-top-left-radius:6px; color:var(--fg); }
   .m.yo { align-self:flex-end; background:var(--fg); color:#000; border-top-right-radius:6px; margin:8px 0; }
   .m .h { flex-shrink:0; font:11px "Geist Mono", monospace; color:var(--dim); }
@@ -125,7 +125,7 @@
     <h1>Invertí tu dinero de la mano de la IA</h1>
     <p class="lead">Conectá tu cuenta de IOL y generamos asesoría financiera especializada en tus necesidades.</p>
     <div class="cta">
-      <a class="btn wa" href="https://wa.me/15551815844?text=hola" target="_blank" rel="noopener">Empezar</a>
+      <a class="btn wa" href="/empezar">Empezar</a>
       <span class="nota">Gratis. Te avisa por WhatsApp y vos decidís con un SI.</span>
     </div>
   </section>
@@ -153,7 +153,7 @@
         <div class="precio"><b>US$ 0</b><span>para siempre</span></div>
         <p class="baj">Usa tu propio Claude.</p>
         <ul><li>Alertas por WhatsApp</li><li>Confirmás con SI o NO</li><li>Tu tesis y tu historial en la web</li><li>Se ejecuta en la próxima ronda de tu Claude</li></ul>
-        <a class="btn claro" href="https://wa.me/15551815844?text=hola" target="_blank" rel="noopener">Empezar gratis</a>
+        <a class="btn claro" href="/empezar">Empezar gratis</a>
       </div>
       <div class="plan pro">
         <span class="nom">Pro</span>
@@ -172,16 +172,6 @@
     <p class="d">Cada compra o venta llega como propuesta, con su porqué. Si no contestás, no pasa nada.</p>
   </section>
 
-  <section class="bloque seg" aria-label="Cuenta del equipo">
-    <p class="g">La cuenta de BotChino, ahora.</p>
-    <p class="d">El simulador de IOL de la HackaIOL, leído en vivo.</p>
-    <div class="cuenta">
-      <div><small>Pesos</small><b id="cPesos">—</b></div>
-      <div><small>Dólares</small><b id="cUsd">—</b></div>
-      <div><small>Papeles</small><b id="cPos">—</b></div>
-    </div>
-    <div class="links"><a class="btn borde" id="lnkVisor" href="#">Ver el mercado</a><a class="btn borde" id="lnkActivos" href="#">Ver los activos</a></div>
-  </section>
 </main>
 
 <footer><div class="ancho"><div><span class="marca">botchino</span><span>No somos asesores financieros. Las decisiones son tuyas.</span></div></div></footer>
@@ -195,8 +185,7 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (n) => (n > 0 ? "+" : "") + fmt(n) + "%";
 const hora = (() => { let t = new Date(); return () => { t = new Date(t.getTime() + 20000); return t.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }); }; })();
-$("lnkVisor").href = SERVIDOR + "/";
-$("lnkEntrar").href = SERVIDOR + "/?vista=activos";
+$("lnkEntrar").href = "/panel";
 $("lnkActivos").href = SERVIDOR + "/?vista=activos";
 
 function graf(html, demora) {
@@ -205,7 +194,7 @@ function graf(html, demora) {
     d.className = "m bot graf";
     d.innerHTML = html + `<div class="pie">${hora()}</div>`;
     $("msgs").appendChild(d);
-  }, demora);
+  }, demora * 0.45);
 }
 function msg(texto, yo, demora) {
   setTimeout(() => {
@@ -213,7 +202,7 @@ function msg(texto, yo, demora) {
     d.className = "m " + (yo ? "yo" : "bot");
     d.innerHTML = `<span>${texto}</span><span class="h">${hora()}</span>`;
     $("msgs").appendChild(d);
-  }, demora);
+  }, demora * 0.45);
 }
 
 (async () => {
@@ -233,11 +222,6 @@ function msg(texto, yo, demora) {
   if (op.length) {
     const html = op.map((i) => `<span class="t"><span class="s">${i.s}</span><span class="p">${fmt(i.ult.last)}</span><span class="v">${pct(i.ult.chg)}</span></span>`).join("");
     $("pista").innerHTML = html + html;
-  }
-  if (cta?.resumen) {
-    $("cPesos").textContent = "$ " + fmt(cta.resumen.ARS.total, 0);
-    $("cUsd").textContent = "US$ " + fmt(cta.resumen.USD.total);
-    $("cPos").textContent = String(cta.posiciones?.positions?.length ?? 0);
   }
   if (cta && !cta.cartera && cta.posiciones?.positions?.map) {
     const f = cta.posiciones.positions.map((p) => {
