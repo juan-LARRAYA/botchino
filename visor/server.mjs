@@ -1,0 +1,248 @@
+// Visor del simulador de IOL (HackaIOL) — SOLO LECTURA.
+// Cada ciclo pide el screener de IOL (todas las acciones, CEDEARs y bonos en pocas llamadas) y,
+// para los símbolos que alguien está mirando, la caja de puntas completa (/depth).
+// Guarda cada cambio en .data/ticks-AAAA-MM-DD.jsonl y lo empuja a index.html por SSE.
+// No hay ningún endpoint de órdenes a propósito: mirar no puede costar plata.
+//
+//   node visor/server.mjs   -> usa IOL_USER / IOL_PASS (env o .env en la raíz). Sin credenciales no arranca:
+//   este visor muestra SOLO datos de la cuenta de IOL (el simulador del hackathon), nunca datos inventados.
+//
+// Variables: IOL_USER, IOL_PASS, IOL_BASE (def. https://api.iolinversiones.com), PLAZO (T1),
+// TIPOS (def. "Acciones,Cedears,Bonos"), PANEL (forzar nombre de panel), INTERVALO_MS (3000),
+// PUERTO (4600), ABRIR (1 = abrir el visor en Zen al arrancar).
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+cargarEnv(path.join(DIR, "..", ".env"));
+cargarEnv(path.join(DIR, ".env"));
+
+const CFG = {
+  base: process.env.IOL_BASE || "https://api.iolinversiones.com",
+  user: process.env.IOL_USER,
+  pass: process.env.IOL_PASS,
+  tipos: (process.env.TIPOS || "Acciones,Cedears,Bonos").split(",").map((s) => s.trim()).filter(Boolean),
+  panel: process.env.PANEL || null,
+  plazo: (process.env.PLAZO || "T1").toUpperCase(),
+  intervalo: Number(process.env.INTERVALO_MS || 3000),
+  puerto: Number(process.env.PUERTO || 4600),
+  abrir: process.env.ABRIR !== "0",
+};
+
+const DATA = path.join(DIR, ".data");
+fs.mkdirSync(DATA, { recursive: true });
+const MAX_TICKS = 20_000;
+const ticks = new Map(); // simbolo -> tick[]
+const info = new Map(); // simbolo -> { s, nombre, tipo, moneda }
+const foco = new Map(); // simbolo -> último pedido de un cliente (ms)
+const clientes = new Set();
+if (!CFG.user || !CFG.pass) {
+  console.error("Faltan IOL_USER e IOL_PASS (en el .env de la raíz o en la terminal). Son el usuario y la clave de la cuenta de IOL del equipo.");
+  process.exit(1);
+}
+const estado = { modo: "iol", error: null, ultimoOk: null, plazo: CFG.plazo, fuentes: [] };
+
+function cargarEnv(archivo) {
+  if (!fs.existsSync(archivo)) return;
+  for (const linea of fs.readFileSync(archivo, "utf8").split(/\r?\n/)) {
+    const m = linea.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+}
+
+const hoy = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // fecha en hora argentina
+const archivoDelDia = () => path.join(DATA, `ticks-${hoy()}.jsonl`);
+
+// ---------- Auth IOL ----------
+let token = null;
+async function pedirToken(body) {
+  const r = await fetch(`${CFG.base}/auth/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+  const txt = await r.text();
+  if (!r.ok) throw new Error(`login IOL ${r.status}: ${txt.slice(0, 200)}`);
+  const d = JSON.parse(txt).data ?? JSON.parse(txt);
+  return { access: d.access_token, refresh: d.refresh_token, vence: Date.now() + (Number(d.expires_in ?? 900) - 60) * 1000 };
+}
+async function accessToken() {
+  if (token && token.vence > Date.now()) return token.access;
+  if (token?.refresh) token = await pedirToken({ grant_type: "refresh_token", refresh_token: token.refresh }).catch(() => null);
+  if (!token) token = await pedirToken({ grant_type: "password", username: CFG.user, password: CFG.pass });
+  return token.access;
+}
+async function get(ruta, reintento = true) {
+  const r = await fetch(`${CFG.base}${ruta}`, { headers: { Authorization: `Bearer ${await accessToken()}`, Accept: "application/json" } });
+  if (r.status === 401 && reintento) { token = null; return get(ruta, false); }
+  const txt = await r.text();
+  if (!r.ok) throw new Error(`GET ${ruta} ${r.status}: ${txt.slice(0, 200)}`);
+  const j = JSON.parse(txt);
+  return j.data ?? j;
+}
+
+// Descubre qué (tipo, panel) pedir al screener: para cada tipo buscado elige el panel "general"/"todos".
+async function descubrirFuentes() {
+  const tipos = await get(`/broker/assets/types?country=AR`);
+  const fuentes = [];
+  for (const buscado of CFG.tipos) {
+    const t = tipos.find((x) => [x.id, x.name].some((v) => String(v).toLowerCase() === buscado.toLowerCase()))
+      ?? tipos.find((x) => String(x.name).toLowerCase().includes(buscado.toLowerCase().slice(0, 5)));
+    if (!t) { console.warn(`Tipo ${buscado} no existe. Disponibles: ${tipos.map((x) => x.name).join(", ")}`); continue; }
+    const panels = await get(`/broker/assets/panels?country=AR&asset_type=${encodeURIComponent(t.id)}`);
+    const p = (CFG.panel && panels.find((x) => [x.id, x.name].includes(CFG.panel)))
+      ?? panels.find((x) => /general|todos|todas/i.test(`${x.id} ${x.name}`))
+      ?? panels[0];
+    if (p) fuentes.push({ tipo: t.name, assetType: t.id, panel: p.id, panelNombre: p.name, panelesDisponibles: panels.map((x) => x.name) });
+  }
+  console.log("Fuentes del screener:", fuentes.map((f) => `${f.tipo}/${f.panelNombre}`).join(", "));
+  return fuentes;
+}
+
+async function cicloIol() {
+  if (!estado.fuentes.length) estado.fuentes = await descubrirFuentes();
+  const lote = [];
+  for (const f of estado.fuentes) {
+    const filas = await get(`/broker/market-data/screener?country=AR&asset_type=${encodeURIComponent(f.assetType)}&panel=${encodeURIComponent(f.panel)}&term=${CFG.plazo}`);
+    for (const r of filas) {
+      const s = r.instrument?.symbol;
+      if (!s) continue;
+      if (!info.has(s)) info.set(s, { s, nombre: r.instrument.name, tipo: f.tipo, moneda: r.instrument.currency, mercado: r.instrument.market || "BCBA" });
+      const q = r.quotes ?? {};
+      lote.push({
+        s, last: num(q.last ?? q.close), chg: num(q.change_percent), vol: num(q.volume),
+        bids: r.book?.bid?.price ? [{ p: num(r.book.bid.price), q: num(r.book.bid.size) }] : [],
+        asks: r.book?.ask?.price ? [{ p: num(r.book.ask.price), q: num(r.book.ask.size) }] : [],
+      });
+    }
+  }
+  // libro completo sólo para lo que está mirando alguien
+  const mirados = [...foco].filter(([, t]) => Date.now() - t < 30_000).map(([s]) => s);
+  await Promise.all(mirados.map(async (s) => {
+    const d = await get(`/broker/market-data/${encodeURIComponent(s)}/depth?market=${info.get(s)?.mercado ?? "BCBA"}&term=${CFG.plazo}`).catch(() => null);
+    const t = lote.find((x) => x.s === s);
+    if (!d || !t) return;
+    const nivel = (x) => ({ p: num(x.price), q: num(x.size) });
+    t.bids = (d.bids ?? []).map(nivel).sort((a, b) => b.p - a.p).slice(0, 10);
+    t.asks = (d.asks ?? []).map(nivel).sort((a, b) => a.p - b.p).slice(0, 10);
+  }));
+  return lote;
+}
+const num = (v) => (v == null || v === "" ? null : Number(v));
+
+// ---------- Loop ----------
+// Recupera los ticks de hoy si el server se reinicia.
+if (fs.existsSync(archivoDelDia())) {
+  for (const l of fs.readFileSync(archivoDelDia(), "utf8").split("\n")) {
+    if (!l) continue;
+    try {
+      const t = JSON.parse(l);
+      if ((t.modo ?? "iol") !== estado.modo) continue;
+      if (t.info && !info.has(t.s)) info.set(t.s, t.info);
+      delete t.info;
+      (ticks.get(t.s) ?? ticks.set(t.s, []).get(t.s)).push(t);
+    } catch {}
+  }
+}
+
+const igual = (a, b) => a && a.last === b.last && a.vol === b.vol && a.bids[0]?.p === b.bids[0]?.p && a.asks[0]?.p === b.asks[0]?.p
+  && a.bids[0]?.q === b.bids[0]?.q && a.asks[0]?.q === b.asks[0]?.q && a.bids.length === b.bids.length;
+
+async function ciclo() {
+  try {
+    const lote = await cicloIol();
+    const ahora = Date.now();
+    const nuevos = [];
+    const lineas = [];
+    for (const r of lote) {
+      if (!Number.isFinite(r.last)) continue;
+      const arr = ticks.get(r.s) ?? ticks.set(r.s, []).get(r.s);
+      if (igual(arr.at(-1), r)) continue; // sólo guardamos cambios
+      const t = { t: ahora, modo: estado.modo, ...r };
+      lineas.push(JSON.stringify(arr.length ? t : { ...t, info: info.get(r.s) }));
+      arr.push(t);
+      if (arr.length > MAX_TICKS) arr.splice(0, arr.length - MAX_TICKS);
+      nuevos.push(t);
+    }
+    if (lineas.length) fs.appendFile(archivoDelDia(), lineas.join("\n") + "\n", () => {});
+    if (nuevos.length) {
+      const msg = `data: ${JSON.stringify(nuevos)}\n\n`;
+      for (const c of clientes) c.write(msg);
+    }
+    estado.error = null;
+    estado.ultimoOk = ahora;
+  } catch (e) {
+    estado.error = String(e.message ?? e);
+    console.error(new Date().toISOString(), estado.error);
+  }
+}
+(async function loop() {
+  const t0 = Date.now();
+  await ciclo();
+  setTimeout(loop, Math.max(500, CFG.intervalo - (Date.now() - t0)));
+})();
+
+// ---------- HTTP ----------
+http
+  .createServer((req, res) => {
+    const url = new URL(req.url, "http://x");
+    if (url.pathname === "/") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return fs.createReadStream(path.join(DIR, "index.html")).pipe(res);
+    }
+    if (url.pathname === "/api/estado") return json(res, estado);
+    if (url.pathname === "/api/universo") {
+      // info + último tick de cada símbolo, para la lista con filtro
+      return json(res, [...info.values()].map((i) => ({ ...i, ult: ticks.get(i.s)?.at(-1) ?? null })));
+    }
+    if (url.pathname === "/api/cambios") {
+      // por símbolo: cómo se movió desde que el visor empezó a grabar (y desde el máximo de ese rato)
+      let desde = Infinity;
+      const out = {};
+      for (const [s, arr] of ticks) {
+        if (!arr.length) continue;
+        const f = arr[0], l = arr.at(-1);
+        desde = Math.min(desde, f.t);
+        let max = -Infinity, min = Infinity;
+        for (const t of arr) { if (t.last > max) max = t.last; if (t.last < min) min = t.last; }
+        out[s] = { primero: f.last, ultimo: l.last, max, min, rato: (l.last / f.last - 1) * 100, desdeMax: (l.last / max - 1) * 100, vol: Math.max(0, l.vol - f.vol) };
+      }
+      return json(res, { desde: Number.isFinite(desde) ? desde : null, hasta: Date.now(), simbolos: out });
+    }
+    if (url.pathname === "/api/ticks") {
+      const s = (url.searchParams.get("s") || "").toUpperCase();
+      foco.set(s, Date.now());
+      return json(res, ticks.get(s) ?? []);
+    }
+    if (url.pathname === "/api/foco") {
+      for (const s of (url.searchParams.get("s") || "").toUpperCase().split(",").filter(Boolean)) foco.set(s, Date.now());
+      return json(res, { ok: true });
+    }
+    if (url.pathname === "/api/stream") {
+      res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
+      res.write(": hola\n\n");
+      clientes.add(res);
+      req.on("close", () => clientes.delete(res));
+      return;
+    }
+    res.writeHead(404).end();
+  })
+  .listen(CFG.puerto, () => {
+    const url = `http://localhost:${CFG.puerto}`;
+    console.log(`Visor del simulador en ${url}  (modo ${estado.modo}, ${CFG.tipos.join("/")}, ${CFG.plazo}, cada ${CFG.intervalo} ms)`);
+    if (CFG.abrir) abrirEnZen(url);
+  });
+
+function abrirEnZen(url) {
+  const zen = process.env.NAVEGADOR || "C:\\Program Files\\Zen Browser\\zen.exe";
+  if (process.platform === "win32" && fs.existsSync(zen)) spawn(zen, [url], { detached: true, stdio: "ignore" }).unref();
+  else console.log(`Abrí ${url} en el navegador.`);
+}
+
+function json(res, obj) {
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(obj));
+}
