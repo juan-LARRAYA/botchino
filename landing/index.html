@@ -42,7 +42,7 @@
   .variacion.sube { color:#4ade88; }
   .variacion.baja { color:#ff8189; }
   .pista span.t { display:flex; gap:8px; white-space:nowrap; padding:0 24px; }
-  .pista .s { color:#fff; font-weight:600; } .pista .p { color:#d3d3d3; }
+  .pista .nombre { color:#bcbcbc; } .pista .s { color:#fff; font-weight:600; } .pista .p { color:#d3d3d3; }
   @keyframes cinta { to { transform:translateX(-50%); } }
 
   .hero { display:grid; align-items:center; gap:36px; padding:48px 0 56px; }
@@ -161,7 +161,7 @@
 </head>
 <body>
 <header class="ancho"><b>botchino</b><nav aria-label="Principal"><a href="#como">Cómo funciona</a><a href="/dashboard">Dashboard</a><a href="/panel">Entrar</a></nav></header>
-<div class="cinta num" id="cinta" role="region" aria-label="Cotizaciones del simulador">
+<div class="cinta num" id="cinta" role="region" aria-label="Acciones, CEDEARs y bonos en pesos del simulador IOL">
   <div class="ventana"><div class="pista" id="pista"></div></div>
   <button type="button" id="pausa" aria-label="Pausar cotizaciones" title="Pausar cotizaciones"></button>
 </div>
@@ -266,7 +266,7 @@ const datos = fetch("/api/datos", { signal:AbortSignal.timeout(8500) })
   .then(r => r.ok ? r.json() : null)
   .then(d => {
     const op = d?.operados || [];
-    const cinta = op.map(i => `<span class="t"><span class="s">${simbolo(i.s)}</span><span class="p">${fmt(i.last)}</span>${variacion(i.chg)}</span>`).join("");
+    const cinta = op.map(i => `<span class="t"><span class="s">${simbolo(i.s)}</span>${i.etiqueta && i.etiqueta !== i.s ? `<span class="nombre">${i.etiqueta.replaceAll("&","&amp;").replaceAll("<","&lt;")}</span>` : ""}<span class="p">$ ${fmt(i.last)}</span>${variacion(i.chg)}</span>`).join("");
     $("cinta").style.display = op.length ? "" : "none";
     $("pista").innerHTML = cinta + cinta.replaceAll('class="t"', 'class="t" aria-hidden="true"');
     const velocidad = () => {
