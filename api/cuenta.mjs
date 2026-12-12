@@ -2,12 +2,12 @@
 //   POST /api/cuenta?accion=codigo     {telefono}          -> manda un código de 6 dígitos por WhatsApp
 //   POST /api/cuenta?accion=verificar  {telefono, codigo}  -> abre la sesión (cookie) y habilita el número
 //   GET  /api/cuenta?accion=yo                             -> usuario, estrategia, permisos y números
-//   POST /api/cuenta?accion=estrategia {estrategia}
+//   POST /api/cuenta?accion=estrategia {preferencias: {metodo, ia, arg, frecuencia}, notas}
 //   POST /api/cuenta?accion=permiso    {clave, activo}
 //   POST /api/cuenta?accion=numero     {telefono, habilitado}
 //   POST /api/cuenta?accion=salir
 import crypto from "node:crypto";
-import { sql, preparar, PERMISOS, permisos } from "../bot/db.mjs";
+import { sql, preparar, PERMISOS, permisos, PREGUNTAS, estrategiaEnTexto } from "../bot/db.mjs";
 import { enviar, canon } from "../bot/whatsapp.mjs";
 
 const SECRETO = () => process.env.SESION_SECRETO || process.env.WA_APP_SECRET || "botchino";
@@ -35,11 +35,11 @@ const cookie = (tel) => {
 const json = (o, status = 200, extra = {}) => Response.json(o, { status, headers: { "Cache-Control": "no-store", ...extra } });
 
 async function yo(tel) {
-  const u = (await sql`select telefono, nombre, estrategia, habilitado from usuarios where telefono = ${tel}`)[0];
+  const u = (await sql`select telefono, nombre, estrategia, preferencias, habilitado from usuarios where telefono = ${tel}`)[0];
   const nums = await sql`select telefono, nombre, habilitado from usuarios order by creado`;
   const p = await permisos();
   return {
-    usuario: { telefono: mascara(tel), nombre: u?.nombre ?? null, estrategia: u?.estrategia ?? "" },
+    usuario: { telefono: mascara(tel), nombre: u?.nombre ?? null, estrategia: u?.estrategia ?? "", preferencias: u?.preferencias ?? null },
     permisos: PERMISOS.map((x) => ({ clave: x.clave, nombre: x.nombre, texto: x.texto, activo: p[x.clave] })),
     numeros: nums.map((n) => ({ id: firmar(n.telefono).slice(0, 12), telefono: mascara(n.telefono), nombre: n.nombre, habilitado: n.habilitado, vos: n.telefono === tel })),
     conector: "/api/mcp",
@@ -95,7 +95,10 @@ export async function POST(request) {
   if (!tel) return json({ error: "sin sesión" }, 401);
 
   if (accion === "estrategia") {
-    await sql`update usuarios set estrategia = ${String(b.estrategia ?? "").slice(0, 2000)} where telefono = ${tel}`;
+    const p = b.preferencias ?? {};
+    for (const k of Object.keys(PREGUNTAS)) if (!PREGUNTAS[k][p[k]]) return json({ error: "Respondé las cuatro preguntas." }, 400);
+    const pref = { metodo: p.metodo, ia: p.ia, arg: p.arg, frecuencia: p.frecuencia, notas: String(b.notas ?? "").slice(0, 600) };
+    await sql`update usuarios set preferencias = ${JSON.stringify(pref)}, estrategia = ${estrategiaEnTexto(pref, pref.notas)} where telefono = ${tel}`;
     return json(await yo(tel));
   }
   if (accion === "permiso") {

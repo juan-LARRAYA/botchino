@@ -59,7 +59,7 @@
   .permisos-iol ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
   .permisos-iol li { position:relative; padding-left:24px; font-size:15px; color:var(--fg); }
   .permisos-iol li::before { content:"✓"; position:absolute; left:2px; color:var(--wa); font-size:13px; }
-  .pedido { border:1px solid var(--line); border-radius:6px; padding:14px; font-size:14px; color:var(--fg); line-height:1.6; }
+  .pedido { border:1px solid var(--line); border-radius:6px; padding:16px; font-size:14px; color:var(--fg); line-height:1.6; white-space:pre-line; max-height:320px; overflow:auto; }
 </style>
 </head>
 <body>
@@ -92,19 +92,6 @@
   <!-- 2. Estrategia -->
   <section class="paso" data-p="2">
     <p class="n">2 de 5</p>
-    <h1>Contale tu estrategia</h1>
-    <p class="baj">Tu Claude la usa para decidir cuándo avisarte. La podés cambiar cuando quieras.</p>
-    <form id="fEst">
-      <label for="est">En tus palabras</label>
-      <textarea id="est" placeholder="Riesgo medio. Quiero 60% en CEDEARs, 30% en bonos en dólares y el resto en pesos. Comprar barato cuando algo cae fuerte."></textarea>
-      <p class="msg" id="mEst"></p>
-      <button class="btn claro" id="bEst">Guardar y seguir</button>
-    </form>
-  </section>
-
-  <!-- 3. Conector Botchino -->
-  <section class="paso" data-p="3">
-    <p class="n">3 de 5</p>
     <h1>Conectá tu Claude</h1>
     <p class="baj">Agregá Botchino como conector en Claude. Se hace una sola vez.</p>
     <div class="cuerpo">
@@ -116,13 +103,11 @@
         <li>Después volvé a esta pestaña para seguir.</li>
       </ol>
       <a class="btn borde" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Abrir conectores de Claude</a>
-      <button type="button" class="btn claro" data-ir="4">Listo, sigo</button>
+      <button type="button" class="btn claro" data-ir="3">Listo, sigo</button>
     </div>
   </section>
-
-  <!-- 4. Conector IOL -->
-  <section class="paso" data-p="4">
-    <p class="n">4 de 5</p>
+  <section class="paso" data-p="3">
+    <p class="n">3 de 5</p>
     <h1>Sumá el conector de IOL</h1>
     <p class="baj">Es el conector oficial de InvertirOnline para Claude: así tu Claude lee tu cartera. Botchino nunca ve tu contraseña.</p>
     <div class="cuerpo">
@@ -139,16 +124,26 @@
         <ul><li>Ver tu saldo y tu cartera</li><li>Ver cotizaciones y la caja de puntas</li><li>Preparar órdenes, que siempre confirmás vos</li></ul>
       </div>
       <a class="btn borde" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Abrir conectores de Claude</a>
-      <button type="button" class="btn claro" data-ir="5">Listo, sigo</button>
+      <button type="button" class="btn claro" data-ir="4">Listo, sigo</button>
       <p class="ayuda" style="text-align:center">¿Ya lo tenías? También aparece en <b style="color:var(--mut);font-weight:500">Explorar conectores</b> como IOL InvertirOnline.</p>
     </div>
+  </section>
+  <section class="paso" data-p="4">
+    <p class="n">4 de 5</p>
+    <h1>Contale tu estrategia</h1>
+    <p class="baj">Cuatro preguntas. Tu Claude las usa para decidir qué y cuándo comprar. Las podés cambiar cuando quieras.</p>
+    <form id="fEst">
+      <div id="est"></div>
+      <p class="msg" id="mEst"></p>
+      <button class="btn claro" id="bEst">Guardar y seguir</button>
+    </form>
   </section>
 
   <!-- 5. Abrir Claude -->
   <section class="paso" data-p="5">
     <p class="n">5 de 5</p>
     <h1>Abrí Claude con tu pedido</h1>
-    <p class="baj">Último paso: abrí Claude con este pedido ya escrito. Revisa tu cartera, te manda el resumen por WhatsApp y lo programa para todos los días.</p>
+    <p class="baj">Armamos el pedido con tu estrategia. Abrí Claude con el texto ya escrito: hace la primera revisión, te escribe por WhatsApp y lo deja programado con la frecuencia que elegiste.</p>
     <div class="cuerpo">
       <div class="pedido" id="pedido"></div>
       <a class="btn wa" id="abrir" href="#" target="_blank" rel="noopener">Abrir Claude</a>
@@ -159,13 +154,18 @@
   </section>
 </main>
 
+<script src="/comun/estrategia.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const URL_MCP = location.origin + "/api/mcp";
-const PEDIDO = "Usá los conectores Botchino e IOL. Leé mi estrategia con ver_estrategia, revisá mi cartera de IOL y mandame por WhatsApp un resumen corto. Si algo se desvía de mi estrategia, proponeme una orden con proponer_orden explicando el porqué. Después programá esta misma revisión para todos los días hábiles a las 11.";
 $("url").textContent = URL_MCP;
-$("pedido").textContent = PEDIDO;
-$("abrir").href = "https://claude.ai/new?q=" + encodeURIComponent(PEDIDO);
+let leerEst = armarEstrategia($("est"));
+function pedido(pref) {
+  const p = pedidoClaude(pref ?? {});
+  $("pedido").textContent = p;
+  $("abrir").href = "https://claude.ai/new?q=" + encodeURIComponent(p);
+}
+pedido();
 
 function ir(n) {
   document.querySelectorAll(".paso").forEach((s) => s.classList.toggle("on", s.dataset.p == n));
@@ -195,22 +195,22 @@ $("fTel").onsubmit = async (e) => {
 };
 $("fCod").onsubmit = async (e) => {
   e.preventDefault(); $("bCod").disabled = true; $("mCod").textContent = "";
-  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); $("est").value = y.usuario.estrategia || ""; ir(2); }
+  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); leerEst = armarEstrategia($("est"), y.usuario.preferencias); ir(2); }
   catch (x) { $("mCod").textContent = x.message; }
   $("bCod").disabled = false;
 };
 $("otro").onclick = () => { $("fCod").hidden = true; $("fTel").hidden = false; $("cod").value = ""; };
 $("fEst").onsubmit = async (e) => {
   e.preventDefault(); $("bEst").disabled = true; $("mEst").textContent = "";
-  try { await api("estrategia", { estrategia: $("est").value }); ir(3); }
+  try { const e = leerEst(); await api("estrategia", e); pedido({ ...e.preferencias, notas: e.notas }); ir(5); }
   catch (x) { $("mEst").textContent = x.message; }
   $("bEst").disabled = false;
 };
 
 // si ya hay sesión, arranca en el paso 2 (o en el que diga el #)
 (async () => {
-  const pedido = Number(location.hash.slice(1)) || 0;
-  try { const y = await api("yo"); $("est").value = y.usuario.estrategia || ""; ir(pedido >= 2 ? pedido : 2); }
+  const paso = Number(location.hash.slice(1)) || 0;
+  try { const y = await api("yo"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(paso >= 2 ? paso : 2); }
   catch { ir(1); }
 })();
 </script>

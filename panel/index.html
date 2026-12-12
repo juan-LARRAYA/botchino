@@ -84,18 +84,19 @@
     <section>
       <h2>Tu estrategia</h2>
       <p class="sub">Tu Claude la lee antes de proponerte algo.</p>
-      <textarea id="est"></textarea>
+      <div id="est"></div>
       <div class="acciones"><button class="btn claro" id="gEst">Guardar</button><span class="ok" id="okEst"></span></div>
     </section>
 
     <section>
       <h2>Dirección del conector</h2>
-      <p class="sub">La que pegaste en Claude. <a href="/empezar#3" style="color:var(--mut);text-decoration:underline">Ver cómo conectarlo</a></p>
+      <p class="sub">La que pegaste en Claude. <a href="/empezar#2" style="color:var(--mut);text-decoration:underline">Ver cómo conectarlo</a></p>
       <div class="copia"><code id="url"></code><button id="copiar">Copiar</button></div>
     </section>
   </div>
 </main>
 
+<script src="/comun/estrategia.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 $("url").textContent = location.origin + "/api/mcp";
@@ -116,7 +117,7 @@ function pintar(y) {
   mostrar(true);
   $("permisos").innerHTML = y.permisos.map((p) => `<div class="fila"><div><b>${p.nombre}</b><p>${p.texto}</p></div>${sw(p.activo, `data-permiso="${p.clave}" aria-label="${p.nombre}"`)}</div>`).join("");
   $("numeros").innerHTML = y.numeros.map((n) => `<div class="fila"><div><b class="num">${n.telefono}${n.vos ? '<span class="vos">vos</span>' : ""}</b><p>${n.nombre ?? (n.habilitado ? "Puede consultar y operar" : "Deshabilitado")}</p></div>${sw(n.habilitado, `data-numero="${n.id}" ${n.vos ? "disabled" : ""} aria-label="habilitar"`)}</div>`).join("");
-  if (document.activeElement !== $("est")) $("est").value = y.usuario.estrategia || "";
+  if (!leerEst) leerEst = armarEstrategia($("est"), y.usuario.preferencias);
   document.querySelectorAll("[data-permiso]").forEach((b) => (b.onclick = async () => {
     const activo = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", activo);
     try { pintar(await api("permiso", { clave: b.dataset.permiso, activo })); } catch { b.setAttribute("aria-checked", !activo); }
@@ -126,7 +127,8 @@ function pintar(y) {
     try { pintar(await api("numero", { id: b.dataset.numero, habilitado: hab })); } catch { b.setAttribute("aria-checked", !hab); }
   }));
 }
-$("gEst").onclick = async () => { try { pintar(await api("estrategia", { estrategia: $("est").value })); $("okEst").textContent = "Guardado"; setTimeout(() => ($("okEst").textContent = ""), 1600); } catch (e) { $("okEst").textContent = e.message; } };
+let leerEst = null;
+$("gEst").onclick = async () => { try { pintar(await api("estrategia", leerEst())); $("okEst").textContent = "Guardado"; setTimeout(() => ($("okEst").textContent = ""), 1600); } catch (e) { $("okEst").textContent = e.message; } };
 $("salir").onclick = async () => { await api("salir", {}).catch(() => {}); mostrar(false); };
 api("yo").then(pintar).catch(() => mostrar(false));
 </script>
