@@ -9,7 +9,7 @@
 //
 // Variables: IOL_USER, IOL_PASS, IOL_BASE (def. https://api.iolinversiones.com), PLAZO (T1),
 // TIPOS (def. "Acciones,Cedears,Bonos"), PANEL (forzar nombre de panel), INTERVALO_MS (3000),
-// PUERTO (4600), ABRIR (1 = abrir el visor en Zen al arrancar).
+// PUERTO (4600), ABRIR (1 = abrir el visor en Zen al arrancar), HOST (127.0.0.1; 0.0.0.0 para verlo en la red local).
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +32,7 @@ const CFG = {
   abrir: process.env.ABRIR !== "0",
 };
 
+const HOST = process.env.HOST || "127.0.0.1";
 const DATA = path.join(DIR, ".data");
 fs.mkdirSync(DATA, { recursive: true });
 const MAX_TICKS = 20_000;
@@ -240,6 +241,7 @@ async function ciclo() {
 // ---------- HTTP ----------
 http
   .createServer((req, res) => {
+    if (HOST === "127.0.0.1" && !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host ?? "")) return res.writeHead(403).end();
     const url = new URL(req.url, "http://x");
     if (url.pathname === "/") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
@@ -348,7 +350,7 @@ http
     }
     res.writeHead(404).end();
   })
-  .listen(CFG.puerto, () => {
+  .listen(CFG.puerto, HOST, () => {
     const url = `http://localhost:${CFG.puerto}`;
     console.log(`Visor del simulador en ${url}  (modo ${estado.modo}, ${CFG.tipos.join("/")}, ${CFG.plazo}, cada ${CFG.intervalo} ms)`);
     if (CFG.abrir) abrirEnZen(url);
@@ -361,7 +363,6 @@ function abrirEnZen(url) {
 }
 
 function json(res, obj) {
-  // la landing (en Vercel) lee el mercado y la cuenta en vivo desde acá
-  res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+  res.writeHead(200, { "Content-Type": "application/json" });
   res.end(JSON.stringify(obj));
 }

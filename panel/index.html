@@ -145,7 +145,6 @@ header nav [data-privado]:hover,header nav [data-publico]:hover { color:#52df87;
 <script type="module">
 import { armarEstrategia } from "/comun/estrategia.js";
 const $ = (id) => document.getElementById(id);
-$("url").textContent = location.origin + "/api/mcp";
 $("copiar").onclick = async () => { await navigator.clipboard.writeText($("url").textContent).catch(() => {}); $("copiar").textContent = "Copiado"; setTimeout(() => ($("copiar").textContent = "Copiar"), 1400); };
 
 async function api(accion, cuerpo) {
@@ -186,6 +185,8 @@ function sw(on, attrs) { return `<button class="sw" role="switch" aria-checked="
 let carteraPintada = false;
 function pintar(y) {
   mostrar(true);
+  $("url").textContent = y.conector ? location.origin + y.conector : "Solo el dueño de la cuenta puede ver esta dirección.";
+  $("copiar").hidden = !y.conector;
   if (!carteraPintada) { carteraPintada = true; $("actualizar").click(); }
   $("lista-permisos").innerHTML = y.permisos.map((p) => `<div class="fila"><div><b>${p.nombre}</b><p>${p.texto}</p></div>${sw(p.activo, `data-permiso="${p.clave}" aria-label="${p.nombre}"`)}</div>`).join("");
   $("numeros").innerHTML = y.numeros.map((n) => `<div class="fila"><div><b class="num">${n.telefono}${n.vos ? '<span class="vos">vos</span>' : ""}</b><p>${n.nombre ? String(n.nombre).replaceAll("&","&amp;").replaceAll("<","&lt;") : (n.habilitado ? "Puede consultar y operar" : "Deshabilitado")}</p></div>${sw(n.habilitado, `data-numero="${n.id}" ${n.vos ? "disabled" : ""} aria-label="habilitar"`)}</div>`).join("");

@@ -1,7 +1,7 @@
 // WhatsApp Cloud API (Meta): verificar el webhook, validar la firma, procesar mensajes y contestar.
 // Lo usan el server local (bot/server.mjs) y la función de Vercel (api/whatsapp.mjs).
 import crypto from "node:crypto";
-import { generarCodigo } from "./codigo.mjs";
+import { generarCodigo, sesion } from "./codigo.mjs";
 import "./iol.mjs"; // carga el .env en local
 import { derivar, puenteActivo } from "./agente.mjs";
 import { permitido as permisoPanel } from "./db.mjs";
@@ -31,6 +31,12 @@ async function habilitadosDb() {
 }
 const habilitados = () => habilitadosEnv();
 export const permitido = async (de) => [...habilitadosEnv(), ...(await habilitadosDb())].some((n) => canon(n) === canon(de));
+// La cookie sola no alcanza: el número tiene que seguir habilitado.
+export async function sesionActiva(request) {
+  const tel = sesion(request);
+  return tel && await permitido(tel) ? tel : null;
+}
+export const esDueno = (tel) => !!process.env.WA_TO && canon(tel) === canon(process.env.WA_TO);
 // A quién le escribimos: si el número está habilitado usamos esa forma exacta (la que Meta tiene verificada).
 const destino = (de) => habilitados().find((n) => canon(n) === canon(de)) ?? de;
 
@@ -129,7 +135,7 @@ export async function procesar(cuerpo, anotar = () => {}) {
         else if (/^c[oó]digo[.!]?$/i.test(texto.trim())) {
           const tel = canon(de).replace(/^54/, "549");
           const respuesta = await generarCodigo(tel);
-          const ok = await enviar(destino(de), respuesta || "Esperá 30 segundos y mandá *código* de nuevo.");
+          const ok = await enviar(destino(de), respuesta || "Esperá unos minutos y mandá *código* de nuevo.");
           anotar({ estado: ok ? "codigo_aceptado" : "codigo_rechazado" });
           continue;
         }
