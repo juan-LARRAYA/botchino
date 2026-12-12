@@ -40,6 +40,57 @@ const info = new Map(); // simbolo -> { s, nombre, tipo, moneda }
 const foco = new Map(); // simbolo -> último pedido de un cliente (ms)
 const clientes = new Set();
 let cuenta = { t: 0, dato: null };
+
+// ---------- Cuenta del equipo ----------
+// Saldo y tenencias (cacheado 10 s para no castigar la API).
+async function leerCuenta() {
+  if (cuenta.dato && Date.now() - cuenta.t < 10_000) return cuenta.dato;
+  const [saldos, posiciones] = await Promise.all([get(`/broker/accounts/AR/balances`), get(`/broker/accounts/AR/positions`).catch(() => null)]);
+  const dato = { saldos, posiciones, t: Date.now() };
+  dato.resumen = resumirCuenta(dato);
+  cuenta = { t: Date.now(), dato };
+  return cuenta.dato;
+}
+// Valor de la cuenta por moneda: lo disponible más lo que valen los papeles comprados en esa moneda.
+function resumirCuenta(d) {
+  const out = {};
+  for (const cod of ["ARS", "USD"]) {
+    const sal = d.saldos?.[cod.toLowerCase()] ?? {};
+    const caja = Number(sal.available?.t0 ?? 0) + Number(sal.available?.t1 ?? 0);
+    const comprometido = Number(sal.committed?.t0 ?? 0) + Number(sal.committed?.t1 ?? 0);
+    let papeles = 0, aLiquidar = 0;
+    for (const p of d.posiciones?.positions ?? []) {
+      if (String(p.instrument?.currency).toUpperCase() !== cod) continue;
+      const q = Number(p.quantity), pc = Number(p.cost_basis?.average_entry_price), costo = Number(p.cost_basis?.total_cost);
+      papeles += q * Number(p.market_value?.current_price) * (q && pc ? costo / (q * pc) : 1); // bonos: precio cada 100
+      // compras ya ejecutadas que todavía no liquidaron: su costo (más 0,5% de comisión) sigue figurando como comprometido
+      if (Number(p.availability?.quantity_pending ?? 0) > 0) aLiquidar += costo * 1.005;
+    }
+    // lo comprometido que no es de compras ejecutadas son órdenes abiertas: esa plata sigue siendo nuestra
+    const enOrdenes = Math.max(0, comprometido - aLiquidar);
+    const r = (n) => Math.round(n * 100) / 100;
+    out[cod] = { caja: r(caja), enOrdenes: r(enOrdenes), papeles: r(papeles), total: r(caja + enOrdenes + papeles) };
+  }
+  return out;
+}
+// Foto de la cuenta cada minuto, para graficar el valor contra el camino al objetivo.
+const historiaCuenta = [];
+const archivoCuenta = () => path.join(DATA, `cuenta-${hoy()}.jsonl`);
+setTimeout(() => {
+  if (!fs.existsSync(archivoCuenta())) return;
+  for (const l of fs.readFileSync(archivoCuenta(), "utf8").split("\n")) if (l) try { historiaCuenta.unshift(JSON.parse(l)); } catch {}
+  historiaCuenta.sort((a, b) => a.t - b.t);
+}, 0);
+async function fotoCuenta() {
+  try {
+    const d = await leerCuenta();
+    const f = { t: Date.now(), ...resumirCuenta(d) };
+    historiaCuenta.push(f);
+    fs.appendFile(archivoCuenta(), JSON.stringify(f) + "\n", () => {});
+  } catch (e) { console.error("foto de cuenta:", e.message ?? e); }
+}
+setTimeout(fotoCuenta, 2000);
+setInterval(fotoCuenta, 60_000);
 if (!CFG.user || !CFG.pass) {
   console.error("Faltan IOL_USER e IOL_PASS (en el .env de la raíz o en la terminal). Son el usuario y la clave de la cuenta de IOL del equipo.");
   process.exit(1);
@@ -200,13 +251,12 @@ http
       return json(res, [...info.values()].map((i) => ({ ...i, ult: ticks.get(i.s)?.at(-1) ?? null })));
     }
     if (url.pathname === "/api/cuenta") {
-      // saldo y tenencias de la cuenta del equipo (cacheado 10 s para no castigar la API)
-      if (cuenta.dato && Date.now() - cuenta.t < 10_000) return json(res, cuenta.dato);
-      Promise.all([get(`/broker/accounts/AR/balances`), get(`/broker/accounts/AR/positions`).catch(() => null)])
-        .then(([saldos, posiciones]) => { cuenta = { t: Date.now(), dato: { saldos, posiciones, t: Date.now() } }; json(res, cuenta.dato); })
+      leerCuenta()
+        .then((d) => json(res, d))
         .catch((e) => { res.writeHead(502, { "Content-Type": "application/json" }); res.end(JSON.stringify({ error: String(e.message ?? e) })); });
       return;
     }
+    if (url.pathname === "/api/historia-cuenta") return json(res, historiaCuenta);
     if (url.pathname === "/api/operador") {
       // estado del operador VCA (lo escribe la sesión de Claude que opera, en ../operador/estado.json)
       try { return json(res, JSON.parse(fs.readFileSync(path.join(DIR, "..", "operador", "estado.json"), "utf8"))); }
