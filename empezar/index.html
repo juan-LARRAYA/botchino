@@ -9,81 +9,113 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
-  :root { --fg:#ededed; --mut:#8f8f8f; --dim:#666; --line:#333; --hair:#1f1f1f; --wa:#25d366; }
+  :root { --fg:#ededed; --mut:#d1d1d1; --dim:#b6b6b6; --line:#707070; --hair:#363636; --wa:#25d366; }
   * { box-sizing:border-box; }
   html { color-scheme:dark; background:#000; }
-  body { margin:0; background:#000; color:var(--fg); font:15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  body { margin:0; background:#000; color:var(--fg); font:16px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
   ::selection { background:#ededed; color:#000; }
-  :focus-visible { outline:1px solid #ededed; outline-offset:3px; border-radius:4px; }
+  :focus-visible { outline:3px solid var(--wa); outline-offset:3px; border-radius:4px; }
   a { color:inherit; text-decoration:none; }
-  .ancho { max-width:520px; margin:0 auto; padding:0 24px; }
+  .ancho { max-width:568px; margin:0 auto; padding:0 24px; }
   header { height:64px; display:flex; align-items:center; justify-content:space-between; }
   header b { font-weight:600; letter-spacing:-.02em; color:#fff; }
-  header a.d { font-size:14px; color:var(--mut); } header a.d:hover { color:#fff; }
+  header a.d { font-size:16px; color:var(--mut); } header a.d:hover { color:#fff; }
 
-  main { padding:72px 0 96px; }
-  .progreso { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:40px; }
-  .progreso i { height:2px; background:var(--hair); border-radius:1px; transition:background .2s; }
-  .progreso i.on { background:#fff; }
+  main.ancho { padding-block:18px 72px; }
+  input { min-width:0; }
+  input::placeholder,textarea::placeholder { color:#aaa; }
+  .rapido { margin:0 0 28px; padding-bottom:18px; border-bottom:1px solid var(--hair); }
+  .rapido h2 { margin:0; font-size:clamp(26px,5vw,32px); line-height:1.18; letter-spacing:-.04em; font-weight:600; }
+  .rapido .btn { gap:10px; margin-top:16px; }
+  .rapido svg { width:22px; height:22px; }
+  .rapido details { margin-top:10px; }
+  .rapido summary { cursor:pointer; padding:10px 0; font-weight:500; }
+  .rapido ol { margin-top:8px; }
+  .rapido a.ejemplo { color:var(--wa); text-decoration:underline; text-underline-offset:4px; display:inline-block; padding:10px 0; }
+  .baj strong { color:white; font-weight:600; }
+  .paso h1:focus { outline:none; }
+  .msg:not(:empty) { color:#ffb9ac; }
+  @media (max-width:480px) { .ancho { padding-inline:18px; } main.ancho { padding-top:10px; } }
+  @media (prefers-reduced-motion:reduce) { .paso.on { animation:none !important; } }
+  .progreso { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:18px; }
+  .progreso i { height:4px; background:var(--hair); border-radius:1px; transition:background .2s; }
+  .progreso i.on { background:var(--wa); }
   .paso { display:none; } .paso.on { display:block; animation:entra .18s ease-out; }
   @keyframes entra { from { opacity:0; transform:translateY(3px); } }
-  .n { font:12px "Geist Mono", monospace; color:var(--dim); margin:0 0 12px; }
-  h1 { font-size:28px; line-height:1.15; font-weight:600; letter-spacing:-.04em; color:#fff; margin:0; }
+  .n { font:14px "Geist Mono", monospace; color:var(--dim); margin:0 0 12px; }
+  h1 { font-size:clamp(24px,5vw,28px); line-height:1.15; font-weight:600; letter-spacing:-.04em; color:#fff; margin:0; }
   .baj { margin:12px 0 0; font-size:16px; line-height:1.6; color:var(--mut); }
-  form, .cuerpo { margin-top:40px; }
-  label { display:block; font-size:14px; color:var(--mut); margin-bottom:8px; }
+  form, .cuerpo { margin-top:24px; }
+  label { display:block; font-size:16px; color:var(--mut); margin-bottom:8px; }
   .fila { display:flex; gap:8px; }
-  input, textarea { width:100%; background:#000; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:0 14px; height:44px; font:16px "Geist", sans-serif; transition:border-color .15s; }
+  input, textarea { width:100%; background:#000; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:0 14px; min-height:50px; font:16px "Geist", sans-serif; transition:border-color .15s; }
   input:focus, textarea:focus { outline:none; border-color:var(--fg); }
   textarea { height:140px; padding:12px 14px; line-height:1.5; resize:vertical; }
   .pre { flex:0 0 64px; display:grid; place-items:center; border:1px solid var(--line); border-radius:6px; color:var(--mut); font-size:16px; }
   .codigo { font:24px "Geist Mono", monospace; letter-spacing:.4em; text-align:center; }
-  .ayuda { margin:8px 0 0; font-size:13px; color:var(--dim); }
-  .msg { margin:16px 0 0; font-size:14px; color:#fff; min-height:0; }
-  .btn { display:inline-flex; width:100%; height:44px; align-items:center; justify-content:center; border-radius:6px; padding:0 20px; font:500 15px "Geist", sans-serif; border:0; cursor:pointer; margin-top:24px; transition:opacity .15s; }
+  .ayuda { margin:8px 0 0; font-size:16px; color:var(--dim); }
+  .msg { margin:16px 0 0; font-size:16px; color:#fff; min-height:0; }
+  .btn { display:inline-flex; width:100%; min-height:50px; align-items:center; justify-content:center; border-radius:6px; padding:0 20px; font:600 16px "Geist", sans-serif; border:0; cursor:pointer; margin-top:24px; transition:opacity .15s; }
   .btn:hover { opacity:.85; } .btn:disabled { opacity:.5; cursor:default; }
   .btn.claro { background:var(--fg); color:#000; }
   .btn.wa { background:var(--wa); color:#000; }
   .btn.borde { background:none; border:1px solid var(--line); color:var(--fg); } .btn.borde:hover { opacity:1; border-color:var(--fg); }
-  .link { display:block; text-align:center; margin-top:16px; font-size:14px; color:var(--mut); background:none; border:0; width:100%; cursor:pointer; font-family:inherit; }
+  .link { display:block; min-height:44px; padding:10px 0; text-align:center; margin-top:16px; font-size:16px; color:var(--mut); background:none; border:0; width:100%; cursor:pointer; font-family:inherit; }
   .link:hover { color:#fff; }
   .copia { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:6px; padding:4px 4px 4px 14px; }
   .copia code { flex:1; font:14px "Geist Mono", monospace; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .copia button { height:34px; padding:0 14px; border-radius:4px; border:0; background:var(--hair); color:var(--fg); font:500 13px "Geist", sans-serif; cursor:pointer; }
+  .copia button { min-height:44px; padding:0 14px; border-radius:4px; border:0; background:var(--hair); color:var(--fg); font:500 15px "Geist", sans-serif; cursor:pointer; }
   ol.inst { list-style:none; counter-reset:i; padding:0; margin:24px 0 0; }
-  ol.inst li { counter-increment:i; position:relative; padding:0 0 14px 32px; color:var(--mut); font-size:15px; }
+  ol.inst li { counter-increment:i; position:relative; padding:0 0 14px 32px; color:var(--mut); font-size:16px; }
   ol.inst li::before { content:counter(i); position:absolute; left:0; top:1px; width:20px; height:20px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font:11px "Geist Mono", monospace; color:#fff; }
   ol.inst b { color:#fff; font-weight:500; }
   .permisos-iol { margin-top:8px; border-top:1px solid var(--line); padding-top:20px; }
-  .permisos-iol .t { margin:0 0 10px; font-size:14px; color:var(--mut); }
+  .permisos-iol .t { margin:0 0 10px; font-size:16px; color:var(--mut); }
   .permisos-iol ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-  .permisos-iol li { position:relative; padding-left:24px; font-size:15px; color:var(--fg); }
-  .permisos-iol li::before { content:"✓"; position:absolute; left:2px; color:var(--wa); font-size:13px; }
-  .pedido { border:1px solid var(--line); border-radius:6px; padding:16px; font-size:14px; color:var(--fg); line-height:1.6; white-space:pre-line; max-height:320px; overflow:auto; }
+  .permisos-iol li { position:relative; padding-left:24px; font-size:16px; color:var(--fg); }
+  .permisos-iol li::before { content:"✓"; position:absolute; left:2px; color:var(--wa); font-size:16px; }
+  .pedido { border:1px solid var(--line); border-radius:6px; padding:16px; font-size:16px; color:var(--fg); line-height:1.6; white-space:pre-line; max-height:320px; overflow:auto; }
 </style>
 </head>
 <body>
 <header class="ancho"><a href="/"><b>botchino</b></a><a class="d" href="/panel">Entrar</a></header>
 
 <main class="ancho">
+  <aside class="rapido" id="rapido" aria-label="Acceso rápido a WhatsApp">
+    <h2>Empezá por una pregunta</h2>
+    <p class="baj">Mandá <strong>«Hola»</strong> y Botchino te muestra qué podés consultar en el simulador de IOL. Necesitás un número habilitado para la prueba.</p>
+    <a class="btn wa" href="https://wa.me/15551815844?text=Hola" target="_blank" rel="noopener">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 11.5A9 9 0 0 1 7.6 19.4L3 21l1.4-4.5A9 9 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg>
+      Abrir WhatsApp
+    </a>
+    <details>
+      <summary>¿Cómo se compra una acción?</summary>
+      <ol class="inst">
+        <li>Mandá <b>GGAL</b> para consultar el precio de una acción de Grupo Financiero Galicia. Consultar el precio no genera una orden.</li>
+        <li>Escribí <b>comprar 1 GGAL</b> para pedir una propuesta. Revisá la cantidad, el precio por acción, la comisión y el total.</li>
+        <li>Respondé <b>NO</b> para cancelar. Para enviar la orden al simulador, respondé <b>SI</b> dentro de 2 minutos. Si no respondés, la propuesta vence.</li>
+      </ol>
+      <a class="ejemplo" href="https://wa.me/15551815844?text=GGAL" target="_blank" rel="noopener">Consultar el precio de GGAL en WhatsApp ↗</a>
+    </details>
+  </aside>
   <div class="progreso" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
   <!-- 1. WhatsApp -->
-  <section class="paso" data-p="1">
+  <section class="paso on" data-p="1">
     <p class="n">1 de 5</p>
-    <h1>Entrá con tu WhatsApp</h1>
-    <p class="baj">Te mandamos un código de 6 dígitos. Sin contraseñas.</p>
+    <h1>Configurá Claude para invertir</h1>
+    <p class="baj">Claude puede revisar tus inversiones y mandarte propuestas por WhatsApp. <strong>Vos decidís si comprás.</strong> Verificá tu número con un código de 6 dígitos.</p>
     <form id="fTel">
       <label for="tel">Tu número de WhatsApp</label>
       <div class="fila"><span class="pre">+54</span><input id="tel" inputmode="tel" autocomplete="tel-national" placeholder="9 11 2345 6789" required /></div>
-      <p class="ayuda">Con el 9 y la característica, sin el 15.</p>
-      <p class="msg" id="mTel"></p>
+      <p class="ayuda">Incluí el 9 y el código de área, sin el 0 ni el 15.</p>
+      <p role="status" class="msg" id="mTel"></p>
       <button class="btn claro" id="bTel">Mandarme el código</button>
     </form>
     <form id="fCod" hidden>
       <label for="cod">Código que te llegó por WhatsApp</label>
-      <input id="cod" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required />
-      <p class="msg" id="mCod"></p>
+      <input id="cod" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required />
+      <p role="status" class="msg" id="mCod"></p>
       <button class="btn claro" id="bCod">Entrar</button>
       <button type="button" class="link" id="otro">Usar otro número</button>
     </form>
@@ -92,8 +124,8 @@
   <!-- 2. Estrategia -->
   <section class="paso" data-p="2">
     <p class="n">2 de 5</p>
-    <h1>Conectá tu Claude</h1>
-    <p class="baj">Agregá Botchino como conector en Claude. Se hace una sola vez.</p>
+    <h1>Agregá Botchino a Claude</h1>
+    <p class="baj">Este conector le permite a Claude enviarte avisos y propuestas por WhatsApp. Copiá la dirección y abrí los conectores de Claude.</p>
     <div class="cuerpo">
       <label>Dirección del conector</label>
       <div class="copia"><code id="url"></code><button type="button" data-copiar="url">Copiar</button></div>
@@ -109,7 +141,7 @@
   <section class="paso" data-p="3">
     <p class="n">3 de 5</p>
     <h1>Sumá el conector de IOL</h1>
-    <p class="baj">Es el conector oficial de InvertirOnline para Claude: así tu Claude lee tu cartera. Botchino nunca ve tu contraseña.</p>
+    <p class="baj">Conectá InvertirOnline (IOL) para que Claude pueda consultar cuánto dinero tenés disponible y en qué está invertido.</p>
     <div class="cuerpo">
       <label>Dirección del conector de IOL</label>
       <div class="copia"><code id="urlIol">https://mcp.invertironline.com</code><button type="button" data-copiar="urlIol">Copiar</button></div>
@@ -121,7 +153,7 @@
       </ol>
       <div class="permisos-iol">
         <p class="t">Con este conector tu Claude puede</p>
-        <ul><li>Ver tu saldo y tu cartera</li><li>Ver cotizaciones y la caja de puntas</li><li>Preparar órdenes, que siempre confirmás vos</li></ul>
+        <ul><li>Ver tu saldo y tu cartera</li><li>Consultar precios y ofertas de compra y venta</li><li>Preparar órdenes, que siempre confirmás vos</li></ul>
       </div>
       <a class="btn borde" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Abrir conectores de Claude</a>
       <button type="button" class="btn claro" data-ir="4">Listo, sigo</button>
@@ -130,11 +162,11 @@
   </section>
   <section class="paso" data-p="4">
     <p class="n">4 de 5</p>
-    <h1>Contale tu estrategia</h1>
-    <p class="baj">Cuatro preguntas. Tu Claude las usa para decidir qué y cuándo comprar. Las podés cambiar cuando quieras.</p>
+    <h1>¿Cómo querés invertir?</h1>
+    <p class="baj">Contale a Claude qué buscás y cuándo vas a necesitar la plata. Guardar tu perfil no envía ninguna orden.</p>
     <form id="fEst">
       <div id="est"></div>
-      <p class="msg" id="mEst"></p>
+      <p role="status" class="msg" id="mEst"></p>
       <button class="btn claro" id="bEst">Guardar y seguir</button>
     </form>
   </section>
@@ -143,10 +175,10 @@
   <section class="paso" data-p="5">
     <p class="n">5 de 5</p>
     <h1>Abrí Claude con tu pedido</h1>
-    <p class="baj">Armamos el pedido con tu estrategia. Abrí Claude con el texto ya escrito: hace la primera revisión, te escribe por WhatsApp y lo deja programado con la frecuencia que elegiste.</p>
+    <p class="baj">Leé el pedido y envialo en Claude. Pedile que confirme si pudo programar las revisiones. Las propuestas te llegan por WhatsApp y vos decidís si las aceptás.</p>
     <div class="cuerpo">
       <div class="pedido" id="pedido"></div>
-      <a class="btn wa" id="abrir" href="#" target="_blank" rel="noopener">Abrir Claude</a>
+      <a class="btn wa" id="abrir" href="#" target="_blank" rel="noopener">Revisar y enviar en Claude ↗</a>
       <button type="button" class="btn borde" data-copiar="pedido">Copiar texto</button>
       <p class="ayuda">Si Claude no encuentra Botchino, revisá que el conector esté activado en el chat (botón + → Conectores).</p>
       <a class="link" href="/panel">Ir a tu panel →</a>
@@ -154,8 +186,8 @@
   </section>
 </main>
 
-<script src="/comun/estrategia.js"></script>
-<script>
+<script type="module">
+import { armarEstrategia, pedidoClaude } from "/comun/estrategia.js";
 const $ = (id) => document.getElementById(id);
 const URL_MCP = location.origin + "/api/mcp";
 $("url").textContent = URL_MCP;
@@ -167,15 +199,39 @@ function pedido(pref) {
 }
 pedido();
 
+let iniciado = false;
+for (const paso of document.querySelectorAll(".paso")) {
+  const n = Number(paso.dataset.p);
+  if (n < 3) continue;
+  const atras = document.createElement("button");
+  atras.type = "button";
+  atras.className = "link";
+  atras.dataset.ir = n - 1;
+  atras.textContent = "← Volver al paso anterior";
+  paso.append(atras);
+}
 function ir(n) {
   document.querySelectorAll(".paso").forEach((s) => s.classList.toggle("on", s.dataset.p == n));
   document.querySelectorAll(".progreso i").forEach((i, k) => i.classList.toggle("on", k < n));
+  $("rapido").hidden = n != 1 && n != 2 && n != 5;
+  const titulo = document.querySelector(".paso.on h1");
+  titulo.tabIndex = -1;
+  if (iniciado) titulo.focus({ preventScroll:true });
+  iniciado = true;
   history.replaceState(null, "", "#" + n);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("[data-ir]").forEach((b) => (b.onclick = () => ir(b.dataset.ir)));
 document.querySelectorAll("[data-copiar]").forEach((b) => (b.onclick = async () => {
-  await navigator.clipboard.writeText($(b.dataset.copiar).textContent).catch(() => {});
+  try { await navigator.clipboard.writeText($(b.dataset.copiar).textContent); }
+  catch {
+    const rango = document.createRange();
+    rango.selectNodeContents($(b.dataset.copiar));
+    getSelection().removeAllRanges();
+    getSelection().addRange(rango);
+    b.textContent = "Copiá a mano";
+    return;
+  }
   const t = b.textContent; b.textContent = "Copiado"; setTimeout(() => (b.textContent = t), 1400);
 }));
 
@@ -185,7 +241,7 @@ async function api(accion, cuerpo) {
   if (!r.ok) throw new Error(j.error || "Algo falló. Probá de nuevo.");
   return j;
 }
-const numero = () => "54" + $("tel").value.replace(/\D/g, "");
+const numero = () => $("tel").value.replace(/\D/g, "");
 
 $("fTel").onsubmit = async (e) => {
   e.preventDefault(); $("bTel").disabled = true; $("mTel").textContent = "";
@@ -210,7 +266,7 @@ $("fEst").onsubmit = async (e) => {
 // si ya hay sesión, arranca en el paso 2 (o en el que diga el #)
 (async () => {
   const paso = Number(location.hash.slice(1)) || 0;
-  try { const y = await api("yo"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(paso >= 2 ? paso : 2); }
+  try { const y = await api("yo"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(Number.isInteger(paso) && paso >= 2 && paso <= 5 ? paso : 2); }
   catch { ir(1); }
 })();
 </script>

@@ -96,8 +96,8 @@
   </div>
 </main>
 
-<script src="/comun/estrategia.js"></script>
-<script>
+<script type="module">
+import { armarEstrategia, pedidoClaude } from "/comun/estrategia.js";
 const $ = (id) => document.getElementById(id);
 $("url").textContent = location.origin + "/api/mcp";
 $("copiar").onclick = async () => { await navigator.clipboard.writeText($("url").textContent).catch(() => {}); $("copiar").textContent = "Copiado"; setTimeout(() => ($("copiar").textContent = "Copiar"), 1400); };

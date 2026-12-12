@@ -51,19 +51,20 @@ function formasArgentinas(n) {
   const d = String(n).replace(/\D/g, "");
   if (!d.startsWith("54")) return [d];
   const local = d.replace(/^549?/, ""); // área + número, 10 dígitos
-  const out = ["549" + local, "54" + local];
+  const out = ["54" + local, "549" + local];
   for (const largoArea of [2, 3, 4]) out.push("54" + local.slice(0, largoArea) + "15" + local.slice(largoArea));
-  return [...new Set([d, ...out])];
+  return [...new Set([...out, d])];
 }
 
 export async function enviar(a, texto) {
   const clave = canon(a);
-  const formas = formaQueAnda.has(clave) ? [formaQueAnda.get(clave)] : formasArgentinas(a);
+  const formas = new Set([formaQueAnda.get(clave), ...formasArgentinas(a)].filter(Boolean));
   for (const forma of formas) {
     const r = await enviarA(forma, texto);
     if (r === true) { formaQueAnda.set(clave, forma); return true; }
     if (r !== 131030) return false; // otro error: no tiene sentido probar otras formas
   }
+  console.warn("WhatsApp destinatario sin habilitar en Meta", 131030);
   return false;
 }
 
@@ -76,7 +77,7 @@ async function enviarA(a, texto) {
   });
   if (r.ok) return true;
   const j = await r.json().catch(() => ({}));
-  console.error("WhatsApp envío", r.status, j.error?.code, (j.error?.message ?? "").slice(0, 120));
+  if (j.error?.code !== 131030) console.error("WhatsApp envío", r.status, j.error?.code, (j.error?.message ?? "").slice(0, 120));
   return j.error?.code ?? false;
 }
 

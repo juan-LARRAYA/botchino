@@ -7,6 +7,7 @@
 //   POST /api/cuenta?accion=numero     {telefono, habilitado}
 //   POST /api/cuenta?accion=salir
 import crypto from "node:crypto";
+import { PERFIL, resumenPerfil } from "../comun/estrategia.js";
 import { sql, preparar, PERMISOS, permisos, PREGUNTAS, estrategiaEnTexto } from "../bot/db.mjs";
 import { enviar, canon } from "../bot/whatsapp.mjs";
 
@@ -96,8 +97,9 @@ export async function POST(request) {
 
   if (accion === "estrategia") {
     const p = b.preferencias ?? {};
-    for (const k of Object.keys(PREGUNTAS)) if (!PREGUNTAS[k][p[k]]) return json({ error: "Respondé las cuatro preguntas." }, 400);
-    const pref = { metodo: p.metodo, ia: p.ia, arg: p.arg, frecuencia: p.frecuencia, notas: String(b.notas ?? "").slice(0, 600) };
+    for (const k of Object.keys(PREGUNTAS)) if (!Object.hasOwn(PREGUNTAS[k],p[k])) return json({ error: "Completá las preferencias de inversión." }, 400);
+    if (!resumenPerfil(p)) return json({ error: "Completá las cinco preguntas de tu perfil." }, 400);
+    const pref = { ...Object.fromEntries(PERFIL.map(([k]) => [k,p[k]])), metodo: p.metodo, ia: p.ia, arg: p.arg, frecuencia: p.frecuencia, notas: String(b.notas ?? "").slice(0, 600) };
     await sql`update usuarios set preferencias = ${JSON.stringify(pref)}, estrategia = ${estrategiaEnTexto(pref, pref.notas)} where telefono = ${tel}`;
     return json(await yo(tel));
   }

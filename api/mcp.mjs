@@ -6,6 +6,7 @@ import { enviar, canon } from "../bot/whatsapp.mjs";
 import { sql, preparar, permitido, evento } from "../bot/db.mjs";
 import { carteraResumida } from "./datos.mjs";
 
+import { resumenPerfil } from "../comun/estrategia.js";
 import { autorizado, conversar, privadas } from "../bot/agente.mjs";
 
 const dueno = () => process.env.WA_TO;
@@ -19,7 +20,7 @@ const HERRAMIENTAS = [
   { name: "proponer_orden", permiso: "proponer_ordenes", description: "Le propone al usuario por WhatsApp una compra o venta con su porqué. No ejecuta nada: la orden sale solo si el usuario responde SI en WhatsApp dentro de 2 minutos.", inputSchema: { type: "object", properties: { simbolo: { type: "string" }, lado: { type: "string", enum: ["comprar", "vender"] }, cantidad: { type: "number", description: "Cantidad de papeles (o usá monto)" }, monto: { type: "number", description: "Monto en la moneda del papel (o usá cantidad)" }, porque: { type: "string", description: "Una o dos frases con el motivo, en relación con la estrategia del usuario" } }, required: ["simbolo", "lado", "porque"] } },
 ];
 
-async function llamar(nombre, args = {}) {
+async function llamar(nombre, args = {}, privado = false) {
   const h = HERRAMIENTAS.find((x) => x.name === nombre);
   if (!h) throw new Error(`No existe la herramienta ${nombre}`);
   if (!(await permitido(h.permiso))) return `Permiso apagado: el usuario desactivó "${h.permiso}" en su panel de Botchino. No lo intentes de nuevo; contale que lo puede prender en el panel.`;
@@ -35,8 +36,10 @@ async function llamar(nombre, args = {}) {
   }
   if (nombre === "ver_estrategia") {
     if (!(await preparar())) return "Sin estrategia guardada.";
-    const f = await sql`select estrategia from usuarios where estrategia is not null order by habilitado desc, creado limit 1`;
-    return f[0]?.estrategia || "El usuario todavía no escribió su estrategia.";
+    const tel = canon(dueno() || "");
+    const [fila] = await sql`select estrategia, preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by estrategia is not null desc limit 1`;
+    const perfil = privado ? resumenPerfil(fila?.preferencias ?? {}) : "";
+    return [perfil, fila?.estrategia].filter(Boolean).join("\n") || "El usuario todavía no escribió su estrategia.";
   }
   if (nombre === "mandar_whatsapp") {
     const ok = await enviar(dueno(), String(args.texto).slice(0, 3500));
@@ -72,7 +75,7 @@ async function atender(m, privado) {
       const { name, arguments: args } = m.params || {};
       const texto = privado && privadas.some(h => h.name === name)
         ? JSON.stringify(await conversar(name, args, canon(dueno() || ""), texto => enviar(dueno(), texto)))
-        : await llamar(name, args);
+        : await llamar(name, args, privado);
       return res({ content: [{ type: "text", text: texto }] });
     } catch (e) {
       return res({ content: [{ type: "text", text: `Error: ${e.message}` }], isError: true });

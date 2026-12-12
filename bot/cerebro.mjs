@@ -1,6 +1,7 @@
 // El cerebro del asistente: entiende mensajes en castellano y contesta con datos de IOL.
 // Nada se compra ni se vende sin un SI explícito del usuario, y la propuesta vence a los 2 minutos.
 import { iol, hoy, universo as universoIol, resumenCuenta } from "./iol.mjs";
+import { resumenPerfil } from "../comun/estrategia.js";
 import { sql, preparar, permitido, evento } from "./db.mjs";
 
 // Si corre al lado del visor usa su historia (caídas de la última media hora); si no, va directo a IOL.
@@ -59,6 +60,8 @@ async function buscarSimbolo(palabras) {
 // ---------- respuestas ----------
 const AYUDA = `Hola, soy *botchino*. Te ayudo a invertir con tu cuenta de IOL. Probá escribirme:
 
+• *perfil* — tu objetivo, plazo y riesgo
+• *cómo comprar* — los pasos para probar sin operar
 • *saldo* — cuánta plata tenés
 • *cartera* — qué tenés y cómo te va
 • *GGAL* — el precio de un papel
@@ -184,6 +187,12 @@ export async function responder(tel, texto, derivarAlAgente) {
     // el SI tiene que ser todo el mensaje: "si, pero..." o "si?" no ejecutan nada
     if (/^(si|dale|confirmo|de una)[.!]*$/.test(t)) return await confirmar(tel);
     if (/^(no|cancelar?|cancela)\b/.test(t)) return (await tomarPropuesta(tel)) ? "Cancelado. No se operó nada." : "Nada que cancelar.";
+    if (/^(mi )?perfil[.!?]*$/.test(t)) {
+      const [fila] = await preparar() ? await sql`select preferencias from usuarios where telefono in (${tel}, ${tel.replace(/^54/, "549")}) and habilitado order by preferencias is not null desc limit 1` : [];
+      const perfil = resumenPerfil(fila?.preferencias ?? {});
+      return (perfil ? "*Tu perfil orientativo de Botchino*\n" + perfil.split(" · ").join("\n") : "Todavía no completaste tu perfil.") + "\nhttps://bochino.vercel.app/panel";
+    }
+    if (/^¿?como (compro|comprar)\b/.test(t)) return "1. Mandá *GGAL* para ver el precio.\n2. Con *comprar 1 GGAL* pedís una propuesta. Revisá cantidad, precio, comisión y total.\n3. *NO* cancela. Solo *SI* envía la orden al simulador dentro de los 2 minutos.";
     const sinPermiso = (q) => `Eso está apagado en tu panel de permisos (${q}).`;
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero|cartera|activos|tenencias|posiciones|que tengo)/.test(t) && !(await permitido("ver_cartera"))) return sinPermiso("ver tu cartera");
     if (/^(compr|quiero comprar|vend|quiero vender)/.test(t) && !(await permitido("proponer_ordenes"))) return sinPermiso("proponer compras y ventas");
