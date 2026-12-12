@@ -64,6 +64,7 @@ const AYUDA = `Hola, soy *botchino*. Te ayudo a invertir con tu cuenta de IOL. P
 • *cómo comprar* — los pasos para probar sin operar
 • *saldo* — cuánta plata tenés
 • *cartera* — qué tenés y cómo te va
+• *gráfico GGAL* o *gráfico cartera* — recibir una imagen
 • *GGAL* — el precio de un papel
 • *puntas GGAL* — la caja de puntas
 • *caídas* — lo que más bajó en la última media hora
@@ -196,6 +197,18 @@ export async function responder(tel, texto, derivarAlAgente) {
     const sinPermiso = (q) => `Eso está apagado en tu panel de permisos (${q}).`;
     if (/(saldo|plata|cuanto tengo|cuanta plata|dinero|cartera|activos|tenencias|posiciones|que tengo)/.test(t) && !(await permitido("ver_cartera"))) return sinPermiso("ver tu cartera");
     if (/^(compr|quiero comprar|vend|quiero vender)/.test(t) && !(await permitido("proponer_ordenes"))) return sinPermiso("proponer compras y ventas");
+    if (/\bgrafic[oa]s?\b/.test(t)) {
+      const { carteraGrafica, cotizacionGrafica } = await import("./grafico.mjs");
+      if (/cartera|portafolio|tenencias/.test(t)) {
+        if (!await permitido("ver_cartera")) return sinPermiso("ver tu cartera");
+        const moneda = /usd|dolar/.test(t) ? "USD" : "ARS";
+        return await carteraGrafica(moneda) ?? "No hay tenencias para graficar en " + moneda + ".";
+      }
+      if (!await permitido("ver_mercado")) return sinPermiso("ver el mercado");
+      const i = await buscarSimbolo(palabras.filter(p=>!/^(grafico|grafica|de|del|un|me|mi|el|la|mostrame|mandame)$/.test(normalizar(p))));
+      if (!i) return "Pedime *gráfico GGAL* o *gráfico cartera*.";
+      return await cotizacionGrafica(i.s);
+    }
     if (derivarAlAgente && !/^(compr|quiero comprar|vend|quiero vender|ayuda|menu)/.test(t)
       && await derivarAlAgente()) return null;
     if (/^(hola|buenas|ayuda|menu|que podes hacer|\?)/.test(t) || !t) return AYUDA;

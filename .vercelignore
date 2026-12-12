@@ -19,3 +19,11 @@
 !comun
 !comun/**
 !bot/agente.mjs
+!bot/codigo.mjs
+!bot/grafico.mjs
+!dashboard
+!dashboard/**
+!iol-cortex/
+!iol-cortex/out/
+!iol-cortex/out/desk.json
+!iol-cortex/out/matrix.json

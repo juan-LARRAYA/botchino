@@ -1,6 +1,7 @@
 // WhatsApp Cloud API (Meta): verificar el webhook, validar la firma, procesar mensajes y contestar.
 // Lo usan el server local (bot/server.mjs) y la función de Vercel (api/whatsapp.mjs).
 import crypto from "node:crypto";
+import { generarCodigo } from "./codigo.mjs";
 import "./iol.mjs"; // carga el .env en local
 import { derivar } from "./agente.mjs";
 import { permitido as permisoPanel } from "./db.mjs";
@@ -57,10 +58,30 @@ function formasArgentinas(n) {
 }
 
 export async function enviar(a, texto) {
+  return mandar(a, { type:"text", text:{body:texto,preview_url:false} });
+}
+
+export async function enviarImagen(a, {png,caption}) {
+  const w = WA();
+  const body = new FormData();
+  body.set("messaging_product","whatsapp");
+  body.set("file", new Blob([png], {type:"image/png"}), "botchino.png");
+  try {
+    const r = await fetch(`https://graph.facebook.com/${w.version}/${w.phoneId}/media`,{
+      method:"POST", headers:{Authorization:"Bearer "+w.token}, body
+    });
+    const j = await r.json();
+    if (j.id && await mandar(a,{type:"image",image:{id:j.id,caption}})) return true;
+    console.warn("Meta no aceptó la imagen", j.error?.code);
+  } catch { console.warn("Falló la carga de imagen"); }
+  return enviar(a,caption);
+}
+
+async function mandar(a, contenido) {
   const clave = canon(a);
   const formas = new Set([formaQueAnda.get(clave), ...formasArgentinas(a)].filter(Boolean));
   for (const forma of formas) {
-    const r = await enviarA(forma, texto);
+    const r = await enviarA(forma, contenido);
     if (r === true) { formaQueAnda.set(clave, forma); return true; }
     if (r !== 131030) return false; // otro error: no tiene sentido probar otras formas
   }
@@ -68,12 +89,12 @@ export async function enviar(a, texto) {
   return false;
 }
 
-async function enviarA(a, texto) {
+async function enviarA(a, contenido) {
   const w = WA();
   const r = await fetch(`https://graph.facebook.com/${w.version}/${w.phoneId}/messages`, {
     method: "POST",
     headers: { Authorization: `Bearer ${w.token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ messaging_product: "whatsapp", to: a, type: "text", text: { body: texto, preview_url: false } }),
+    body: JSON.stringify({ messaging_product: "whatsapp", to: a, ...contenido }),
   });
   if (r.ok) return true;
   const j = await r.json().catch(() => ({}));
@@ -97,15 +118,28 @@ export async function procesar(cuerpo, anotar = () => {}) {
         await evento(canon(de), "entra", texto);
         let resp;
         if (!(await permitido(de))) resp = "Este número no está habilitado para operar con botchino. Pedile acceso al dueño de la cuenta.";
+        else if (/^c[oó]digo[.!]?$/i.test(texto.trim())) {
+          const tel = canon(de).replace(/^54/, "549");
+          const respuesta = await generarCodigo(tel);
+          const ok = await enviar(destino(de), respuesta || "Esperá 30 segundos y mandá *código* de nuevo.");
+          anotar({ estado: ok ? "codigo_aceptado" : "codigo_rechazado" });
+          continue;
+        }
         else if (!texto) resp = "Por ahora entiendo solo texto. Escribí *ayuda*.";
         else resp = await responder(canon(de), texto, async () => {
           if (!process.env.AGENTE_TOKEN || canon(de) !== canon(process.env.WA_TO) || !await permisoPanel("mandar_whatsapp")) return false;
           return derivar(canon(de), m.id, texto).catch(() => {
-            console.error("Agente sin conexi?n, responde el bot");
+            console.error("Agente sin conexión, responde el bot");
             return false;
           });
         });
         if (resp === null) continue;
+        if (resp.png) {
+          const ok = await enviarImagen(destino(de), resp);
+          await evento(canon(de), "sale", resp.caption);
+          anotar({ estado:ok ? "grafico_aceptado" : "rechazado" });
+          continue;
+        }
         anotar({ de: canon(de), dir: "sale", texto: resp });
         await evento(canon(de), "sale", resp);
         if (!await enviar(destino(de), resp)) anotar({ estado: "rechazado" });
