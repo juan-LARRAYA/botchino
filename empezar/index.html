@@ -136,8 +136,10 @@ if (soloEntrar) {
   document.querySelector(".progreso").hidden=true;
   document.querySelector(".paso .n").hidden=true;
 }
-const URL_MCP = location.origin + "/api/mcp";
-$("url").textContent = URL_MCP;
+function conector(y) {
+  $("url").textContent = y.conector ? location.origin + y.conector : "Solo el dueño de la cuenta puede conectar Claude.";
+  document.querySelector('[data-copiar="url"]').hidden = !y.conector;
+}
 let leerEst = armarEstrategia($("est"));
 function pedido(pref) {
   const p = pedidoClaude(pref ?? {});
@@ -222,7 +224,7 @@ $("otro").onclick = () => {
 };
 $("fCod").onsubmit = async (e) => {
   e.preventDefault(); $("bCod").disabled = true; $("mCod").textContent = "";
-  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); if(soloEntrar) return location.replace("/panel"); window.mostrarSesion?.(true); $("otro").before($("pedir")); leerEst = armarEstrategia($("est"), y.usuario.preferencias); ir(2); }
+  try { const y = await api("verificar", { telefono: numero(), codigo: $("cod").value }); if(soloEntrar) return location.replace("/panel"); window.mostrarSesion?.(true); conector(y); $("otro").before($("pedir")); leerEst = armarEstrategia($("est"), y.usuario.preferencias); ir(2); }
   catch (x) { $("mCod").textContent = x.message; }
   $("bCod").disabled = false;
 };
@@ -236,7 +238,7 @@ $("fEst").onsubmit = async (e) => {
 // si ya hay sesión, arranca en el paso 2 (o en el que diga el #)
 (async () => {
   const paso = Number(location.hash.slice(1)) || 0;
-  try { const y = await api("yo"); if(soloEntrar) return location.replace("/panel"); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(paso === 5 && !$("pedido").textContent ? 4 : Number.isInteger(paso) && paso >= 1 && paso <= 5 ? paso : 2); }
+  try { const y = await api("yo"); if(soloEntrar) return location.replace("/panel"); conector(y); leerEst = armarEstrategia($("est"), y.usuario.preferencias); pedido(y.usuario.preferencias); ir(paso === 5 && !$("pedido").textContent ? 4 : Number.isInteger(paso) && paso >= 1 && paso <= 5 ? paso : 2); }
   catch { ir(1); }
 })();
 </script>

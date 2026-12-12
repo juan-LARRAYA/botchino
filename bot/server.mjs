@@ -51,8 +51,11 @@ http.createServer((req, res) => {
 
 // ---------- prueba local (no se expone) ----------
 http.createServer((req, res) => {
+  // solo pedidos hechos a esta máquina y nunca desde otra web (CSRF y DNS rebinding)
+  const local = /^(127\.0\.0\.1|localhost):4701$/;
+  if (!local.test(req.headers.host ?? "") || (req.headers.origin && !local.test(req.headers.origin.replace(/^https?:\/\//, "")))) { res.writeHead(403); return res.end(); }
   const url = new URL(req.url, "http://x");
-  const json = (o) => { res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" }); res.end(JSON.stringify(o)); };
+  const json = (o) => { res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" }); res.end(JSON.stringify(o)); };
   if (url.pathname === "/conversacion") {
     const l = fs.existsSync(LOG) ? fs.readFileSync(LOG, "utf8").trim().split("\n").slice(-60).map((x) => JSON.parse(x)) : [];
     return json(l);
@@ -60,7 +63,8 @@ http.createServer((req, res) => {
   if (url.pathname === "/probar" && req.method === "POST") {
     let b = ""; req.on("data", (c) => (b += c));
     req.on("end", async () => {
-      const { texto = "", enviarWhatsApp = false } = JSON.parse(b || "{}");
+      let pedido; try { pedido = JSON.parse(b || "{}"); } catch { res.writeHead(400); return res.end(); }
+      const { texto = "", enviarWhatsApp = false } = pedido ?? {};
       const tel = canon(process.env.WA_TO ?? "local");
       anotar({ de: tel, dir: "entra", texto, prueba: true });
       const resp = await responder(tel, texto);

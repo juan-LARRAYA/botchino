@@ -39,6 +39,8 @@ function admin(req: Request, env: Env) {
   const c = /(?:^|;\s*)cortex_admin=([^;]+)/.exec(req.headers.get("cookie") ?? "")?.[1]
   return h === tok || (c ? decodeURIComponent(c).trim() === tok : false)
 }
+// Lecturas y acciones con datos de terceros o que gastan créditos: también piden token.
+const privada = (path: string) => path.startsWith("/cortex/api/assistant/conversations") || path.startsWith("/cortex/api/assistant/wa/") || path === "/cortex/api/live/agents/test"
 // Escrituras que requieren token: reset, toggles (gate/agentes), WhatsApp.
 function needsAdmin(path: string, body: any) {
   if (path === "/cortex/api/reset" || path.startsWith("/cortex/api/assistant/wa/")) return true
@@ -63,7 +65,7 @@ export default {
     if (p.startsWith("/cortex/api/")) {
       let body: any = null
       if (req.method === "POST") { const txt = await req.text(); if (txt.length > 16384) return json({ error: "muy grande" }, 413); try { body = txt ? JSON.parse(txt) : null } catch { body = null } }
-      if (req.method === "POST" && needsAdmin(p, body) && !admin(req, env)) return json({ error: "requiere CORTEX_ADMIN_TOKEN (header x-cortex-token o /cortex/login)" }, 401)
+      if ((privada(p) || (req.method === "POST" && needsAdmin(p, body))) && !admin(req, env)) return json({ error: "requiere CORTEX_ADMIN_TOKEN (header x-cortex-token o /cortex/login)" }, 401)
       if (p === "/cortex/api/live/history") {
         const s = url.searchParams.get("symbol") ?? "GGAL"
         return json((replayData as any).daily[s] ?? [])

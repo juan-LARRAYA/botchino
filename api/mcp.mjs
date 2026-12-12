@@ -1,5 +1,6 @@
 // Conector MCP de Botchino para Claude (HTTP, JSON-RPC). En Claude: Conectores → Agregar conector personalizado →
-// https://<dominio>/api/mcp. Cada herramienta respeta los permisos que el dueño prende y apaga en /panel.
+// https://<dominio>/api/mcp?clave=... (el dueño copia la dirección completa desde /panel). Sin la clave, o sin
+// Authorization: Bearer AGENTE_TOKEN, responde 401. Cada herramienta respeta además los permisos de /panel.
 import { iol, resumenCuenta, carteraResumida } from "../bot/iol.mjs";
 import { buscarSimbolo, armarPropuesta } from "../bot/cerebro.mjs";
 import { enviar, enviarImagen, canon } from "../bot/whatsapp.mjs";
@@ -27,6 +28,7 @@ function validarPerfil(a) {
   return null;
 }
 import { autorizado, conversar, privadas } from "../bot/agente.mjs";
+import { claveValida } from "../bot/codigo.mjs";
 
 const dueno = () => process.env.WA_TO;
 const fmt = (n, d = 2) => Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -98,7 +100,12 @@ async function llamar(nombre, args = {}, privado = false) {
     if (!i) return `No encontré ${args.simbolo} en el mercado de IOL.`;
     const c = args.cantidad ? { cantidad: Math.floor(args.cantidad) } : args.monto ? { monto: Number(args.monto) } : null;
     if (!c) return "Falta cantidad o monto.";
-    const texto = await armarPropuesta(canon(dueno()), args.lado === "vender" ? "sell" : "buy", i, c, args.porque);
+    // no pisar una propuesta que el usuario puede estar por confirmar con SI
+    if (await preparar() && (await sql`select 1 from propuestas where telefono = ${canon(dueno())} and creada > now() - interval '2 minutes'`).length)
+      return "Ya hay una propuesta esperando respuesta. Probá cuando venza (2 minutos) o cuando el usuario conteste.";
+    // el motivo va arriba del detalle de la orden: sin formato ni saltos para que no pueda imitarlo
+    const porque = String(args.porque ?? "").replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+    const texto = await armarPropuesta(canon(dueno()), args.lado === "vender" ? "sell" : "buy", i, c, porque);
     const ok = await enviar(dueno(), texto);
     await evento(canon(dueno()), "propuesta", texto);
     return ok ? `Propuesta enviada por WhatsApp:\n${texto}` : "No pude mandar la propuesta por WhatsApp.";
@@ -133,10 +140,13 @@ async function atender(m, privado) {
 }
 
 export async function POST(request) {
+  const privado = autorizado(request);
+  if (!privado && !claveValida(new URL(request.url).searchParams.get("clave")))
+    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "No autorizado" } }, { status: 401 });
   let cuerpo;
   try { cuerpo = await request.json(); } catch { return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "JSON inválido" } }, { status: 400 }); }
-  const privado = autorizado(request);
   const lote = Array.isArray(cuerpo);
+  if (lote && cuerpo.length > 10) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Lote demasiado grande" } }, { status: 400 });
   const salidas = (await Promise.all((lote ? cuerpo : [cuerpo]).map(m => atender(m, privado)))).filter(Boolean);
   if (!salidas.length) return new Response(null, { status: 202 });
   return Response.json(lote ? salidas : salidas[0]);

@@ -8,6 +8,7 @@ Object.assign(process.env, { WA_PUENTE_EXTERNO:"1", WA_TO: tel, WA_TOKEN: "test"
 const { POST: mcp } = await import("../api/mcp.mjs");
 const { POST: webhook } = await import("../api/whatsapp.mjs");
 const { sql } = await import("../bot/db.mjs");
+const { claveConector } = await import("../bot/codigo.mjs");
 
 async function rpc(method, params, token = clave) {
   const req = new Request("https://localhost/api/mcp", {
@@ -26,10 +27,15 @@ function entrada(texto, id = randomUUID(), key = clave) {
   }));
 }
 
-test("El MCP público no puede leer la bandeja y se rechazan firmas falsas", async () => {
-  const lista = await rpc("tools/list", {}, "otra");
-  assert.ok(!lista.tools.some(t => t.name === "leer_whatsapp"));
-  assert.ok((await rpc("tools/call", { name: "leer_whatsapp" }, "otra")).isError);
+test("El MCP exige la clave, el conector no lee la bandeja y se rechazan firmas falsas", async () => {
+  const pedir = (url, headers = {}) => mcp(new Request(url, { method: "POST", headers,
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "leer_whatsapp" } }) }));
+  assert.equal((await pedir("https://localhost/api/mcp")).status, 401);
+  assert.equal((await pedir("https://localhost/api/mcp?clave=otra")).status, 401);
+  assert.equal((await pedir("https://localhost/api/mcp", { authorization: "Bearer otra" })).status, 401);
+  const conector = await pedir("https://localhost/api/mcp?clave=" + claveConector());
+  assert.equal(conector.status, 200);
+  assert.ok((await conector.json()).result.isError);
   assert.equal((await entrada("hola", randomUUID(), "otra")).status, 401);
 });
 

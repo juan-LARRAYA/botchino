@@ -1,7 +1,7 @@
-import { generarCodigo, firmar, hash, sesion, cookie } from "../bot/codigo.mjs";
+import { generarCodigo, firmar, hash, cookie, claveConector } from "../bot/codigo.mjs";
 // Cuenta de Botchino: entrar con un código por WhatsApp, guardar la estrategia y administrar los permisos del conector.
 //   POST /api/cuenta?accion=codigo     {telefono}          -> manda un código de 6 dígitos por WhatsApp
-//   POST /api/cuenta?accion=verificar  {telefono, codigo}  -> abre la sesión (cookie) y habilita el número
+//   POST /api/cuenta?accion=verificar  {telefono, codigo}  -> abre la sesión (cookie); solo números habilitados
 //   GET  /api/cuenta?accion=yo                             -> usuario, estrategia, permisos y números
 //   POST /api/cuenta?accion=estrategia {preferencias: {metodo, ia, arg, frecuencia}, notas}
 //   POST /api/cuenta?accion=permiso    {clave, activo}
@@ -10,7 +10,7 @@ import { generarCodigo, firmar, hash, sesion, cookie } from "../bot/codigo.mjs";
 import { PERFIL, frecuenciaTexto } from "../comun/estrategia.js";
 import { sql, preparar, PERMISOS, permisos, PREGUNTAS, estrategiaEnTexto } from "../bot/db.mjs";
 import { demoActiva } from "../comun/demo.js";
-import { enviar, permitido } from "../bot/whatsapp.mjs";
+import { enviar, permitido, sesionActiva, esDueno } from "../bot/whatsapp.mjs";
 
 const normal = (t) => {
   let d = String(t ?? "").replace(/\D/g, "");
@@ -32,12 +32,13 @@ async function yo(tel) {
     usuario: { telefono: mascara(tel), nombre: u?.nombre ?? null, estrategia: u?.estrategia ?? "", preferencias: u?.preferencias ?? null },
     permisos: PERMISOS.map((x) => ({ clave: x.clave, nombre: x.nombre, texto: x.texto, activo: p[x.clave] })),
     numeros: nums.map((n) => ({ id: firmar(n.telefono).slice(0, 12), telefono: mascara(n.telefono), nombre: n.nombre, habilitado: n.habilitado, vos: n.telefono === tel })),
-    conector: "/api/mcp",
+    // la dirección con clave da acceso a la cuenta: solo la ve el dueño
+    conector: esDueno(tel) ? "/api/mcp?clave=" + encodeURIComponent(claveConector()) : null,
   };
 }
 
 export async function GET(request) {
-  const tel = sesion(request);
+  const tel = await sesionActiva(request);
   if (!tel) return json({ error: "sin sesión" }, 401);
   if (new URL(request.url).searchParams.get("accion") === "sesion") return json({ok:true});
   await preparar();
@@ -53,13 +54,13 @@ export async function POST(request) {
   if (accion === "codigo") {
     const tel = normal(b.telefono);
     if (!tel) return json({ error: "Revisá el número: con la característica y sin el 15." }, 400);
-    if(demoActiva() && !await permitido(tel)) return json({demo:true});
+    if (!await permitido(tel)) return demoActiva() ? json({demo:true}) : json({ error: "Este número no está habilitado. Pedile acceso al dueño de la cuenta." }, 403);
     // La primera conversación la inicia el usuario desde WhatsApp.
     const [reciente] = await sql`select 1 from eventos where telefono = ${tel.replace(/^549/, "54")}
       and tipo = 'entra' and creado > now() - interval '23 hours' limit 1`;
     if (!reciente) return json({ iniciarChat:true });
     const mensaje = await generarCodigo(tel);
-    if (!mensaje) return json({ error: "Esperá 30 segundos antes de pedir otro código." }, 429);
+    if (!mensaje) return json({ error: "Esperá unos minutos antes de pedir otro código." }, 429);
     const ok = await enviar(tel, mensaje);
     if (!ok) return json({ error: "No pudimos mandarte el código por WhatsApp. ¿Tu número está autorizado en el número de prueba de Meta?" }, 502);
     return json({ ok: true, telefono: mascara(tel) });
@@ -67,16 +68,13 @@ export async function POST(request) {
 
   if (accion === "verificar") {
     const tel = normal(b.telefono);
-    if(demoActiva() && tel && !await permitido(tel)) return json({error:"Entrá como invitado para probar la demo."},403);
-    const c = tel && (await sql`select hash, vence, intentos from codigos where telefono = ${tel}`)[0];
-    if (!c || new Date(c.vence) < new Date()) return json({ error: "El código venció. Pedí uno nuevo." }, 400);
-    if (c.intentos >= 5) return json({ error: "Demasiados intentos. Pedí un código nuevo." }, 429);
-    if (c.hash !== hash(String(b.codigo ?? "").trim())) {
-      await sql`update codigos set intentos = intentos + 1 where telefono = ${tel}`;
-      return json({ error: "Código incorrecto." }, 400);
-    }
-    await sql`delete from codigos where telefono = ${tel}`;
-    // verificar el número prueba que es tuyo: queda habilitado para hablar con el bot
+    if (!tel || !await permitido(tel)) return json({ error: "Este número no está habilitado." }, 403);
+    // se suma el intento y se lee el hash en una sola operación: los pedidos en paralelo no saltean el tope
+    const [c] = await sql`update codigos set intentos = intentos + 1 where telefono = ${tel} and intentos < 5 and vence > now() returning hash`;
+    if (!c) return json({ error: "El código venció o se agotaron los intentos. Pedí uno nuevo." }, 400);
+    if (c.hash !== hash(String(b.codigo ?? "").trim())) return json({ error: "Código incorrecto." }, 400);
+    const usado = await sql`delete from codigos where telefono = ${tel} and hash = ${c.hash} returning telefono`;
+    if (!usado.length) return json({ error: "Ese código ya se usó." }, 400);
     await sql`insert into usuarios (telefono, nombre, habilitado) values (${tel}, ${b.nombre ?? null}, true)
       on conflict (telefono) do update set habilitado = true, nombre = coalesce(excluded.nombre, usuarios.nombre)`;
     return json(await yo(tel), 200, { "Set-Cookie": cookie(tel) });
@@ -84,8 +82,9 @@ export async function POST(request) {
 
 
 
-  const tel = sesion(request);
+  const tel = await sesionActiva(request);
   if (!tel) return json({ error: "sin sesión" }, 401);
+  if ((accion === "permiso" || accion === "numero") && !esDueno(tel)) return json({ error: "Solo el dueño de la cuenta puede cambiar esto." }, 403);
 
   if (accion === "estrategia") {
     const p = b.preferencias ?? {};

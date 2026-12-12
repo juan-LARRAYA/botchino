@@ -1,7 +1,7 @@
 // Cartera del usuario para el panel: qué tiene, cuándo lo compró y por qué.
 //   GET /api/cartera  (con sesión) -> { papeles: [...], insights: [...] }
 // Contrato y lugar para extenderlo: docs/CARTERA.md
-import { sesion } from "../bot/codigo.mjs";
+import { sesionActiva } from "../bot/whatsapp.mjs";
 import { iol, hoy, resumenCuenta, carteraResumida } from "../bot/iol.mjs";
 import { sql, preparar } from "../bot/db.mjs";
 
@@ -58,7 +58,7 @@ async function movimientos(tel,desde) {
 }
 
 export async function GET(request) {
-  const usuario = sesion(request);
+  const usuario = await sesionActiva(request);
   if (!usuario) return Response.json({ error: "sin sesión" }, { status: 401 });
   try {
     const tel = usuario.replace(/^549/,"54");
