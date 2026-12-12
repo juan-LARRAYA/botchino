@@ -15,12 +15,12 @@ const pendientes = new Map(); // telefono -> { orden, resumen, t } (sin base de 
 async function guardarPropuesta(tel, orden, resumen, porque) {
   if (await preparar()) await sql`insert into propuestas (telefono, orden, resumen, porque, creada) values (${tel}, ${JSON.stringify(orden)}, ${resumen}, ${porque ?? null}, now())
     on conflict (telefono) do update set orden = excluded.orden, resumen = excluded.resumen, porque = excluded.porque, creada = now()`;
-  else pendientes.set(tel, { orden, resumen, t: Date.now() });
+  else pendientes.set(tel, { orden, resumen, porque, t: Date.now() });
 }
 async function tomarPropuesta(tel) {
   if (await preparar()) {
-    const f = await sql`delete from propuestas where telefono = ${tel} returning orden, resumen, extract(epoch from creada) * 1000 as t`;
-    return f[0] ? { orden: typeof f[0].orden === "string" ? JSON.parse(f[0].orden) : f[0].orden, resumen: f[0].resumen, t: Number(f[0].t) } : null;
+    const f = await sql`delete from propuestas where telefono = ${tel} returning orden, resumen, porque, extract(epoch from creada) * 1000 as t`;
+    return f[0] ? { orden: typeof f[0].orden === "string" ? JSON.parse(f[0].orden) : f[0].orden, resumen: f[0].resumen, porque:f[0].porque, t: Number(f[0].t) } : null;
   }
   const p = pendientes.get(tel); pendientes.delete(tel); return p ?? null;
 }
@@ -174,6 +174,7 @@ async function confirmar(tel) {
   const r = await iol.ordenar(p.orden);
   await evento(tel, "orden", p.resumen);
   const id = r?.order_id ?? r?.id ?? r?.order?.id ?? "";
+  if (id && p.porque) await evento(tel,"motivo",JSON.stringify({id:String(id),simbolo:p.orden.symbol,motivo:p.porque}));
   return `✅ Listo. Mandé la orden: ${p.resumen}.${id ? `\nNúmero de orden: ${id}` : ""}\n\nEscribí *cartera* para verla.`;
 }
 
